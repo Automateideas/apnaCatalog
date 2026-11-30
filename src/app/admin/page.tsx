@@ -8,6 +8,7 @@ import { ActionButton } from "@/components/ActionButton";
 import { AdminShopsTable, type AdminShopRow } from "./AdminShopsTable";
 import { PushToggle } from "@/components/PushToggle";
 import { OpenReports } from "./OpenReports";
+import { SectionTitle } from "./SectionTitle";
 import { Logo } from "@/components/SiteChrome";
 import { Stars } from "@/components/Stars";
 import { requireAdmin } from "@/lib/auth";
@@ -67,35 +68,45 @@ export default async function AdminPage() {
       </header>
 
       <main className="mx-auto w-full max-w-6xl flex-1 space-y-6 px-4 py-6 sm:px-6">
-        <h1 className="text-xl font-bold text-slate-900">Admin</h1>
-        <PushToggle />
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="font-display text-2xl font-medium text-slate-900">Admin</h1>
+          <PushToggle />
+        </div>
 
-        <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {[
-            ["Shops", stats.shops],
-            ["Paid shops", stats.paid],
-            ["Orders", stats.orders],
-            ["Reviews", stats.reviews],
-          ].map(([label, value]) => (
-            <Card key={label} className="p-4">
-              <p className="text-2xl font-bold text-slate-900">{value}</p>
+        <section aria-label="Totals" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {(
+            [
+              ["Shops", stats.shops, null],
+              ["Paid shops", stats.paid, `of ${stats.shops.toLocaleString("en-IN")}`],
+              ["Orders", stats.orders, null],
+              ["Reviews", stats.reviews, null],
+            ] as const
+          ).map(([label, value, note]) => (
+            <Card key={label} className="flex flex-col gap-2 p-5">
               <p className="text-sm text-slate-500">{label}</p>
+              <p className="font-display text-3xl leading-none font-medium text-slate-900 tabular-nums">
+                {value.toLocaleString("en-IN")}
+                {note && <span className="ml-2 font-sans text-sm font-normal text-slate-500">{note}</span>}
+              </p>
             </Card>
           ))}
         </section>
 
         <OpenReports />
 
-        <section>
-          <h2 className="font-bold text-slate-900">
-            Reported and hidden reviews{reported > 0 && ` (${reported} waiting)`}
-          </h2>
+        <section className="space-y-3">
+          <SectionTitle count={flagged.length} attention={reported > 0}>
+            Reported and hidden reviews
+          </SectionTitle>
+          {reported > 0 && (
+            <p className="-mt-2 text-sm text-slate-500">{reported.toLocaleString("en-IN")} waiting for a decision</p>
+          )}
           {flagged.length === 0 ? (
-            <p className="mt-2 text-sm text-slate-500">Nothing to check.</p>
+            <p className="text-sm text-slate-500">Nothing to check</p>
           ) : (
-            <ul className="mt-3 space-y-2">
+            <ul className="space-y-2">
               {flagged.map(({ review, shopName, shopSlug }) => (
-                <li key={review.id} className="rounded-xl border bg-card flex flex-wrap items-start justify-between gap-3 p-4">
+                <li key={review.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border bg-card p-4">
                   <div className="min-w-0 text-sm">
                     <p className="font-medium text-slate-900">
                       {review.name}, +91 {review.phone}, on{" "}

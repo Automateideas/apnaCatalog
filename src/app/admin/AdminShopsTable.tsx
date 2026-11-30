@@ -12,7 +12,8 @@ import {
   type ColumnDef,
   type SortingState,
 } from "@tanstack/react-table";
-import { ArrowUpDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpDown, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
+import { SectionTitle } from "./SectionTitle";
 import {
   adminSetShopHidden,
   adminSetShopPlan,
@@ -34,7 +35,6 @@ import {
 import { formatDate } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import {
   Table,
   TableBody,
@@ -108,20 +108,19 @@ const columns: ColumnDef<AdminShopRow>[] = [
     cell: ({ row }) => {
       const shop = row.original;
       return (
-        <div className="min-w-45">
-          <Link
-            href={`/${shop.slug}`}
-            target="_blank"
-            className="font-medium text-brand underline"
-          >
-            {shop.name}
-          </Link>
-          <p className="text-xs text-slate-500">
-            /{shop.slug} · {getBusinessType(shop.businessType).name} ·{" "}
-            {shop.city}
+        <div className="min-w-45 space-y-1">
+          <p className="flex items-center gap-2">
+            <Link
+              href={`/${shop.slug}`}
+              target="_blank"
+              className="font-medium text-slate-900 underline decoration-slate-300 underline-offset-2 transition-colors hover:text-brand hover:decoration-brand"
+            >
+              {shop.name}
+            </Link>
+            {shop.isHidden && <span className="text-xs font-medium text-red-700">Hidden</span>}
           </p>
-          <p className="text-xs text-slate-400">
-            Joined {formatDate(new Date(shop.createdAt))}
+          <p className="text-xs text-slate-500">
+            /{shop.slug} · {getBusinessType(shop.businessType).name} · {shop.city}
           </p>
           {shop.inviterSlug && (
             <p className="text-xs text-slate-500">
@@ -136,14 +135,9 @@ const columns: ColumnDef<AdminShopRow>[] = [
             </p>
           )}
           {(shop.invitedCount > 0 || shop.bonusItems > 0) && (
-            <p className="text-xs font-medium text-green-700">
+            <p className="text-xs text-slate-700 tabular-nums">
               Invited {shop.invitedCount} seller{shop.invitedCount === 1 ? "" : "s"} · {shop.bonusItems} bonus items
             </p>
-          )}
-          {shop.isHidden && (
-            <Badge variant="destructive" className="mt-1">
-              Hidden
-            </Badge>
           )}
         </div>
       );
@@ -169,7 +163,10 @@ const columns: ColumnDef<AdminShopRow>[] = [
         <div className="min-w-35 text-xs text-slate-600">
           <p>{shop.ownerEmail ?? "-"}</p>
           {shop.pendingOwnerEmail && (
-            <p className="text-amber-700">Moving to {shop.pendingOwnerEmail}</p>
+            <p className="flex items-center gap-1.5 text-slate-800">
+              <span aria-hidden="true" className="size-1.5 shrink-0 rounded-full bg-tag" />
+              Moving to {shop.pendingOwnerEmail}
+            </p>
           )}
           <p>+91 {shop.whatsapp}</p>
         </div>
@@ -201,9 +198,7 @@ const columns: ColumnDef<AdminShopRow>[] = [
       return (
         <div className="min-w-20">
           <span
-            className={
-              paid ? "font-semibold text-emerald-700" : "text-slate-600"
-            }
+            className={paid ? "font-medium text-brand" : "text-slate-500"}
           >
             {plan.name}
           </span>
@@ -248,12 +243,9 @@ const columns: ColumnDef<AdminShopRow>[] = [
       const paid = isPaid(planFields);
       const currentPlan = planOf(planFields);
       return (
-        <div className="min-w-50 space-y-2.5">
-          <div>
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Plan
-            </p>
-            <div className="flex flex-wrap items-center gap-1.5">
+        <div className="min-w-55 space-y-2">
+          {/* What the admin does most: give paid time and bonus items. */}
+          <div className="flex flex-wrap items-center gap-1.5">
               <ActionButton
                 size="xs"
                 action={adminSetShopPlan.bind(null, shop.id, 1)}
@@ -284,6 +276,17 @@ const columns: ColumnDef<AdminShopRow>[] = [
                 shopName={shop.name}
                 bonusItems={shop.bonusItems}
               />
+          </div>
+
+          {/* Rare and risky actions stay one click away, inside the row, so their confirm dialogs keep working. */}
+          <details className="group/more">
+            <summary className="inline-flex min-h-7 cursor-pointer list-none items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand [&::-webkit-details-marker]:hidden">
+              More
+              <ChevronDown aria-hidden="true" className="size-3.5 transition-transform group-open/more:rotate-180" />
+            </summary>
+            <div className="mt-2 space-y-2 border-l border-slate-200 pl-3">
+            {(paid || shop.plan !== "free") && (
+            <div className="flex flex-wrap items-center gap-1.5">
               {paid &&
                 PAID_PLAN_IDS.filter((id) => id !== currentPlan.id).map(
                   (id) => (
@@ -310,12 +313,7 @@ const columns: ColumnDef<AdminShopRow>[] = [
                 </ActionButton>
               )}
             </div>
-          </div>
-
-          <div>
-            <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-              Account
-            </p>
+            )}
             <div className="flex flex-wrap items-center gap-1.5">
               <LoginEmailButton
                 shopId={shop.id}
@@ -340,7 +338,8 @@ const columns: ColumnDef<AdminShopRow>[] = [
                 slug={shop.slug}
               />
             </div>
-          </div>
+            </div>
+          </details>
         </div>
       );
     },
@@ -381,17 +380,12 @@ export function AdminShopsTable({ data }: { data: AdminShopRow[] }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="font-bold text-slate-900">
-          Shops
-          <span className="ml-2 text-sm font-normal text-slate-500">
-            ({table.getFilteredRowModel().rows.length})
-          </span>
-        </h2>
+        <SectionTitle count={table.getFilteredRowModel().rows.length}>Shops</SectionTitle>
         <Input
           value={globalFilter}
           onChange={(e) => setGlobalFilter(e.target.value)}
           className="max-w-xs min-h-9 py-1.5 text-sm"
-          placeholder="Filter by name, link, city, email, phone"
+          placeholder="Name, link, city, email or phone"
           aria-label="Filter shops"
         />
       </div>
@@ -405,7 +399,7 @@ export function AdminShopsTable({ data }: { data: AdminShopRow[] }) {
                 className="bg-slate-50 text-left text-slate-500"
               >
                 {headerGroup.headers.map((header) => (
-                  <TableHead key={header.id} className="px-3 py-2.5">
+                  <TableHead key={header.id} className="px-3 py-2 font-medium">
                     {header.isPlaceholder
                       ? null
                       : flexRender(
@@ -422,10 +416,10 @@ export function AdminShopsTable({ data }: { data: AdminShopRow[] }) {
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
-                  className="align-top transition-colors hover:bg-slate-50/50"
+                  className="align-top transition-colors hover:bg-slate-50"
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="px-3 py-2.5">
+                    <TableCell key={cell.id} className="px-3 py-3">
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext(),
@@ -440,7 +434,7 @@ export function AdminShopsTable({ data }: { data: AdminShopRow[] }) {
                   colSpan={columns.length}
                   className="px-3 py-8 text-center text-slate-500"
                 >
-                  No shops found.
+                  No shops found
                 </TableCell>
               </TableRow>
             )}
@@ -450,12 +444,9 @@ export function AdminShopsTable({ data }: { data: AdminShopRow[] }) {
 
       {/* Pagination */}
       <div className="flex items-center justify-between gap-4 text-sm text-slate-600">
-        <p>
+        <p className="tabular-nums">
           Page {table.getState().pagination.pageIndex + 1} of{" "}
           {table.getPageCount() || 1}
-          <span className="ml-2 text-slate-400">
-            ({table.getFilteredRowModel().rows.length} shops)
-          </span>
         </p>
         <div className="flex items-center gap-1.5">
           <Button

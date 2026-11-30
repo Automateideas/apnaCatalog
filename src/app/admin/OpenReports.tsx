@@ -7,6 +7,7 @@ import { resolveReport } from "@/app/actions/reports";
 import { ActionButton } from "@/components/ActionButton";
 import { reasonLabel } from "@/lib/report-reasons";
 import { formatDateTime } from "@/lib/utils";
+import { SectionTitle } from "./SectionTitle";
 
 /** Reports nobody has closed yet, newest first. Each has its contact, so the team can follow up. */
 export async function OpenReports() {
@@ -32,16 +33,18 @@ export async function OpenReports() {
     .limit(50);
 
   return (
-    <section>
-      <h2 className="font-bold text-slate-900">Reports{rows.length > 0 && ` (${rows.length} open)`}</h2>
+    <section className="space-y-3">
+      <SectionTitle count={rows.length} attention={rows.length > 0}>
+        Open reports
+      </SectionTitle>
       {rows.length === 0 ? (
-        <p className="mt-2 text-sm text-slate-500">No open reports.</p>
+        <p className="text-sm text-slate-500">No open reports</p>
       ) : (
-        <ul className="mt-3 space-y-2">
+        <ul className="space-y-2">
           {rows.map((r) => (
             <li key={r.id} className="flex flex-wrap items-start justify-between gap-3 rounded-xl border bg-card p-4">
               <div className="min-w-0 text-sm">
-                <p className="font-semibold text-red-700">{reasonLabel(r.reason)}</p>
+                <p className="font-medium text-slate-900">{reasonLabel(r.reason)}</p>
                 <p className="text-slate-800">
                   <Link href={`/${r.shopSlug}`} target="_blank" className="font-medium text-brand underline">
                     {r.shopName}
@@ -54,7 +57,7 @@ export async function OpenReports() {
                       </Link>
                     </>
                   )}
-                  {r.shopHidden && <span className="ml-2 text-xs font-semibold text-slate-500">(shop hidden)</span>}
+                  {r.shopHidden && <span className="ml-2 text-xs text-slate-500">Shop hidden</span>}
                 </p>
                 {r.details && <p className="mt-1 whitespace-pre-line text-slate-600">&ldquo;{r.details}&rdquo;</p>}
                 <p className="mt-1 text-xs text-slate-500">
