@@ -23,6 +23,7 @@ const schema = z.object({
     .min(1, "Your cart is empty.")
     .max(100),
   name: z.string().trim().max(60).optional(),
+  phone: z.string().trim().regex(/^\d{10}$/, "10 digit mobile number enter karein").optional(),
   note: z.string().trim().max(300).optional(),
 });
 
@@ -148,6 +149,7 @@ export async function createOrder(
         id,
         shopId: shop.id,
         customerName: data.name || null,
+        customerPhone: data.phone || null,
         note: data.note || null,
         lines,
         total,
@@ -174,6 +176,7 @@ export async function createOrder(
     `Total: ${formatPriceRange(total, maxTotal)}`,
     ...(maxTotal > total ? ["(Final price as the shop confirms)"] : []),
     ...(data.name ? [`Name: ${data.name}`] : []),
+    ...(data.phone ? [`Phone: ${data.phone}`] : []),
     ...(data.note ? [`Note: ${data.note}`] : []),
     "",
     `Order details: ${siteUrl()}/o/${id}`,

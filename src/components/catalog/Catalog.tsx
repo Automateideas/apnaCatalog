@@ -185,6 +185,7 @@ export function Catalog({
   // The item whose details are open (tapping a card).
   const [detail, setDetail] = useState<CatalogItem | null>(null);
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sending, startSending] = useTransition();
@@ -334,6 +335,7 @@ export function Catalog({
             qty: l.qty,
           })),
           name: name.trim() || undefined,
+          phone: phone.trim() || undefined,
           note: note.trim() || undefined,
         });
         if (!result.ok) {
@@ -1151,6 +1153,20 @@ export function Catalog({
                       onChange={(e) => setName(e.target.value)}
                       maxLength={60}
                       autoComplete="name"
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor="cart-phone">Mobile number</Label>
+                    <Input
+                      id="cart-phone"
+                      type="tel"
+                      inputMode="numeric"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      maxLength={10}
+                      pattern="\d{10}"
+                      autoComplete="tel"
+                      placeholder="9876543210"
                     />
                   </div>
                   <div>

@@ -56,11 +56,17 @@ export default async function OrderPage({ params }: PageProps<"/o/[id]">) {
           </div>
         </div>
 
-        {(order.customerName || order.note) && (
+        {(order.customerName || order.customerPhone || order.note) && (
           <div className="border-b border-slate-200 py-3 text-sm">
             {order.customerName && (
               <p>
                 <span className="text-slate-500">Customer:</span> {order.customerName}
+              </p>
+            )}
+            {order.customerPhone && (
+              <p>
+                <span className="text-slate-500">Phone:</span>{" "}
+                <a href={`tel:${order.customerPhone}`} className="text-blue-600 hover:underline">{order.customerPhone}</a>
               </p>
             )}
             {order.note && (

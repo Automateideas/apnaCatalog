@@ -55,6 +55,9 @@ export default async function OrdersPage() {
                     {order.customerName && (
                       <span className="font-normal text-slate-600"> from {order.customerName}</span>
                     )}
+                    {order.customerPhone && (
+                      <span className="font-normal text-slate-400"> ({order.customerPhone})</span>
+                    )}
                   </p>
                   <p className="truncate text-sm text-slate-500">
                     {formatDateTime(order.createdAt)}:{" "}

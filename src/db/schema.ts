@@ -214,6 +214,7 @@ export const orders = pgTable(
       .notNull()
       .references(() => shops.id, { onDelete: "cascade" }),
     customerName: text("customer_name"),
+    customerPhone: text("customer_phone"),
     note: text("note"),
     lines: jsonb("lines").$type<OrderLine[]>().notNull(),
     /** Total in paise. */
