@@ -30,6 +30,9 @@ export default async function ItemsPage() {
         imageUrls: items.imageUrls,
         inStock: items.inStock,
         salePrice: items.salePrice,
+        clearancePrice: items.clearancePrice,
+        videoUrl: items.videoUrl,
+        createdAt: items.createdAt,
         categoryId: items.categoryId,
       })
       .from(items)

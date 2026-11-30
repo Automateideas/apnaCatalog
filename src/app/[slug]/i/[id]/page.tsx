@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { ArrowLeft, MessageCircle, Share2 } from "lucide-react";
+import { ArrowLeft, Share2 } from "lucide-react";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
@@ -12,7 +12,8 @@ import { ShopToolbar } from "@/components/catalog/ShopToolbar";
 import { ReportButton } from "@/components/ReportButton";
 import { buttonVariants } from "@/components/ui/button";
 import { getBusinessType } from "@/lib/catalog-config";
-import { formatPriceRange, itemPriceSpan } from "@/lib/item-options";
+import { VideoEmbed } from "@/components/VideoEmbed";
+import { clearancePriceOf, dealPercentOf, dealPriceOf, formatPriceRange, itemPriceSpan } from "@/lib/item-options";
 import { isPropertyShop, listingPrice, unavailableLabel } from "@/lib/property";
 import { getPublicShop } from "@/lib/shop-data";
 import { themeCss } from "@/lib/theme-style";
@@ -66,8 +67,10 @@ export default async function ItemPage({ params }: Params) {
   const property = isPropertyShop(shop.businessType);
   const url = `${siteUrl()}/${shop.slug}/i/${item.id}`;
   const span = itemPriceSpan(item);
-  const hassale = item.salePrice != null && item.salePrice > 0 && item.salePrice < item.price && item.options.length === 0;
-  const price = property ? listingPrice(item) : hassale ? formatPrice(item.salePrice!) : formatPriceRange(span.min, span.max);
+  const deal = property ? null : dealPriceOf(item);
+  const hassale = deal != null;
+  const clearance = !property && clearancePriceOf(item) != null;
+  const price = property ? listingPrice(item) : hassale ? formatPrice(deal) : formatPriceRange(span.min, span.max);
 
   return (
     <div className="t-page flex flex-1 flex-col">
@@ -104,8 +107,11 @@ export default async function ItemPage({ params }: Params) {
             )}
             {hassale && (
               <span className="rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white">
-                {Math.round(((item.price - item.salePrice!) / item.price) * 100)}% off
+                {dealPercentOf(item)}% off
               </span>
+            )}
+            {clearance && (
+              <span className="rounded-full bg-amber-500 px-2 py-0.5 text-xs font-bold text-white">Clearance</span>
             )}
             {!property && item.unit && <span className="text-sm text-(--t-muted)">/ {item.unit}</span>}
           </div>
@@ -132,6 +138,8 @@ export default async function ItemPage({ params }: Params) {
             </ul>
           )}
 
+          {item.videoUrl && <VideoEmbed url={item.videoUrl} title={item.name} />}
+
           {item.description && <p className="whitespace-pre-line text-(--t-text) opacity-90">{item.description}</p>}
 
           {!item.inStock && (
@@ -147,7 +155,7 @@ export default async function ItemPage({ params }: Params) {
                   rel="noopener noreferrer"
                   className={buttonVariants({ variant: "whatsapp", className: "h-12 text-base" })}
                 >
-                  <MessageCircle className="size-5" /> Enquire on WhatsApp
+                  <img src="/whatsapp-icon.svg" alt="" className="size-5" /> Enquire on WhatsApp
                 </a>
               )
             ) : (

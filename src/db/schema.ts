@@ -161,12 +161,20 @@ export const items = pgTable(
     listing: text("listing"),
     /** Discounted / clearance price in paise. When set, shown instead of `price` and the item appears in the "Discounted" section. */
     salePrice: integer("sale_price"),
+    /** Clearance price in paise, for old stock the shop wants gone. Beats salePrice; listed in "Clearance" on the home page. */
+    clearancePrice: integer("clearance_price"),
+    /** Instagram reel or YouTube Short of the item, stored as a clean link (see lib/video). */
+    videoUrl: text("video_url"),
     /** Facts shown as a list, e.g. BHK, area, furnishing (property listings). */
     details: jsonb("details").$type<ItemDetail[]>().notNull().default([]),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("items_shop_idx").on(t.shopId)],
+  (t) => [
+    index("items_shop_idx").on(t.shopId),
+    // The home page "Clearance" row reads only these items, newest first.
+    index("items_clearance_idx").on(t.updatedAt.desc()).where(sql`${t.clearancePrice} IS NOT NULL`),
+  ],
 );
 
 export const reviews = pgTable(

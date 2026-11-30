@@ -12,6 +12,9 @@ const columns = [
   `ALTER TABLE "items" ADD COLUMN IF NOT EXISTS "details" jsonb DEFAULT '[]'::jsonb NOT NULL`,
   `ALTER TABLE "items" ADD COLUMN IF NOT EXISTS "sale_price" integer`,
   `ALTER TABLE "shops" ADD COLUMN IF NOT EXISTS "state" text`,
+  `ALTER TABLE "items" ADD COLUMN IF NOT EXISTS "clearance_price" integer`,
+  `ALTER TABLE "items" ADD COLUMN IF NOT EXISTS "video_url" text`,
+  `CREATE INDEX IF NOT EXISTS "items_clearance_idx" ON "items" ("updated_at" DESC) WHERE "clearance_price" IS NOT NULL`,
 ];
 
 async function main() {

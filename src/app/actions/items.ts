@@ -13,6 +13,7 @@ import { removeUnusedMedia } from "@/lib/media";
 import { refreshShopStats } from "@/lib/shop-stats";
 import { isMediaUrl } from "@/lib/media-url";
 import { type ItemOption, MAX_ITEM_OPTIONS } from "@/lib/item-options";
+import { parseVideoUrl } from "@/lib/video";
 import { rupeesToPaise, type ActionResult } from "@/lib/utils";
 
 async function myShop() {
@@ -29,8 +30,12 @@ const itemSchema = z.object({
   mrp: z.number().min(0).max(10_000_000).optional().nullable(),
   /** Top of a price range, in rupees. */
   maxPrice: z.number().min(0).max(10_000_000).optional().nullable(),
-  /** Discounted / clearance price, in rupees. */
+  /** Discounted price, in rupees. */
   salePrice: z.number().min(0).max(10_000_000).optional().nullable(),
+  /** Clearance price for old stock, in rupees. Shown on the home page under "Clearance". */
+  clearancePrice: z.number().min(0).max(10_000_000).optional().nullable(),
+  /** Instagram reel or YouTube Short link. */
+  videoUrl: z.string().trim().max(300).optional().nullable(),
   /** Choices with their own price, in rupees. */
   options: z
     .array(
@@ -94,6 +99,15 @@ export async function saveItem(input: z.input<typeof itemSchema>): Promise<Actio
   const mrp = data.mrp && rupeesToPaise(data.mrp) > price ? rupeesToPaise(data.mrp) : null;
   const saleRaw = data.salePrice ? rupeesToPaise(data.salePrice) : 0;
   const salePrice = options.length === 0 && saleRaw > 0 && saleRaw < price ? saleRaw : null;
+  const clearanceRaw = data.clearancePrice ? rupeesToPaise(data.clearancePrice) : 0;
+  if (clearanceRaw > 0 && options.length === 0 && clearanceRaw >= price) {
+    return { ok: false, error: "Clearance price must be less than the price." };
+  }
+  const clearancePrice = options.length === 0 && clearanceRaw > 0 ? clearanceRaw : null;
+  const video = data.videoUrl ? parseVideoUrl(data.videoUrl) : null;
+  if (data.videoUrl && !video) {
+    return { ok: false, error: "Video link must be an Instagram reel or a YouTube Short link." };
+  }
   // Only photos from our own storage, no repeats, main photo first.
   const imageUrls = [...new Set((data.imageUrls ?? []).filter(isMediaUrl))];
 
@@ -110,6 +124,8 @@ export async function saveItem(input: z.input<typeof itemSchema>): Promise<Actio
     mrp: options.length > 0 ? null : mrp,
     maxPrice,
     salePrice: options.length > 0 ? null : salePrice,
+    clearancePrice,
+    videoUrl: video?.url ?? null,
     options,
     unit: data.unit || null,
     categoryId: data.categoryId ?? null,

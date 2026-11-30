@@ -11,10 +11,15 @@ import {
   type ItemOption,
   itemPriceSpan,
   parseCartKey,
+  clearancePriceOf,
+  dealPercentOf,
+  dealPriceOf,
+  payPriceOf,
 } from "@/lib/item-options";
 import { listingPrice, unavailableLabel } from "@/lib/property";
 import { cx, formatPrice, siteUrl, waLink, waShareLink } from "@/lib/utils";
-import { Heart, LayoutGrid, List, AlignJustify, Share2 } from "lucide-react";
+import { Heart, LayoutGrid, List, AlignJustify, Play, Share2 } from "lucide-react";
+import { VideoEmbed } from "@/components/VideoEmbed";
 
 import { Icon } from "@/components/Icon";
 import { Alert } from "@/components/ui/alert";
@@ -46,8 +51,12 @@ export type CatalogItem = {
   price: number;
   mrp: number | null;
   maxPrice: number | null;
-  /** Discounted / clearance price in paise. When set, customers pay this instead of `price`. */
+  /** Discounted price in paise. When set, customers pay this instead of `price`. */
   salePrice: number | null;
+  /** Clearance price in paise for old stock. Beats salePrice. */
+  clearancePrice: number | null;
+  /** Instagram reel or YouTube Short link. */
+  videoUrl: string | null;
   options: ItemOption[];
   /** Property listings: "sale" or "rent". */
   listing: string | null;
@@ -217,7 +226,7 @@ export function Catalog({
   };
 
   /** The price a customer actually pays for one unit. */
-  const effectivePrice = (item: CatalogItem) => item.salePrice ?? item.price;
+  const effectivePrice = (item: CatalogItem) => payPriceOf(item);
 
   const cartLines = Object.entries(cart).map(([key, qty]) => {
     const { itemId, optionId } = parseCartKey(key);
@@ -269,11 +278,9 @@ export function Catalog({
     return true;
   });
 
-  const onSale = (item: CatalogItem) =>
-    item.salePrice != null &&
-    item.salePrice > 0 &&
-    item.salePrice < item.price &&
-    item.options.length === 0;
+  /** True when the customer pays a reduced price: clearance or sale. */
+  const onSale = (item: CatalogItem) => dealPriceOf(item) != null;
+  const onClearance = (item: CatalogItem) => clearancePriceOf(item) != null;
 
   const sorted = (() => {
     if (sort === "default") return visible;
@@ -290,7 +297,12 @@ export function Catalog({
     }
   })();
 
-  const saleItems = sorted.filter((i) => onSale(i));
+  const clearanceItems = sorted.filter((i) => onClearance(i));
+  const saleItems = sorted.filter((i) => onSale(i) && !onClearance(i));
+  const dealSections = [
+    { title: "Clearance", sale: true, items: clearanceItems },
+    { title: "Discounted", sale: true, items: saleItems },
+  ].filter((s) => s.items.length > 0);
 
   const sections: {
     title: string | null;
@@ -299,9 +311,7 @@ export function Catalog({
   }[] =
     sort === "default" && activeCat === "all" && !q && topCats.length > 0
       ? [
-          ...(saleItems.length > 0
-            ? [{ title: "Discounted", sale: true, items: saleItems }]
-            : []),
+          ...dealSections,
           ...topCats.map((c) => ({
             title: c.name,
             items: sorted.filter((i) => topOf(i) === c.id),
@@ -311,9 +321,9 @@ export function Catalog({
             items: sorted.filter((i) => topOf(i) === null),
           },
         ].filter((s) => s.items.length > 0)
-      : sort === "default" && activeCat === "all" && !q && saleItems.length > 0
+      : sort === "default" && activeCat === "all" && !q && dealSections.length > 0
         ? [
-            { title: "Discounted", sale: true, items: saleItems },
+            ...dealSections,
             { title: null, items: sorted },
           ]
         : [{ title: null, items: sorted }];
@@ -459,7 +469,7 @@ export function Catalog({
         {enquiry
           ? listingPrice(item)
           : onSale(item)
-            ? formatPrice(item.salePrice!)
+            ? formatPrice(dealPriceOf(item)!)
             : (() => {
                 const { min, max } = itemPriceSpan(item);
                 return formatPriceRange(min, max);
@@ -503,7 +513,7 @@ export function Catalog({
           alt=""
           fill
           sizes="(max-width: 640px) 50vw, 25vw"
-          className="object-cover"
+          className="object-contain"
         />
         {item.imageUrls.length > 1 && (
           <span className="absolute right-1 bottom-1 rounded bg-black/60 px-1.5 py-0.5 text-[10px] font-medium text-white">
@@ -544,10 +554,9 @@ export function Catalog({
 
   const discount = (item: CatalogItem) => {
     if (item.options.length > 0 || item.maxPrice) return null;
-    const displayPrice = effectivePrice(item);
-    // Sale discount: compare salePrice to the regular selling price.
-    if (onSale(item))
-      return Math.round(((item.price - item.salePrice!) / item.price) * 100);
+    // Clearance or sale discount: compare it to the regular selling price.
+    const deal = dealPercentOf(item);
+    if (deal != null) return deal;
     // MRP discount: compare selling price to MRP.
     if (item.mrp && item.mrp > item.price)
       return Math.round(((item.mrp - item.price) / item.mrp) * 100);
@@ -592,9 +601,19 @@ export function Catalog({
 
                   {/* Badges */}
                   <div className="absolute top-2 left-2 flex flex-col gap-1">
+                    {onClearance(item) && (
+                      <span className="rounded-full bg-amber-500 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">
+                        Clearance
+                      </span>
+                    )}
                     {pct && pct >= 5 && (
                       <span className="rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold text-white shadow-sm">
                         {pct}% off
+                      </span>
+                    )}
+                    {item.videoUrl && (
+                      <span className="flex w-fit items-center gap-0.5 rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold text-white shadow-sm">
+                        <Play className="size-2.5 fill-white" /> Video
                       </span>
                     )}
                     {isNew(item) && (
@@ -864,16 +883,14 @@ export function Catalog({
 
       {items.length > 1 && (
         <div className="mb-3 flex gap-2">
-          {items.length > 6 && (
-            <Input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search"
-              aria-label="Search"
-              className="flex-1"
-            />
-          )}
+          <Input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search"
+            aria-label="Search"
+            className="flex-1"
+          />
           <button
             type="button"
             onClick={() => setShowFavs(!showFavs)}
@@ -1282,6 +1299,7 @@ export function Catalog({
                   Price and options of {detail.name}
                 </DialogDescription>
               )}
+              {detail.videoUrl && <VideoEmbed key={detail.id} url={detail.videoUrl} title={detail.name} />}
               {enquiry && detail.details.length > 0 && (
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-(--t-radius) border border-(--t-border) p-3 text-sm">
                   {detail.details.map((d) => (

@@ -75,7 +75,7 @@ export function ItemCarousel({
       className="relative block h-full w-full cursor-pointer"
       aria-label={many ? `Photo ${i + 1} of ${urls.length}: ${name}` : `Open ${name}`}
     >
-      <Image src={url} alt="" fill sizes="(max-width: 640px) 50vw, 33vw" className="object-cover" priority={i === 0} />
+      <Image src={url} alt="" fill sizes="(max-width: 640px) 50vw, 33vw" className="object-contain" priority={i === 0} />
     </button>
   );
 
@@ -87,7 +87,7 @@ export function ItemCarousel({
         setApi={setApi}
         opts={{ loop: true }}
         plugins={[plugin]}
-        className="h-full **:data-[slot=carousel-content]:h-full **:data-[slot=carousel-content]>div:h-full"
+        className="h-full"
         aria-label={`${urls.length} photos of ${name}`}
       >
         <CarouselContent className="ml-0">

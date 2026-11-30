@@ -13,7 +13,7 @@ import { SLUG_PATTERN } from "@/lib/utils";
  *
  * Bump CACHE_VERSION when the shape below changes: cached entries outlive a deployment.
  */
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const shopTag = (slug: string) => `shop:${slug}`;
 
 async function loadShopPage(slug: string) {
@@ -42,6 +42,8 @@ async function loadShopPage(slug: string) {
         imageUrls: items.imageUrls,
         maxPrice: items.maxPrice,
         salePrice: items.salePrice,
+        clearancePrice: items.clearancePrice,
+        videoUrl: items.videoUrl,
         options: items.options,
         listing: items.listing,
         details: items.details,

@@ -6,7 +6,7 @@ import { and, count, eq, gte, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { items, orders, shops, type OrderLine } from "@/db/schema";
-import { formatPriceRange } from "@/lib/item-options";
+import { formatPriceRange, payPriceOf } from "@/lib/item-options";
 import { pushToUsers } from "@/lib/push";
 import { siteUrl, waLink, type ActionResult } from "@/lib/utils";
 
@@ -123,7 +123,7 @@ export async function createOrder(
   const lines: OrderLine[] = data.lines.map((line) => {
     const item = byId.get(line.itemId)!;
     const option = optionOf(line);
-    const price = option ? option.price : (item.salePrice ?? item.price);
+    const price = option ? option.price : payPriceOf(item);
     const max = option ? option.maxPrice : item.maxPrice;
     return {
       itemId: item.id,

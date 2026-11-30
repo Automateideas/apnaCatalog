@@ -1,15 +1,21 @@
 "use client";
 
-import { useState, useCallback, type ReactNode } from "react";
-import { Home, ShoppingBag, Star, MessageCircle, Phone, MapPin } from "lucide-react";
+import { useState, useCallback, useMemo, type ReactNode } from "react";
+import { Home, ShoppingBag, Star, Phone, MapPin, Heart } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { DarkModeToggle } from "@/components/DarkModeToggle";
+import { useStored } from "@/lib/use-stored";
 import { cx } from "@/lib/utils";
+
+const WaIcon = ({ className }: { className?: string }) => (
+  <img src="/whatsapp-icon.svg" alt="" className={className} />
+);
 
 export type ShopTab = "home" | "catalog" | "reviews";
 
 type Props = {
   name: string;
+  shopId: string;
   logoUrl: string | null;
   accentColor: string;
   waHref: string;
@@ -30,6 +36,7 @@ const TABS = [
 
 export function ShopPageTabs({
   name,
+  shopId,
   logoUrl,
   accentColor,
   waHref,
@@ -47,6 +54,31 @@ export function ShopPageTabs({
     setTab(t);
     window.scrollTo({ top: 0 });
   }, []);
+
+  const [rawCart] = useStored(`ac-cart-${shopId}`);
+  const [rawFavs] = useStored(`ac-favs-${shopId}`);
+
+  const cartCount = useMemo(() => {
+    if (!rawCart) return 0;
+    try {
+      const obj = JSON.parse(rawCart) as Record<string, unknown>;
+      return Object.values(obj).reduce<number>(
+        (n, v) => n + (typeof v === "number" && v > 0 ? v : 0),
+        0,
+      );
+    } catch {
+      return 0;
+    }
+  }, [rawCart]);
+
+  const favsCount = useMemo(() => {
+    if (!rawFavs) return 0;
+    try {
+      return (JSON.parse(rawFavs) as string[]).length;
+    } catch {
+      return 0;
+    }
+  }, [rawFavs]);
 
   const tabs = TABS.filter((t) => t.id !== "reviews" || hasReviews);
 
@@ -93,13 +125,45 @@ export function ShopPageTabs({
           <div className="flex-1" />
 
           <div className="flex items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => switchTab("catalog")}
+              aria-label={`Favorites${favsCount > 0 ? ` (${favsCount})` : ""}`}
+              className={cx(
+                "relative rounded-lg p-2 transition-colors",
+                favsCount > 0
+                  ? "text-red-500 hover:bg-red-50"
+                  : "text-(--t-muted) hover:bg-(--ps) hover:text-(--t-text)",
+              )}
+            >
+              <Heart className={cx("size-4", favsCount > 0 && "fill-current")} />
+              {favsCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-red-500 text-[9px] font-bold text-white">
+                  {favsCount > 9 ? "9+" : favsCount}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={() => switchTab("catalog")}
+              aria-label={`Cart${cartCount > 0 ? ` (${cartCount})` : ""}`}
+              className="relative rounded-lg p-2 text-(--t-muted) transition-colors hover:bg-(--ps) hover:text-(--t-text)"
+            >
+              <ShoppingBag className="size-4" />
+              {cartCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-(--p) text-[9px] font-bold text-(--pt)">
+                  {cartCount > 9 ? "9+" : cartCount}
+                </span>
+              )}
+            </button>
+            <span className="mx-0.5 h-5 w-px bg-(--t-border)" />
             <a
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-lg bg-[#25d366] px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#22bf5b]"
             >
-              <MessageCircle className="size-3.5" /> WhatsApp
+              <WaIcon className="size-3.5" /> WhatsApp
             </a>
             {phone && (
               <a
@@ -146,24 +210,44 @@ export function ShopPageTabs({
               {t.label}
             </button>
           ))}
+          <button
+            type="button"
+            onClick={() => switchTab("catalog")}
+            className={cx(
+              "relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors",
+              favsCount > 0 ? "text-red-500" : "text-(--t-muted)",
+            )}
+          >
+            <Heart className={cx("size-5", favsCount > 0 && "fill-current")} />
+            Wishlist
+            {favsCount > 0 && (
+              <span className="absolute top-1 right-1/2 ml-3 flex size-3.5 items-center justify-center rounded-full bg-red-500 text-[8px] font-bold text-white">
+                {favsCount > 9 ? "9+" : favsCount}
+              </span>
+            )}
+          </button>
+          <button
+            type="button"
+            onClick={() => switchTab("catalog")}
+            className="relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-(--t-muted)"
+          >
+            <ShoppingBag className="size-5" />
+            Cart
+            {cartCount > 0 && (
+              <span className="absolute top-1 right-1/2 ml-3 flex size-3.5 items-center justify-center rounded-full bg-(--p) text-[8px] font-bold text-(--pt)">
+                {cartCount > 9 ? "9+" : cartCount}
+              </span>
+            )}
+          </button>
           <a
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
             className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-[#25d366]"
           >
-            <MessageCircle className="size-5" />
+            <WaIcon className="size-5" />
             WhatsApp
           </a>
-          {phone && (
-            <a
-              href={`tel:+91${phone}`}
-              className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-(--t-muted)"
-            >
-              <Phone className="size-5" />
-              Call
-            </a>
-          )}
         </div>
       </nav>
     </>

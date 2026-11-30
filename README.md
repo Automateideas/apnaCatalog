@@ -1,6 +1,6 @@
 # Apnacatalog
 
-Online catalog for local shops. A shopkeeper signs up, adds items, and gets a link like
+Online Website for local shops. A shopkeeper signs up, adds items, and gets a link like
 `apnacatalog.in/hemkund-gift-store`. Customers open it, add items to a cart, and send the order
 to the shop on WhatsApp. The home page lists shops by city and type.
 
@@ -74,15 +74,15 @@ needs Supabase.
 
 ## Commands
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Start the local site |
-| `npm run build` | Production build |
-| `npm run typecheck` | TypeScript check |
-| `npm run lint` | ESLint |
+| Command               | What it does                                         |
+| --------------------- | ---------------------------------------------------- |
+| `npm run dev`         | Start the local site                                 |
+| `npm run build`       | Production build                                     |
+| `npm run typecheck`   | TypeScript check                                     |
+| `npm run lint`        | ESLint                                               |
 | `npm run db:generate` | Create a migration after changing `src/db/schema.ts` |
-| `npm run db:migrate` | Apply migrations |
-| `npm run db:seed` | Add demo shops |
+| `npm run db:migrate`  | Apply migrations                                     |
+| `npm run db:seed`     | Add demo shops                                       |
 
 ## Deploying
 

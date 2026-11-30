@@ -15,7 +15,11 @@ import {
 import { confirmDialog, promptDialog } from "@/components/dialogs";
 import { ItemPhotos } from "@/components/ItemPhotos";
 import { discardUploads } from "@/lib/upload";
-import { formatPriceRange, type ItemDetail, type ItemOption, itemPriceSpan, MAX_ITEM_OPTIONS } from "@/lib/item-options";
+import { clearancePriceOf, formatPriceRange, type ItemDetail, type ItemOption, itemPriceSpan, MAX_ITEM_OPTIONS } from "@/lib/item-options";
+import { parseVideoUrl } from "@/lib/video";
+import { VideoEmbed } from "@/components/VideoEmbed";
+
+const daysSince = (date: Date | string) => (Date.now() - new Date(date).getTime()) / 86_400_000;
 import { FURNISHING, isPropertyShop, type Listing, LISTINGS, listingPrice, PROPERTY_FIELDS, unavailableLabel } from "@/lib/property";
 
 const PLACEHOLDER: Record<string, string> = {
@@ -47,6 +51,8 @@ type Item = {
   mrp: number | null;
   maxPrice: number | null;
   salePrice: number | null;
+  clearancePrice: number | null;
+  videoUrl: string | null;
   options: ItemOption[];
   listing: string | null;
   details: ItemDetail[];
@@ -55,7 +61,11 @@ type Item = {
   imageUrls: string[];
   inStock: boolean;
   categoryId: string | null;
+  createdAt: Date;
 };
+
+/** Items unsold this long get a nudge to go on clearance. */
+const OLD_STOCK_DAYS = 60;
 
 type Draft = {
   id?: string;
@@ -65,8 +75,12 @@ type Draft = {
   mrp: string;
   /** Top of a price range, for work whose final price the shop sets later. */
   maxPrice: string;
-  /** Discounted / clearance price. When set, item appears in the "Discounted" section. */
+  /** Discounted price. When set, item appears in the "Discounted" section. */
   salePrice: string;
+  /** Clearance price for old stock. When set, item appears under "Clearance" on the home page too. */
+  clearancePrice: string;
+  /** Instagram reel or YouTube Short link. */
+  videoUrl: string;
   options: DraftOption[];
   /** Property listings: sale or rent, and facts by label (BHK, Area...). */
   listing: Listing;
@@ -91,6 +105,8 @@ const emptyDraft: Draft = {
   mrp: "",
   maxPrice: "",
   salePrice: "",
+  clearancePrice: "",
+  videoUrl: "",
   options: [],
   listing: "sale",
   details: {},
@@ -187,8 +203,18 @@ export function ItemsManager({
     const mrp = hasOptions ? null : num(draft.mrp);
     const maxPrice = hasOptions ? null : num(draft.maxPrice);
     const salePrice = hasOptions ? null : num(draft.salePrice);
-    if ((mrp !== null && !Number.isFinite(mrp)) || (maxPrice !== null && !Number.isFinite(maxPrice)) || (salePrice !== null && !Number.isFinite(salePrice))) {
+    const clearancePrice = hasOptions ? null : num(draft.clearancePrice);
+    if ([mrp, maxPrice, salePrice, clearancePrice].some((p) => p !== null && !Number.isFinite(p))) {
       setFormError("Prices must be numbers.");
+      return;
+    }
+    if (clearancePrice !== null && clearancePrice > 0 && clearancePrice >= price) {
+      setFormError("Clearance price must be less than the price.");
+      return;
+    }
+    const videoUrl = draft.videoUrl.trim();
+    if (videoUrl && !parseVideoUrl(videoUrl)) {
+      setFormError("Video link must be an Instagram reel or a YouTube Short link.");
       return;
     }
     startTransition(async () => {
@@ -201,6 +227,8 @@ export function ItemsManager({
           mrp,
           maxPrice,
           salePrice,
+          clearancePrice,
+          videoUrl: videoUrl || null,
           options: options.map((o) => ({ ...o, price: o.price ?? 0 })),
           listing: property ? draft.listing : null,
           details: property
@@ -236,6 +264,8 @@ export function ItemsManager({
       mrp: item.mrp ? String(item.mrp / 100) : "",
       maxPrice: item.maxPrice ? String(item.maxPrice / 100) : "",
       salePrice: item.salePrice ? String(item.salePrice / 100) : "",
+      clearancePrice: item.clearancePrice ? String(item.clearancePrice / 100) : "",
+      videoUrl: item.videoUrl ?? "",
       options: item.options.map((o) => ({
         id: o.id,
         name: o.name,
@@ -463,15 +493,34 @@ export function ItemsManager({
                       return formatPriceRange(min, max);
                     })()}
                   </span>
-                  {item.salePrice != null && item.salePrice > 0 && (
+                  {clearancePriceOf(item) != null ? (
+                    <span className="ml-1.5 rounded bg-amber-100 px-1.5 py-0.5 text-xs font-semibold text-amber-800">
+                      Clearance ₹{item.clearancePrice! / 100}
+                    </span>
+                  ) : item.salePrice != null && item.salePrice > 0 && (
                     <span className="ml-1.5 rounded bg-red-100 px-1.5 py-0.5 text-xs font-semibold text-red-700">
                       Sale ₹{item.salePrice / 100}
+                    </span>
+                  )}
+                  {item.videoUrl && (
+                    <span className="ml-1.5 rounded bg-slate-100 px-1.5 py-0.5 text-xs font-semibold text-slate-700">
+                      ▶ Video
                     </span>
                   )}
                   {item.options.length > 0 && ` · ${item.options.length} options`}
                   {item.unit && ` / ${item.unit}`}
                   {catName(item.categoryId) && `, ${catName(item.categoryId)}`}
                 </p>
+                {!property && item.inStock && clearancePriceOf(item) == null && item.options.length === 0 &&
+                  daysSince(item.createdAt) >= OLD_STOCK_DAYS && (
+                    <button
+                      type="button"
+                      onClick={() => editItem(item)}
+                      className="mt-0.5 text-xs font-medium text-amber-700 hover:underline"
+                    >
+                      Listed {Math.floor(daysSince(item.createdAt) / 30)} months ago. Put it on clearance?
+                    </button>
+                  )}
               </div>
               <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row sm:items-center sm:gap-3">
                 <button
@@ -653,6 +702,25 @@ export function ItemsManager({
                       Set a discounted price to run a sale. The item will appear in the &quot;Discounted&quot; section on your shop page.
                     </p>
                   </div>
+                  <div className="col-span-2">
+                    <Label htmlFor="item-clearance">Clearance price ₹</Label>
+                    <Input
+                      id="item-clearance"
+                      value={draft.clearancePrice}
+                      onChange={(e) => setDraft({ ...draft, clearancePrice: e.target.value })}
+                      type="number"
+                      inputMode="decimal"
+                      min="0"
+                      step="0.01"
+                      placeholder="Optional"
+                      aria-describedby="item-clearance-hint"
+                    />
+                    <p id="item-clearance-hint" className="mt-1 text-xs text-slate-500">
+                      Stock not selling for a while? Set a clearance price. Customers pay this price, and the
+                      item shows in the &quot;Clearance&quot; section on the home page and your shop page.
+                      Clear it to end the clearance.
+                    </p>
+                  </div>
                   </>)}
                 </div>
               )}
@@ -813,6 +881,27 @@ export function ItemsManager({
                   onChange={(e) => setDraft({ ...draft, description: e.target.value })}
                   maxLength={500}
                 />
+              </div>
+              <div>
+                <Label htmlFor="item-video">Video link (optional)</Label>
+                <Input
+                  id="item-video"
+                  value={draft.videoUrl}
+                  onChange={(e) => setDraft({ ...draft, videoUrl: e.target.value })}
+                  type="url"
+                  inputMode="url"
+                  maxLength={300}
+                  placeholder="Instagram reel or YouTube Short link"
+                  aria-describedby="item-video-hint"
+                />
+                <p id="item-video-hint" className="mt-1 text-xs text-slate-500">
+                  {draft.videoUrl.trim() && !parseVideoUrl(draft.videoUrl)
+                    ? "This is not an Instagram reel or YouTube link."
+                    : "Customers can play it right on the item, without leaving your catalog."}
+                </p>
+                {parseVideoUrl(draft.videoUrl) && (
+                  <VideoEmbed url={draft.videoUrl} title={draft.name || "Item"} className="mt-3 max-w-55" />
+                )}
               </div>
               <label className="flex items-center gap-2 text-sm font-medium text-slate-800">
                 <input

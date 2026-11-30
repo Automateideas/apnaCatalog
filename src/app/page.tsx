@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { and, desc, eq, ilike, or, sql } from "drizzle-orm";
+import Image from "next/image";
+import { Play } from "lucide-react";
+import { and, desc, eq, ilike, isNotNull, or, sql } from "drizzle-orm";
 import { db, isDbConfigured } from "@/db";
-import { shops } from "@/db/schema";
+import { items, shops } from "@/db/schema";
+import { clearancePriceOf, dealPercentOf } from "@/lib/item-options";
 import { IconBadge } from "@/components/Icon";
 import { NearbyShops } from "@/components/NearbyShops";
 import type { ShopCardData } from "@/components/ShopCard";
@@ -11,7 +14,7 @@ import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { getUser } from "@/lib/auth";
 import { BUSINESS_TYPES, FREE_ITEM_LIMIT, getBusinessType, PLANS } from "@/lib/catalog-config";
 import { listedShop, paidNow, shopRankScore } from "@/lib/shop-stats";
-import { citySlugOf, cx, SITE_NAME, siteUrl } from "@/lib/utils";
+import { citySlugOf, cx, formatPrice, SITE_NAME, siteUrl } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -75,6 +78,46 @@ async function loadShops(filters: { city: string; type: string; q: string; page:
   };
 }
 
+const CLEARANCE_LIMIT = 12;
+
+/** Items shops put on clearance, newest first, from listed shops in the chosen city and type. */
+async function loadClearance(filters: { city: string; type: string }) {
+  try {
+    const rows = await db
+      .select({
+        id: items.id,
+        name: items.name,
+        imageUrl: items.imageUrl,
+        price: items.price,
+        clearancePrice: items.clearancePrice,
+        options: items.options,
+        videoUrl: items.videoUrl,
+        shopSlug: shops.slug,
+        shopName: shops.name,
+        city: shops.city,
+      })
+      .from(items)
+      .innerJoin(shops, eq(items.shopId, shops.id))
+      .where(
+        and(
+          isNotNull(items.clearancePrice),
+          sql`${items.clearancePrice} > 0 AND ${items.clearancePrice} < ${items.price}`,
+          eq(items.inStock, true),
+          listedShop,
+          filters.city ? eq(shops.citySlug, filters.city) : undefined,
+          filters.type ? eq(shops.businessType, filters.type) : undefined,
+        ),
+      )
+      .orderBy(desc(items.updatedAt))
+      .limit(CLEARANCE_LIMIT);
+    return rows.filter((r) => clearancePriceOf(r) != null);
+  } catch (error) {
+    // The row is extra; the shop list still shows without it.
+    console.error("Home page could not load clearance items", error);
+    return [];
+  }
+}
+
 function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
 }
@@ -127,12 +170,15 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   const userPromise = getUser();
 
   let data: Awaited<ReturnType<typeof loadShops>> | null = null;
+  let clearance: Awaited<ReturnType<typeof loadClearance>> = [];
   let problem: string | null = null;
   if (!isDbConfigured()) {
     problem = "The database is not connected yet. Add DATABASE_URL to .env.local (see README).";
   } else {
     try {
-      data = await loadShops(filters);
+      // Clearance is left out of searches and later pages, where it would push the results down.
+      const clearancePromise = !filters.q && filters.page === 1 ? loadClearance(filters) : Promise.resolve([]);
+      [data, clearance] = await Promise.all([loadShops(filters), clearancePromise]);
     } catch (error) {
       console.error("Home page could not load shops", error);
       problem = "Businesses could not be loaded right now. Please try again in a minute.";
@@ -282,6 +328,62 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             </Link>
           ))}
         </nav>
+
+        {clearance.length > 0 && (
+          <section id="clearance" aria-labelledby="clearance-heading" className="mt-5">
+            <div className="flex items-baseline justify-between gap-3">
+              <h2 id="clearance-heading" className="text-xl font-bold text-slate-900">
+                Clearance{cityName ? ` in ${cityName}` : ""}
+              </h2>
+              <p className="text-sm text-slate-500">Old stock at lower prices</p>
+            </div>
+            {/* Phone: one row you swipe sideways. Wider screens show a grid. */}
+            <ul className="no-scrollbar -mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 lg:grid-cols-6">
+              {clearance.map((item) => (
+                <li key={item.id} className="w-36 shrink-0 snap-start sm:w-auto">
+                  <Link
+                    href={`/${item.shopSlug}/i/${item.id}`}
+                    className="group block overflow-hidden rounded-xl border border-slate-200 bg-white transition-transform duration-200 hover:-translate-y-0.5"
+                  >
+                    <div className="relative aspect-square bg-slate-100">
+                      {item.imageUrl ? (
+                        <Image
+                          src={item.imageUrl}
+                          alt=""
+                          fill
+                          sizes="(max-width:640px) 144px, (max-width:1024px) 25vw, 16vw"
+                          className="object-cover"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-slate-300">
+                          <IconBadge name="bag" />
+                        </div>
+                      )}
+                      <span className="absolute top-2 left-2 rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-bold text-white shadow-sm">
+                        {dealPercentOf(item)}% off
+                      </span>
+                      {item.videoUrl && (
+                        <span className="absolute right-2 bottom-2 flex items-center gap-0.5 rounded-full bg-black/60 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                          <Play className="size-2.5 fill-white" /> Video
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-2.5">
+                      <p className="line-clamp-1 text-sm font-medium text-slate-900 group-hover:underline">{item.name}</p>
+                      <p className="mt-0.5 text-sm">
+                        <span className="font-bold text-slate-900">{formatPrice(item.clearancePrice!)}</span>
+                        <span className="ml-1.5 text-xs text-slate-500 line-through">{formatPrice(item.price)}</span>
+                      </p>
+                      <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">
+                        {item.shopName}, {item.city}
+                      </p>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
 
         <div className="mt-5 flex items-baseline justify-between gap-3">
           <h2 className="text-xl font-bold text-slate-900">{heading}</h2>
