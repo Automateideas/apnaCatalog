@@ -2,7 +2,7 @@ import "server-only";
 import { and, eq, gte, isNotNull, or, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { shops } from "@/db/schema";
-import { MIN_ITEMS_TO_LIST } from "@/lib/catalog-config";
+import { INVITE_REWARD_ITEMS, MIN_ITEMS_TO_LIST } from "@/lib/catalog-config";
 
 const UUID_RE =
   /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i;
@@ -22,6 +22,33 @@ export async function refreshShopStats(shopId: string) {
       photo_count = (SELECT count(*)::int FROM items WHERE shop_id = ${id} AND image_url IS NOT NULL),
       updated_at = now()
     WHERE id = ${id}
+  `);
+  await rewardInviterItems(id);
+}
+
+/**
+ * The first time an invited shop becomes a real shop (enough items, a logo or photo, not hidden:
+ * the same test as the home page list), its inviter gets INVITE_REWARD_ITEMS extra items.
+ * Waiting for a real shop stops fake sign-ups from earning items. Safe to call often: claiming
+ * and paying happen in one statement, so a shop pays out at most once.
+ */
+export async function rewardInviterItems(shopId: string) {
+  const id = safeUuid(shopId);
+  await db.execute(sql`
+    WITH claimed AS (
+      UPDATE shops SET invite_items_given_at = now()
+      WHERE id = ${id}
+        AND invited_by IS NOT NULL
+        AND invited_by <> id
+        AND invite_items_given_at IS NULL
+        AND NOT is_hidden
+        AND item_count >= ${MIN_ITEMS_TO_LIST}
+        AND (logo_url IS NOT NULL OR photo_count >= 1)
+      RETURNING invited_by
+    )
+    UPDATE shops SET bonus_items = bonus_items + ${INVITE_REWARD_ITEMS}
+    FROM claimed
+    WHERE shops.id = claimed.invited_by
   `);
 }
 

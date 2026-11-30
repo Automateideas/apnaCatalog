@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
 import { createOrder } from "@/app/actions/orders";
 import type { ItemStyle, Theme } from "@/lib/themes";
 import { useStored } from "@/lib/use-stored";
@@ -145,24 +145,21 @@ export function Catalog({
   const [showFavs, setShowFavs] = useState(false);
   const now = serverNow ?? null;
 
-  const favs: Set<string> = useMemo(() => {
+  const favs: Set<string> = (() => {
     if (!rawFavs) return new Set();
     try {
       return new Set(JSON.parse(rawFavs) as string[]);
     } catch {
       return new Set();
     }
-  }, [rawFavs]);
+  })();
 
-  const toggleFav = useCallback(
-    (id: string) => {
-      const next = new Set(favs);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      setRawFavs(next.size ? JSON.stringify([...next]) : null);
-    },
-    [favs, setRawFavs],
-  );
+  const toggleFav = (id: string) => {
+    const next = new Set(favs);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setRawFavs(next.size ? JSON.stringify([...next]) : null);
+  };
 
   const isNew = (item: CatalogItem) => {
     const d = new Date(item.createdAt);
@@ -192,14 +189,11 @@ export function Catalog({
   const [error, setError] = useState<string | null>(null);
   const [sending, startSending] = useTransition();
 
-  const itemById = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
-  const catById = useMemo(
-    () => new Map(categories.map((c) => [c.id, c])),
-    [categories],
-  );
+  const itemById = new Map(items.map((i) => [i.id, i]));
+  const catById = new Map(categories.map((c) => [c.id, c]));
 
   // Drop cart entries for items (or options) that were removed or went out of stock.
-  const cart = useMemo(() => {
+  const cart = (() => {
     const parsed = parseCart(rawCart);
     const valid: Cart = {};
     for (const [key, qty] of Object.entries(parsed)) {
@@ -212,7 +206,7 @@ export function Catalog({
       if (ok) valid[key] = qty;
     }
     return valid;
-  }, [rawCart, itemById]);
+  })();
 
   // The item being added when it has options (the option picker is open).
   const [choosing, setChoosing] = useState<CatalogItem | null>(null);

@@ -23,6 +23,7 @@ import {
 import { removeUnusedMedia } from "@/lib/media";
 import { getTheme, themeForType } from "@/lib/themes";
 import { isMediaUrl } from "@/lib/media-url";
+import { rewardInviterItems } from "@/lib/shop-stats";
 import { extractCoordsFromMapsUrl } from "@/lib/geo";
 import {
   citySlugOf,
@@ -283,6 +284,8 @@ export async function updateShop(input: z.input<typeof updateSchema>): Promise<A
 
   // A replaced or removed logo, owner photo or shop photo is deleted from storage.
   await removeUnusedMedia(shop.id, [shop.logoUrl, shop.ownerPhotoUrl, ...shop.shopPhotoUrls]);
+  // A new logo can be what makes an invited shop count; its inviter then gets bonus items.
+  await rewardInviterItems(shop.id);
 
   revalidatePath("/dashboard", "layout");
   revalidatePath(`/${shop.slug}`);

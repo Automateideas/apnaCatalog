@@ -21,9 +21,11 @@ import {
 import { ActionButton } from "@/components/ActionButton";
 import { LoginEmailButton } from "./LoginEmailButton";
 import { PlanDateButton } from "./PlanDateButton";
+import { BonusItemsButton } from "./BonusItemsButton";
 import { DeleteShopButton } from "./DeleteShopButton";
 import {
   getBusinessType,
+  INVITE_REWARD_ITEMS,
   isPaid,
   PAID_PLAN_IDS,
   planOf,
@@ -58,6 +60,12 @@ export type AdminShopRow = {
   createdAt: string;
   inviterSlug: string | null;
   inviteRewardedAt: string | null;
+  /** When this shop's inviter got its bonus items for it. */
+  inviteItemsGivenAt: string | null;
+  /** Items this shop earned by inviting sellers. */
+  bonusItems: number;
+  /** Sellers who joined through this shop's invite link. */
+  invitedCount: number;
 };
 
 function dateInIndia(date: Date): string {
@@ -118,9 +126,18 @@ const columns: ColumnDef<AdminShopRow>[] = [
           {shop.inviterSlug && (
             <p className="text-xs text-slate-500">
               Invited by /{shop.inviterSlug} ·{" "}
+              {shop.inviteItemsGivenAt
+                ? `+${INVITE_REWARD_ITEMS} items given ${formatDate(new Date(shop.inviteItemsGivenAt))}`
+                : "+items when this shop is real"}{" "}
+              ·{" "}
               {shop.inviteRewardedAt
                 ? `free month given ${formatDate(new Date(shop.inviteRewardedAt))}`
-                : "inviter gets free month on first paid plan"}
+                : "free month on first paid plan"}
+            </p>
+          )}
+          {(shop.invitedCount > 0 || shop.bonusItems > 0) && (
+            <p className="text-xs font-medium text-green-700">
+              Invited {shop.invitedCount} seller{shop.invitedCount === 1 ? "" : "s"} · {shop.bonusItems} bonus items
             </p>
           )}
           {shop.isHidden && (
@@ -261,6 +278,11 @@ const columns: ColumnDef<AdminShopRow>[] = [
                     ? dateInIndia(new Date(shop.planExpiresAt))
                     : null
                 }
+              />
+              <BonusItemsButton
+                shopId={shop.id}
+                shopName={shop.name}
+                bonusItems={shop.bonusItems}
               />
               {paid &&
                 PAID_PLAN_IDS.filter((id) => id !== currentPlan.id).map(

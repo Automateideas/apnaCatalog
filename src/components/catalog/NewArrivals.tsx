@@ -1,6 +1,5 @@
 "use client";
 
-import { useCallback, useMemo } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Heart, Plus } from "lucide-react";
@@ -52,38 +51,30 @@ export function NewArrivals({
   const [rawCart, setRawCart] = useStored(`ac-cart-${shopId}`);
   const [rawFavs, setRawFavs] = useStored(`ac-favs-${shopId}`);
 
-  const cart = useMemo(() => parseCart(rawCart), [rawCart]);
+  const cart = parseCart(rawCart);
 
-  const favs: Set<string> = useMemo(() => {
+  const favs: Set<string> = (() => {
     if (!rawFavs) return new Set();
     try {
       return new Set(JSON.parse(rawFavs) as string[]);
     } catch {
       return new Set();
     }
-  }, [rawFavs]);
+  })();
 
-  const addToCart = useCallback(
-    (item: Item) => {
-      const key = item.options.length > 0
-        ? cartKey(item.id, item.options[0].id)
-        : cartKey(item.id);
-      const next = { ...parseCart(rawCart) };
-      next[key] = (next[key] ?? 0) + 1;
-      setRawCart(JSON.stringify(next));
-    },
-    [rawCart, setRawCart],
-  );
+  const addToCart = (item: Item) => {
+    const key = cartKey(item.id);
+    const next = { ...parseCart(rawCart) };
+    next[key] = (next[key] ?? 0) + 1;
+    setRawCart(JSON.stringify(next));
+  };
 
-  const toggleFav = useCallback(
-    (id: string) => {
-      const next = new Set(favs);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      setRawFavs(next.size ? JSON.stringify([...next]) : null);
-    },
-    [favs, setRawFavs],
-  );
+  const toggleFav = (id: string) => {
+    const next = new Set(favs);
+    if (next.has(id)) next.delete(id);
+    else next.add(id);
+    setRawFavs(next.size ? JSON.stringify([...next]) : null);
+  };
 
   if (items.length === 0) return null;
 
@@ -92,10 +83,9 @@ export function NewArrivals({
       <h2 className="t-head text-lg text-(--t-text)">New arrivals</h2>
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
         {items.map((item) => {
-          const key = item.options.length > 0
-            ? cartKey(item.id, item.options[0].id)
-            : cartKey(item.id);
-          const qty = cart[key] ?? 0;
+          const hasOptions = item.options.length > 0;
+          const key = cartKey(item.id);
+          const qty = hasOptions ? 0 : (cart[key] ?? 0);
 
           return (
             <div
@@ -149,7 +139,14 @@ export function NewArrivals({
               {/* Add to cart */}
               {item.inStock && (
                 <div className="px-2.5 pb-2.5">
-                  {qty === 0 ? (
+                  {hasOptions ? (
+                    <Link
+                      href={`/${slug}/i/${item.id}`}
+                      className="t-btn flex w-full items-center justify-center gap-1 border border-(--pa) py-1.5 text-sm font-semibold text-(--pa) hover:bg-(--ps)"
+                    >
+                      <Plus className="size-3.5" /> Choose & Add
+                    </Link>
+                  ) : qty === 0 ? (
                     <button
                       type="button"
                       onClick={() => addToCart(item)}

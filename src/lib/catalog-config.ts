@@ -243,6 +243,8 @@ export const LAUNCH_OFFER_SHOPS = 100;
 export const LAUNCH_OFFER_DAYS = 90;
 /** Free paid-plan months a shop gets when a seller it invited starts a paid plan for the first time. */
 export const INVITE_REWARD_MONTHS = 1;
+/** Extra items a shop may add for each seller it invited who set up a real shop. */
+export const INVITE_REWARD_ITEMS = 5;
 /** Cookie that remembers whose invite link a new seller opened, until they create their shop. */
 export const INVITE_COOKIE = "invite";
 export const INVITE_COOKIE_DAYS = 30;
@@ -336,6 +338,12 @@ export function planOf(shop: PlanFields): Plan {
   if (!active || shop.plan === "free") return PLANS.free;
   if (shop.plan === "paid") return PLANS.pro;
   return PLANS[shop.plan as PlanId] ?? PLANS.free;
+}
+
+/** How many items a shop may have: its plan's limit plus items earned by inviting. Null = unlimited. */
+export function itemLimitOf(shop: PlanFields & { bonusItems?: number | null }): number | null {
+  const planItems = planOf(shop).items;
+  return planItems === null ? null : planItems + Math.max(0, shop.bonusItems ?? 0);
 }
 
 export function isPaid(shop: PlanFields): boolean {

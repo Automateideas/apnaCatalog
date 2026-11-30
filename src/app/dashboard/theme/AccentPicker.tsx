@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Paintbrush, RotateCcw, X } from "lucide-react";
 import { accentFromHex, type Accent, type Theme } from "@/lib/themes";
 import { cx } from "@/lib/utils";
@@ -56,7 +56,7 @@ export function AccentPicker({ theme, accent, customHex, onSelectPreset, onSelec
 
   const isCustom = customHex !== null;
 
-  const applyColor = useCallback((color: string) => {
+  const applyColor = (color: string) => {
     const clean = color.startsWith("#") ? color : `#${color}`;
     if (!/^#[0-9a-fA-F]{6}$/.test(clean)) return;
     setHex(clean);
@@ -64,9 +64,9 @@ export function AccentPicker({ theme, accent, customHex, onSelectPreset, onSelec
     saveRecent(clean);
     setRecent(loadRecent());
     onSelectCustom(clean);
-  }, [onSelectCustom]);
+  };
 
-  const drawGradient = useCallback((canvas: HTMLCanvasElement) => {
+  const drawGradient = (canvas: HTMLCanvasElement) => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const w = canvas.width, h = canvas.height;
@@ -87,13 +87,13 @@ export function AccentPicker({ theme, accent, customHex, onSelectPreset, onSelec
     wGrad.addColorStop(1, "rgba(0,0,0,1)");
     ctx.fillStyle = wGrad;
     ctx.fillRect(0, 0, w, h);
-  }, []);
+  };
 
   useEffect(() => {
     if (canvasRef.current) drawGradient(canvasRef.current);
-  }, [drawGradient, open]);
+  }, [open]);
 
-  const pickFromCanvas = useCallback((e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
+  const pickFromCanvas = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
@@ -106,7 +106,7 @@ export function AccentPicker({ theme, accent, customHex, onSelectPreset, onSelec
     const [r, g, b] = ctx.getImageData(x, y, 1, 1).data;
     const picked = `#${[r, g, b].map((c) => c.toString(16).padStart(2, "0")).join("")}`;
     applyColor(picked);
-  }, [applyColor]);
+  };
 
   const handleInputChange = (val: string) => {
     setInputValue(val);

@@ -15,6 +15,7 @@ import {
 import { confirmDialog, promptDialog } from "@/components/dialogs";
 import { ItemPhotos } from "@/components/ItemPhotos";
 import { discardUploads } from "@/lib/upload";
+import { INVITE_REWARD_ITEMS } from "@/lib/catalog-config";
 import { clearancePriceOf, formatPriceRange, type ItemDetail, type ItemOption, itemPriceSpan, MAX_ITEM_OPTIONS } from "@/lib/item-options";
 import { parseVideoUrl } from "@/lib/video";
 import { VideoEmbed } from "@/components/VideoEmbed";
@@ -121,14 +122,17 @@ export function ItemsManager({
   items,
   categories,
   itemLimit,
+  bonusItems = 0,
   photoLimit,
   planName,
   businessType,
 }: {
   items: Item[];
   categories: Category[];
-  /** Null when the plan has no limit. */
+  /** Null when the plan has no limit. Includes bonusItems. */
   itemLimit: number | null;
+  /** Extra items earned by inviting sellers, already counted in itemLimit. */
+  bonusItems?: number;
   /** Photos allowed per item on this plan. */
   photoLimit: number;
   planName: string;
@@ -293,7 +297,9 @@ export function ItemsManager({
           <p className="text-sm text-slate-500">
             {itemLimit === null
               ? `${items.length} items`
-              : `${items.length} of ${itemLimit} items used on the ${planName} plan`}
+              : `${items.length} of ${itemLimit} items used on the ${planName} plan${
+                  bonusItems > 0 ? ` (includes ${bonusItems} bonus items from invites)` : ""
+                }`}
           </p>
         </div>
         <Button
@@ -314,6 +320,11 @@ export function ItemsManager({
           <Link href="/dashboard/plan" className="font-semibold underline">
             Upgrade for unlimited items
           </Link>
+          , or{" "}
+          <Link href="/dashboard#invite" className="font-semibold underline">
+            invite a seller
+          </Link>{" "}
+          to get {INVITE_REWARD_ITEMS} more items free.
         </p>
       )}
 

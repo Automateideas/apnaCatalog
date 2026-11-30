@@ -134,6 +134,13 @@
       "when": 1796061697120,
       "tag": "0018_rich_marrow",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796067007252,
+      "tag": "0019_wealthy_scarlet_spider",
+      "breakpoints": true
     }
   ]
 }

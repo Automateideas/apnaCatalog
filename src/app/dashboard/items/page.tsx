@@ -2,7 +2,7 @@ import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { categories, items } from "@/db/schema";
 import { requireShop } from "@/lib/auth";
-import { planOf } from "@/lib/catalog-config";
+import { itemLimitOf, planOf } from "@/lib/catalog-config";
 import { ItemsManager } from "./ItemsManager";
 
 export default async function ItemsPage() {
@@ -44,7 +44,8 @@ export default async function ItemsPage() {
     <ItemsManager
       items={rows}
       categories={cats}
-      itemLimit={planOf(shop).items}
+      itemLimit={itemLimitOf(shop)}
+      bonusItems={itemLimitOf(shop) === null ? 0 : shop.bonusItems}
       photoLimit={planOf(shop).photos}
       planName={planOf(shop).name}
       businessType={shop.businessType}

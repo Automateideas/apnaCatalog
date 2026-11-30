@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 
 const listeners = new Set<() => void>();
 
@@ -29,18 +29,15 @@ export function useStored(key: string): [string | null, (value: string | null) =
     () => null,
   );
 
-  const set = useCallback(
-    (next: string | null) => {
-      try {
-        if (next === null) window.localStorage.removeItem(key);
-        else window.localStorage.setItem(key, next);
-      } catch {
-        // Private mode or storage full: the value just won't persist.
-      }
-      for (const listener of listeners) listener();
-    },
-    [key],
-  );
+  const set = (next: string | null) => {
+    try {
+      if (next === null) window.localStorage.removeItem(key);
+      else window.localStorage.setItem(key, next);
+    } catch {
+      // Private mode or storage full: the value just won't persist.
+    }
+    for (const listener of listeners) listener();
+  };
 
   return [value, set];
 }

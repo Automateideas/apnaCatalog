@@ -24,6 +24,30 @@ export async function adminSetShopHidden(id: string, hidden: boolean): Promise<A
   return { ok: true };
 }
 
+/** Most bonus items an admin can give one shop. */
+const MAX_BONUS_ITEMS = 10_000;
+
+/**
+ * Sets a shop's bonus items (extra items on top of its plan) to an exact number. Replaces what
+ * invites earned, so it can also lower it; items the shop already has are never deleted.
+ */
+export async function adminSetBonusItems(id: string, bonusItems: number): Promise<ActionResult> {
+  await requireAdmin();
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Shop not found." };
+  if (!Number.isInteger(bonusItems) || bonusItems < 0 || bonusItems > MAX_BONUS_ITEMS) {
+    return { ok: false, error: `Bonus items must be a whole number from 0 to ${MAX_BONUS_ITEMS}.` };
+  }
+  const updated = await db
+    .update(shops)
+    .set({ bonusItems })
+    .where(eq(shops.id, id))
+    .returning({ id: shops.id });
+  if (updated.length === 0) return { ok: false, error: "Shop not found." };
+  revalidatePath("/admin");
+  revalidatePath("/dashboard", "layout");
+  return { ok: true };
+}
+
 /**
  * months = 0 moves the shop to the free plan; otherwise adds that many paid months.
  * A shop's first paid grant also gives its inviter a free month (see rewardInviter).

@@ -8,6 +8,8 @@ import { z } from "zod";
 import { db } from "@/db";
 import { items } from "@/db/schema";
 import { ItemCarousel } from "@/components/catalog/ItemCarousel";
+import { ItemAddToCart } from "@/components/catalog/ItemAddToCart";
+import { FloatingCart } from "@/components/catalog/FloatingCart";
 import { ShopToolbar } from "@/components/catalog/ShopToolbar";
 import { ReportButton } from "@/components/ReportButton";
 import { buttonVariants } from "@/components/ui/button";
@@ -127,7 +129,19 @@ export default async function ItemPage({ params }: Params) {
             </dl>
           )}
 
-          {item.options.length > 0 && (
+          {!property && (
+            <ItemAddToCart
+              itemId={item.id}
+              itemName={item.name}
+              shopId={shop.id}
+              shopSlug={shop.slug}
+              shopName={shop.name}
+              options={item.options.map((o) => ({ id: o.id, name: o.name, price: o.price, maxPrice: o.maxPrice }))}
+              inStock={item.inStock}
+            />
+          )}
+
+          {property && item.options.length > 0 && (
             <ul className="t-card divide-y divide-(--t-border) text-sm">
               {item.options.map((o) => (
                 <li key={o.id} className="flex justify-between px-4 py-2.5">
@@ -159,8 +173,8 @@ export default async function ItemPage({ params }: Params) {
                 </a>
               )
             ) : (
-              <Link href={`/${shop.slug}`} className={buttonVariants({ className: "t-btn h-12 bg-(--p) text-base text-(--pt) hover:bg-(--pd)" })}>
-                Order from {shop.name}
+              <Link href={`/${shop.slug}`} className={buttonVariants({ variant: "outline", className: cx("t-btn h-11", "border-(--t-border)") })}>
+                Browse full catalog
               </Link>
             )}
             <a
@@ -181,6 +195,7 @@ export default async function ItemPage({ params }: Params) {
           </div>
         </div>
       </main>
+      {!property && <FloatingCart shopId={shop.id} shopSlug={shop.slug} />}
     </div>
   );
 }

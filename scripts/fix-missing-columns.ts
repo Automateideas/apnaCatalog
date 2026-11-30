@@ -14,6 +14,8 @@ const columns = [
   `ALTER TABLE "shops" ADD COLUMN IF NOT EXISTS "state" text`,
   `ALTER TABLE "items" ADD COLUMN IF NOT EXISTS "clearance_price" integer`,
   `ALTER TABLE "items" ADD COLUMN IF NOT EXISTS "video_url" text`,
+  `ALTER TABLE "shops" ADD COLUMN IF NOT EXISTS "invite_items_given_at" timestamp with time zone`,
+  `ALTER TABLE "shops" ADD COLUMN IF NOT EXISTS "bonus_items" integer DEFAULT 0 NOT NULL`,
   `CREATE INDEX IF NOT EXISTS "items_clearance_idx" ON "items" ("updated_at" DESC) WHERE "clearance_price" IS NOT NULL`,
 ];
 

@@ -8,7 +8,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { SendToNumberButton } from "@/components/SendToNumberButton";
 import { ratingOf } from "@/components/Stars";
 import { requireShop } from "@/lib/auth";
-import { isPaid, MAX_SHOP_PHOTOS, MIN_ITEMS_TO_LIST, planOf } from "@/lib/catalog-config";
+import { isPaid, itemLimitOf, MAX_SHOP_PHOTOS, MIN_ITEMS_TO_LIST } from "@/lib/catalog-config";
 import { cx, formatDate, SITE_NAME, siteUrl, waShareLink } from "@/lib/utils";
 import { Icon } from "@/components/Icon";
 import { Alert } from "@/components/ui/alert";
@@ -132,7 +132,7 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
         {[
           {
             label: "Items",
-            value: planOf(shop).items === null ? String(shop.itemCount) : `${shop.itemCount}/${planOf(shop).items}`,
+            value: itemLimitOf(shop) === null ? String(shop.itemCount) : `${shop.itemCount}/${itemLimitOf(shop)}`,
             href: "/dashboard/items",
           },
           { label: "Orders", value: String(orderCount), href: "/dashboard/orders" },

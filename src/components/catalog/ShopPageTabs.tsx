@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useMemo, type ReactNode } from "react";
+import { useState, useEffect, type ReactNode } from "react";
 import { Home, ShoppingBag, Star, Phone, MapPin, Heart } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { DarkModeToggle } from "@/components/DarkModeToggle";
@@ -50,15 +50,24 @@ export function ShopPageTabs({
 }: Props) {
   const [tab, setTab] = useState<ShopTab>("home");
 
-  const switchTab = useCallback((t: ShopTab) => {
-    setTab(t);
-    window.scrollTo({ top: 0 });
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get("tab");
+    if (p === "catalog" || p === "reviews") setTab(p);
   }, []);
+
+  const switchTab = (t: ShopTab) => {
+    setTab(t);
+    const url = new URL(window.location.href);
+    if (t === "home") url.searchParams.delete("tab");
+    else url.searchParams.set("tab", t);
+    window.history.replaceState(null, "", url.toString());
+    window.scrollTo({ top: 0 });
+  };
 
   const [rawCart] = useStored(`ac-cart-${shopId}`);
   const [rawFavs] = useStored(`ac-favs-${shopId}`);
 
-  const cartCount = useMemo(() => {
+  const cartCount = (() => {
     if (!rawCart) return 0;
     try {
       const obj = JSON.parse(rawCart) as Record<string, unknown>;
@@ -69,16 +78,16 @@ export function ShopPageTabs({
     } catch {
       return 0;
     }
-  }, [rawCart]);
+  })();
 
-  const favsCount = useMemo(() => {
+  const favsCount = (() => {
     if (!rawFavs) return 0;
     try {
       return (JSON.parse(rawFavs) as string[]).length;
     } catch {
       return 0;
     }
-  }, [rawFavs]);
+  })();
 
   const tabs = TABS.filter((t) => t.id !== "reviews" || hasReviews);
 

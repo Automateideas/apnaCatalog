@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Autoplay from "embla-carousel-autoplay";
 import { cx } from "@/lib/utils";
 import { MOTION } from "@/lib/motion-flags";
@@ -37,10 +37,11 @@ export function ItemCarousel({
   const [api, setApi] = useState<CarouselApi>();
   const [index, setIndex] = useState(0);
   const many = urls.length > 1;
-  const plugin = useMemo(
-    () => Autoplay({ delay: 3000, playOnInit: false, stopOnInteraction: false, stopOnMouseEnter: true }),
-    [],
-  );
+  const pluginRef = useRef<ReturnType<typeof Autoplay>>(undefined);
+  if (!pluginRef.current) {
+    pluginRef.current = Autoplay({ delay: 3000, playOnInit: false, stopOnInteraction: false, stopOnMouseEnter: true });
+  }
+  const plugin = pluginRef.current;
 
   useEffect(() => {
     if (!api) return;

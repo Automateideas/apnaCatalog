@@ -36,6 +36,7 @@ export default async function AdminPage() {
         // Written by hand: Drizzle would drop the "shops." prefix here, and a bare
         // invited_by inside the subquery would mean the inviter's own column.
         inviterSlug: sql<string | null>`(SELECT inviter.slug FROM shops AS inviter WHERE inviter.id = shops.invited_by)`,
+        invitedCount: sql<number>`(SELECT count(*)::int FROM shops AS joined WHERE joined.invited_by = shops.id)`,
       })
       .from(shops)
       .orderBy(desc(shops.createdAt))
@@ -148,6 +149,9 @@ export default async function AdminPage() {
             createdAt: shop.createdAt.toISOString(),
             inviterSlug: shop.inviterSlug,
             inviteRewardedAt: shop.inviteRewardedAt?.toISOString() ?? null,
+            inviteItemsGivenAt: shop.inviteItemsGivenAt?.toISOString() ?? null,
+            bonusItems: shop.bonusItems,
+            invitedCount: shop.invitedCount,
           }))}
         />
       </main>

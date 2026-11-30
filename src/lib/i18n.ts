@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useSyncExternalStore } from "react";
+import { createContext, useContext, useSyncExternalStore } from "react";
 import en from "./locales/en.json";
 import hi from "./locales/hi.json";
 
@@ -43,7 +43,7 @@ export function useLocale(): [Locale, (l: Locale) => void] {
 
 export function useT() {
   const [locale] = useLocale();
-  return useCallback((key: TKey) => dicts[locale][key] ?? dicts.en[key] ?? key, [locale]);
+  return (key: TKey) => dicts[locale][key] ?? dicts.en[key] ?? key;
 }
 
 export const LocaleContext = createContext<Locale>("en");

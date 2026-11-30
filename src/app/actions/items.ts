@@ -7,7 +7,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { categories, items } from "@/db/schema";
 import { getShopByOwner, requireUser } from "@/lib/auth";
-import { planOf } from "@/lib/catalog-config";
+import { INVITE_REWARD_ITEMS, itemLimitOf, planOf } from "@/lib/catalog-config";
 import { cleanDetails, isPropertyShop } from "@/lib/property";
 import { removeUnusedMedia } from "@/lib/media";
 import { refreshShopStats } from "@/lib/shop-stats";
@@ -150,15 +150,16 @@ export async function saveItem(input: z.input<typeof itemSchema>): Promise<Actio
     await db.update(items).set({ ...values, updatedAt: new Date() }).where(mine);
   } else {
     if (imageUrls.length > plan.photos) return photoError;
-    if (plan.items !== null) {
+    const limit = itemLimitOf(shop);
+    if (limit !== null) {
       const [{ total }] = await db
         .select({ total: count() })
         .from(items)
         .where(eq(items.shopId, shop.id));
-      if (total >= plan.items) {
+      if (total >= limit) {
         return {
           ok: false,
-          error: `The ${plan.name} plan allows ${plan.items} items. Upgrade to add more.`,
+          error: `You can have ${limit} items on the ${plan.name} plan. Upgrade, or invite sellers to get ${INVITE_REWARD_ITEMS} more items each.`,
         };
       }
     }

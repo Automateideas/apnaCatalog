@@ -85,6 +85,13 @@ export const shops = pgTable(
     }),
     /** When the inviter got their free month for this shop. Set once, on this shop's first paid plan. */
     inviteRewardedAt: timestamp("invite_rewarded_at", { withTimezone: true }),
+    /**
+     * When the inviter got its bonus items for this shop. Set once, when this shop first becomes
+     * a real shop (listed on the home page); see rewardInviterItems.
+     */
+    inviteItemsGivenAt: timestamp("invite_items_given_at", { withTimezone: true }),
+    /** Extra items this shop may add on top of its plan, earned by inviting sellers. Never taken back. */
+    bonusItems: integer("bonus_items").notNull().default(0),
     isHidden: boolean("is_hidden").notNull().default(false),
     /** Secret in the review link the shopkeeper shares with customers. */
     reviewToken: text("review_token").notNull(),
