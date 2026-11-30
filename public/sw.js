@@ -1,6 +1,6 @@
 /* Apnacatalog service worker: makes the site installable and lets
    already-visited catalogs open without internet. */
-const CACHE = "apnacatalog-v3";
+const CACHE = "apnacatalog-v4";
 const IMG_CACHE = "apnacatalog-images-v1";
 const IMG_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
 const OFFLINE_URL = "/offline";
@@ -36,20 +36,20 @@ self.addEventListener("fetch", (event) => {
     /\.(jpe?g|png|webp|avif|gif|svg)(\?|$)/i.test(url.pathname);
   if (url.origin !== self.location.origin && !isCrossOriginImage) return;
 
-  // Build files never change for a given name: serve from cache first.
+  // Production build files have immutable names. Dev chunks reuse names when
+  // code changes, so a cached copy would run old React module ids and crash.
   if (url.pathname.startsWith("/_next/static/")) {
     event.respondWith(
-      caches.match(request).then(
-        (hit) =>
-          hit ||
-          fetch(request).then((response) => {
-            if (response.ok) {
-              const copy = response.clone();
-              caches.open(CACHE).then((cache) => cache.put(request, copy));
-            }
-            return response;
-          }),
-      ),
+      fetch(request)
+        .then((response) => {
+          const cacheControl = response.headers.get("cache-control") || "";
+          if (response.ok && /immutable|max-age=\d{4,}/.test(cacheControl)) {
+            const copy = response.clone();
+            caches.open(CACHE).then((cache) => cache.put(request, copy));
+          }
+          return response;
+        })
+        .catch(() => caches.match(request).then((hit) => hit || Response.error())),
     );
     return;
   }

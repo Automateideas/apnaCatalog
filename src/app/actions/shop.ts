@@ -290,9 +290,19 @@ export async function updateShop(input: z.input<typeof updateSchema>): Promise<A
   return { ok: true };
 }
 
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+
+const customAccentSchema = z.object({
+  primary: hexColor,
+  dark: hexColor,
+  soft: hexColor,
+  on: hexColor,
+});
+
 const themeSchema = z.object({
   theme: z.string(),
   accent: z.string(),
+  customAccent: customAccentSchema.nullable().optional(),
   hideBranding: z.boolean(),
 });
 
@@ -305,15 +315,22 @@ export async function updateTheme(input: z.input<typeof themeSchema>): Promise<A
   const parsed = themeSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: "Invalid theme." };
   const theme = getTheme(parsed.data.theme);
-  const accent = theme?.accents.find((a) => a.id === parsed.data.accent);
-  if (!theme || !accent) return { ok: false, error: "Invalid theme." };
+  if (!theme) return { ok: false, error: "Invalid theme." };
+  const accent = theme.accents.find((a) => a.id === parsed.data.accent);
+  if (!accent && !parsed.data.customAccent) return { ok: false, error: "Invalid theme." };
   if (parsed.data.hideBranding && !isPaid(shop)) {
     return { ok: false, error: "Hiding the Apnacatalog line needs the paid plan." };
   }
 
   await db
     .update(shops)
-    .set({ theme: theme.id, palette: accent.id, hideBranding: parsed.data.hideBranding, updatedAt: new Date() })
+    .set({
+      theme: theme.id,
+      palette: accent?.id ?? theme.accents[0].id,
+      customAccent: parsed.data.customAccent ?? null,
+      hideBranding: parsed.data.hideBranding,
+      updatedAt: new Date(),
+    })
     .where(eq(shops.id, shop.id));
 
   revalidatePath("/dashboard", "layout");

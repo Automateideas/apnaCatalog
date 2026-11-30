@@ -74,6 +74,8 @@ export const shops = pgTable(
     palette: text("palette").notNull(),
     /** Chosen theme id. Null means the theme made for the shop's business type. */
     theme: text("theme"),
+    /** Custom accent colour chosen via the colour picker. Overrides `palette` when set. */
+    customAccent: jsonb("custom_accent").$type<{ primary: string; dark: string; soft: string; on: string }>(),
     hideBranding: boolean("hide_branding").notNull().default(false),
     plan: text("plan").notNull().default("free"),
     planExpiresAt: timestamp("plan_expires_at", { withTimezone: true }),

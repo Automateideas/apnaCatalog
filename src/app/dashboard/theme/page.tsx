@@ -17,7 +17,7 @@ export default async function ThemePage() {
         recommended={themeForType(shop.businessType).id}
         businessType={shop.businessType}
         hasShopPhotos={shop.shopPhotoUrls.length > 0}
-        initial={{ theme: theme.id, accent: accent.id, hideBranding: paid && shop.hideBranding }}
+        initial={{ theme: theme.id, accent: accent.id, customAccent: shop.customAccent ?? null, hideBranding: paid && shop.hideBranding }}
       />
     </div>
   );

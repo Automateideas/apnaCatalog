@@ -72,7 +72,7 @@ export function fontStack(key: FontKey): string {
 
 const CARD: Record<Theme["card"], { border: string; shadow: string }> = {
   border: { border: "1px solid var(--t-border)", shadow: "none" },
-  shadow: { border: "1px solid transparent", shadow: "0 1px 2px rgb(0 0 0 / 0.04), 0 6px 20px rgb(0 0 0 / 0.06)" },
+  shadow: { border: "1px solid rgb(0 0 0 / 0.04)", shadow: "0 1px 3px rgb(0 0 0 / 0.05), 0 8px 24px rgb(0 0 0 / 0.08)" },
   flat: { border: "0 solid transparent", shadow: "none" },
   outline: { border: "1px solid var(--t-border)", shadow: "inset 0 0 0 3px var(--t-surface), inset 0 0 0 4px var(--t-border)" },
   pop: { border: "2px solid var(--t-border)", shadow: "4px 4px 0 var(--t-border)" },
@@ -118,7 +118,7 @@ export function themeVars(theme: Theme, accent: Accent): Record<string, string> 
     "--popover-foreground": c.text,
     "--muted": accent.soft,
     "--muted-foreground": c.muted,
-    "--border": theme.card === "pop" || theme.id === "workshop" ? "#d6d3d1" : c.border,
+    "--border": !theme.dark && isDarkColor(c.border) ? "#d6d3d1" : c.border,
     "--input": theme.dark ? c.border : "#cbd5e1",
     "--primary": accent.primary,
     "--primary-foreground": accent.on,

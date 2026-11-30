@@ -54,7 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${baloo.variable} ${mukta.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="flex min-h-full flex-col">
+      <body className="flex min-h-full flex-col" cz-shortcut-listen="true">
         <SpeedInsights />
         {children}
         {/* Toasts and dialogs for every page, the public shop and home pages included. */}

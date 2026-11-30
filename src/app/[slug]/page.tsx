@@ -4,10 +4,10 @@ import { notFound } from "next/navigation";
 import { MessageCircle } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
 import { ShopHeader } from "@/components/catalog/ShopHeader";
-import { ShopToolbar } from "@/components/catalog/ShopToolbar";
 import { Catalog } from "@/components/catalog/Catalog";
 import { ShopDistance } from "@/components/catalog/ShopDistance";
 import { ShopPhotos } from "@/components/catalog/ShopPhotos";
+import { ShopPageTabs } from "@/components/catalog/ShopPageTabs";
 import { ReportButton } from "@/components/ReportButton";
 import { InstallHint } from "@/components/InstallHint";
 import { ratingOf, Stars } from "@/components/Stars";
@@ -16,7 +16,7 @@ import { isOpenNow, weeklySchedule } from "@/lib/business-hours";
 import { themeCss } from "@/lib/theme-style";
 import { isPropertyShop } from "@/lib/property";
 import { resolveTheme } from "@/lib/themes";
-import { cx } from "@/lib/utils";
+import { cx, formatPrice } from "@/lib/utils";
 import { getPublicShop, getShopPage } from "@/lib/shop-data";
 import { CARD_SIZE, visitingCardPath } from "@/lib/visiting-card";
 import {
@@ -26,6 +26,7 @@ import {
   siteUrl,
   waLink,
 } from "@/lib/utils";
+import Image from "next/image";
 import { Icon } from "@/components/Icon";
 import { PageViewTracker } from "@/components/PageViewTracker";
 import { buttonVariants } from "@/components/ui/button";
@@ -153,20 +154,10 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
     overlap && "shadow-md",
   );
 
-  return (
-    <div className="t-page flex flex-1 flex-col">
-      <ShopToolbar />
-      <PageViewTracker shopId={shop.id} path={`/${slug}`} />
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
-        }}
-      />
+  const waHref = waLink(shop.whatsapp, `Hi ${shop.name}, I saw your catalog on ${SITE_NAME}.`);
 
-      {/* Sheets and dialogs are drawn outside this wrapper, so the theme is set on the page root. */}
-      <style>{`${themeCss(":root", theme, accent)}body{background:var(--t-bg)}`}</style>
-
+  const homeContent = (
+    <>
       <ShopHeader
         theme={theme}
         name={shop.name}
@@ -177,19 +168,15 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
         ratingCount={shop.ratingCount}
         coverUrl={shop.shopPhotoUrls[0] ?? null}
       />
-
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-10 sm:px-6">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-10 sm:px-6">
         <div
           className={cx(
-            "no-print relative z-10 flex flex-wrap gap-2 whitespace-nowrap",
+            "relative z-10 flex flex-wrap gap-2 whitespace-nowrap",
             overlap ? "-mt-5" : "mt-4",
           )}
         >
           <a
-            href={waLink(
-              shop.whatsapp,
-              `Hi ${shop.name}, I saw your catalog on ${SITE_NAME}.`,
-            )}
+            href={waHref}
             target="_blank"
             rel="noopener noreferrer"
             className={buttonVariants({
@@ -313,7 +300,6 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
           </div>
         )}
 
-        {/* Only shops with an exact map point; a pasted Maps link has no coordinates to measure from. */}
         {shop.lat != null && shop.lng != null && (
           <ShopDistance lat={shop.lat} lng={shop.lng} directions={directions} />
         )}
@@ -363,73 +349,155 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
           </div>
         )}
 
-        <div className="mt-5">
-          <Catalog
-            shop={{
-              id: shop.id,
-              name: shop.name,
-              slug: shop.slug,
-              whatsapp: shop.whatsapp,
-            }}
-            mode={isPropertyShop(shop.businessType) ? "enquiry" : "cart"}
-            look={{
-              items: theme.items,
-              center: !!theme.center,
-              chips: theme.chips,
-            }}
-            items={itemRows}
-            categories={cats}
-            serverNow={now}
-          />
-        </div>
-
-        <section id="reviews" className="mt-10 scroll-mt-4">
-          <h2 className="t-head text-xl text-(--t-text)">Customer reviews</h2>
-          {reviewRows.length === 0 ? (
-            <p className="mt-3 rounded-(--t-radius) border border-dashed border-(--t-border) px-4 py-6 text-center text-sm text-(--t-muted)">
-              No reviews yet. Bought from {shop.name}? Ask the shop for its
-              review link.
-            </p>
-          ) : (
-            <>
-              <div className="mt-2 flex items-center gap-2">
-                <span className="text-3xl font-bold">{rating.toFixed(1)}</span>
-                <div>
-                  <Stars value={rating} className="text-lg" />
-                  <p className="text-xs text-(--t-muted)">
-                    {shop.ratingCount}{" "}
-                    {shop.ratingCount === 1 ? "review" : "reviews"}
-                  </p>
-                </div>
-              </div>
-              <ul className="mt-3 space-y-3">
-                {reviewRows.map((review) => (
-                  <li key={review.id} className="t-card p-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-medium text-(--t-text)">
-                        {review.name}
-                      </p>
-                      <time className="text-xs text-(--t-muted)">
-                        {formatDate(review.updatedAt)}
-                      </time>
+        {itemRows.length > 0 && (() => {
+          const newest = [...itemRows]
+            .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+            .slice(0, 6);
+          return (
+            <section className="mt-6">
+              <h2 className="t-head text-lg text-(--t-text)">New arrivals</h2>
+              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {newest.map((item) => (
+                  <Link
+                    key={item.id}
+                    href={`/${slug}/i/${item.id}`}
+                    className="t-card group overflow-hidden transition-transform duration-200 hover:-translate-y-0.5"
+                  >
+                    <div className="relative aspect-square bg-(--ps)">
+                      {item.imageUrl ? (
+                        <Image
+                          src={item.imageUrl}
+                          alt={item.name}
+                          fill
+                          sizes="(max-width:640px) 50vw, 33vw"
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="flex h-full items-center justify-center text-(--pa) opacity-70">
+                          <Icon name="bag" className="h-8 w-8" />
+                        </div>
+                      )}
                     </div>
-                    <Stars value={review.rating} className="mt-1 text-sm" />
-                    {review.comment && (
-                      <p className="mt-1.5 text-sm whitespace-pre-line text-(--t-text) opacity-90">
-                        {review.comment}
+                    <div className="p-2.5">
+                      <p className="line-clamp-1 text-sm font-medium text-(--t-text)">{item.name}</p>
+                      <p className="mt-0.5 text-sm font-semibold" style={{ color: "var(--p)" }}>
+                        {formatPrice(item.salePrice ?? item.price)}
+                        {item.mrp && item.mrp > item.price && (
+                          <span className="ml-1.5 text-xs font-normal text-(--t-muted) line-through">
+                            {formatPrice(item.mrp)}
+                          </span>
+                        )}
                       </p>
-                    )}
-                  </li>
+                    </div>
+                  </Link>
                 ))}
-              </ul>
-            </>
-          )}
-        </section>
+              </div>
+            </section>
+          );
+        })()}
 
         <div className="no-print mt-10 text-center">
           <ReportButton shopId={shop.id} what="shop" />
         </div>
-      </main>
+      </div>
+    </>
+  );
+
+  const catalogContent = (
+    <div className="mx-auto w-full max-w-5xl flex-1 px-4 pb-10 sm:px-6">
+      <div className="mt-4">
+        <Catalog
+          shop={{
+            id: shop.id,
+            name: shop.name,
+            slug: shop.slug,
+            whatsapp: shop.whatsapp,
+          }}
+          mode={isPropertyShop(shop.businessType) ? "enquiry" : "cart"}
+          look={{
+            items: theme.items,
+            center: !!theme.center,
+            chips: theme.chips,
+          }}
+          items={itemRows}
+          categories={cats}
+          serverNow={now}
+        />
+      </div>
+    </div>
+  );
+
+  const reviewsContent = (
+    <div className="mx-auto w-full max-w-5xl flex-1 px-4 pb-10 sm:px-6">
+      <section className="mt-6">
+        <h2 className="t-head text-xl text-(--t-text)">Customer reviews</h2>
+        {reviewRows.length === 0 ? (
+          <p className="mt-3 rounded-(--t-radius) border border-dashed border-(--t-border) px-4 py-6 text-center text-sm text-(--t-muted)">
+            No reviews yet. Bought from {shop.name}? Ask the shop for its
+            review link.
+          </p>
+        ) : (
+          <>
+            <div className="mt-2 flex items-center gap-2">
+              <span className="text-3xl font-bold">{rating.toFixed(1)}</span>
+              <div>
+                <Stars value={rating} className="text-lg" />
+                <p className="text-xs text-(--t-muted)">
+                  {shop.ratingCount}{" "}
+                  {shop.ratingCount === 1 ? "review" : "reviews"}
+                </p>
+              </div>
+            </div>
+            <ul className="mt-3 space-y-3">
+              {reviewRows.map((review) => (
+                <li key={review.id} className="t-card p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-medium text-(--t-text)">
+                      {review.name}
+                    </p>
+                    <time className="text-xs text-(--t-muted)">
+                      {formatDate(review.updatedAt)}
+                    </time>
+                  </div>
+                  <Stars value={review.rating} className="mt-1 text-sm" />
+                  {review.comment && (
+                    <p className="mt-1.5 text-sm whitespace-pre-line text-(--t-text) opacity-90">
+                      {review.comment}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+    </div>
+  );
+
+  return (
+    <div className="t-page flex flex-1 flex-col">
+      <PageViewTracker shopId={shop.id} path={`/${slug}`} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c"),
+        }}
+      />
+      <style>{`${themeCss(":root", theme, accent)}body{background:var(--t-bg)}`}</style>
+
+      <ShopPageTabs
+        name={shop.name}
+        logoUrl={shop.logoUrl}
+        accentColor={accent.primary}
+        waHref={waHref}
+        phone={callNumber}
+        directionsUrl={directions}
+        hasReviews={reviewRows.length > 0}
+        themeDark={!!theme.dark}
+        homeContent={homeContent}
+        catalogContent={catalogContent}
+        reviewsContent={reviewsContent}
+      />
 
       {!(paid && shop.hideBranding) && (
         <footer className="no-print border-t border-(--t-border) bg-(--t-surface) py-4 text-center text-sm text-(--t-muted)">

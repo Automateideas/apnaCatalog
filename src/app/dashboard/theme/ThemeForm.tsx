@@ -3,11 +3,12 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Eye, Palette, Sparkles } from "lucide-react";
+import { Check, Eye, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { updateTheme } from "@/app/actions/shop";
 import { BUSINESS_TYPES, getBusinessType } from "@/lib/catalog-config";
 import {
+  accentFromHex,
   getTheme,
   type Accent,
   type Level,
@@ -21,6 +22,7 @@ import { Icon } from "@/components/Icon";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { ThemePreview } from "./ThemePreview";
+import { AccentPicker } from "./AccentPicker";
 
 const levelIndex = (level: Level) => LEVELS.findIndex((l) => l.id === level);
 
@@ -39,7 +41,7 @@ export function ThemeForm({
   businessType,
   hasShopPhotos,
 }: {
-  initial: { theme: string; accent: string; hideBranding: boolean };
+  initial: { theme: string; accent: string; customAccent: { primary: string; dark: string; soft: string; on: string } | null; hideBranding: boolean };
   paid: boolean;
   shopName: string;
   shopSlug: string;
@@ -51,14 +53,18 @@ export function ThemeForm({
   const [themeId, setThemeId] = useState(initial.theme);
   const [tab, setTab] = useState("foryou");
   const [accentId, setAccentId] = useState(initial.accent);
+  const [customHex, setCustomHex] = useState<string | null>(initial.customAccent?.primary ?? null);
   const [hideBranding, setHideBranding] = useState(initial.hideBranding);
   const [pending, startTransition] = useTransition();
 
   const theme = getTheme(themeId) ?? THEMES[0];
-  const accent = theme.accents.find((a) => a.id === accentId) ?? theme.accents[0];
+  const accent = customHex
+    ? accentFromHex(customHex, !!theme.dark)
+    : (theme.accents.find((a) => a.id === accentId) ?? theme.accents[0]);
   const changed =
     theme.id !== initial.theme ||
     accent.id !== initial.accent ||
+    customHex !== (initial.customAccent?.primary ?? null) ||
     hideBranding !== initial.hideBranding;
 
   const own = getBusinessType(businessType);
@@ -67,13 +73,15 @@ export function ThemeForm({
     const next = getTheme(id);
     if (!next) return;
     setThemeId(id);
+    setCustomHex(null);
     if (!next.accents.some((a) => a.id === accentId)) setAccentId(next.accents[0].id);
   };
 
   const save = () => {
     startTransition(async () => {
       try {
-        const result = await updateTheme({ theme: theme.id, accent: accent.id, hideBranding });
+        const customAccentData = customHex ? { primary: accent.primary, dark: accent.dark, soft: accent.soft, on: accent.on } : null;
+        const result = await updateTheme({ theme: theme.id, accent: accentId, customAccent: customAccentData, hideBranding });
         if (!result.ok) { toast.error(result.error); return; }
         toast.success(`${theme.name} theme saved.`, {
           action: {
@@ -290,43 +298,14 @@ export function ThemeForm({
             </div>
 
             {/* Colour picker */}
-            <div className="rounded-2xl bg-white ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700 shadow-sm">
-              <div className="flex items-center gap-2 border-b border-slate-100 px-4 py-3 dark:border-slate-800">
-                <Palette className="h-4 w-4 text-slate-400" />
-                <span className="text-sm font-semibold text-slate-900 dark:text-slate-100">Colour</span>
-              </div>
-              <div className="p-4">
-                <div className="grid grid-cols-1 gap-2">
-                  {theme.accents.map((a) => (
-                    <button
-                      key={a.id}
-                      type="button"
-                      aria-pressed={a.id === accent.id}
-                      onClick={() => setAccentId(a.id)}
-                      className={cx(
-                        "flex items-center gap-3 rounded-xl border-2 px-3 py-2.5 text-sm font-medium transition-all",
-                        a.id === accent.id
-                          ? "border-slate-900 bg-slate-50 dark:border-slate-100 dark:bg-slate-800"
-                          : "border-transparent hover:border-slate-200 hover:bg-slate-50 dark:hover:border-slate-700 dark:hover:bg-slate-800",
-                      )}
-                    >
-                      <span
-                        className="h-8 w-8 shrink-0 rounded-lg shadow-sm ring-1 ring-black/10"
-                        style={{
-                          background: theme.dark
-                            ? `linear-gradient(135deg, ${theme.colors.bg} 50%, ${a.primary} 50%)`
-                            : a.primary,
-                        }}
-                      />
-                      <span className="flex-1 text-left text-slate-800 dark:text-slate-200">{a.name}</span>
-                      {a.id === accent.id && (
-                        <Check className="h-4 w-4 text-slate-900 dark:text-slate-100" />
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <AccentPicker
+              theme={theme}
+              accent={accent}
+              customHex={customHex}
+              onSelectPreset={(id) => { setAccentId(id); setCustomHex(null); }}
+              onSelectCustom={(hex) => setCustomHex(hex)}
+              onReset={() => { setCustomHex(null); setAccentId(theme.accents[0].id); }}
+            />
 
             {/* Hide branding */}
             <div className="rounded-2xl bg-white ring-1 ring-slate-200 dark:bg-slate-900 dark:ring-slate-700 shadow-sm">

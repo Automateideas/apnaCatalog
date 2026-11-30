@@ -115,8 +115,8 @@ export const THEMES: Theme[] = [
     heading: { weight: 700 },
     colors: { bg: "#faf7f2", surface: "#ffffff", text: "#1f2937", muted: "#6b7280", border: "#e5e1d8" },
     radius: { card: "14px", button: "10px", photo: "10px" },
-    card: "border",
-    header: "banner",
+    card: "shadow",
+    header: "split",
     items: "grid",
     chips: "pill",
     decor: "none",
@@ -179,7 +179,7 @@ export const THEMES: Theme[] = [
     for: ["clothing", "footwear", "furniture", "property"],
     fonts: { heading: "playfair", body: "inter" },
     heading: { weight: 600 },
-    colors: { bg: "#ffffff", surface: "#ffffff", text: "#111111", muted: "#6b6b6b", border: "#e7e7e7" },
+    colors: { bg: "#faf9f7", surface: "#ffffff", text: "#111111", muted: "#6b6b6b", border: "#e5e2dc" },
     radius: { card: "0px", button: "0px", photo: "0px" },
     card: "flat",
     header: "minimal",
@@ -275,7 +275,7 @@ export const THEMES: Theme[] = [
     items: "grid",
     center: true,
     chips: "pill",
-    decor: "none",
+    decor: "confetti",
     accents: [
       { id: "rose", name: "Strawberry", primary: "#e0457b", dark: "#c22f63", soft: "#ffe6ef", on: "#ffffff" },
       { id: "choco", name: "Chocolate", primary: "#7a4a2e", dark: "#5f3820", soft: "#f6ebe3", on: "#ffffff" },
@@ -291,7 +291,7 @@ export const THEMES: Theme[] = [
     for: ["toys", "gift"],
     fonts: { heading: "baloo", body: "mukta" },
     heading: { weight: 800 },
-    colors: { bg: "#fff9e8", surface: "#ffffff", text: "#1f2937", muted: "#5b6472", border: "#1f2937" },
+    colors: { bg: "#fff9e8", surface: "#ffffff", text: "#1f2937", muted: "#5b6472", border: "#504a44" },
     radius: { card: "18px", button: "14px", photo: "12px" },
     card: "pop",
     header: "banner",
@@ -313,7 +313,7 @@ export const THEMES: Theme[] = [
     for: ["hardware"],
     fonts: { heading: "oswald", body: "inter" },
     heading: { weight: 600, uppercase: true, tracking: "0.03em" },
-    colors: { bg: "#f1f1ee", surface: "#ffffff", text: "#1c1917", muted: "#5c5751", border: "#1c1917" },
+    colors: { bg: "#f1f1ee", surface: "#ffffff", text: "#1c1917", muted: "#5c5751", border: "#44403b" },
     radius: { card: "2px", button: "2px", photo: "0px" },
     card: "outline",
     header: "banner",
@@ -383,7 +383,7 @@ export const THEMES: Theme[] = [
     for: ["restaurant", "sweets"],
     fonts: { heading: "bebas", body: "poppins" },
     heading: { weight: 400, tracking: "0.03em" },
-    colors: { bg: "#fffbea", surface: "#ffffff", text: "#1a1a1a", muted: "#575757", border: "#1a1a1a" },
+    colors: { bg: "#fffbea", surface: "#ffffff", text: "#1a1a1a", muted: "#575757", border: "#3d3835" },
     radius: { card: "12px", button: "10px", photo: "10px" },
     card: "pop",
     header: "banner",
@@ -431,7 +431,7 @@ export const THEMES: Theme[] = [
     radius: { card: "16px", button: "999px", photo: "999px" },
     card: "border",
     header: "center",
-    items: "grid",
+    items: "menu",
     center: true,
     chips: "pill",
     decor: "garland",
@@ -476,7 +476,7 @@ export const THEMES: Theme[] = [
     radius: { card: "16px", button: "12px", photo: "12px" },
     card: "shadow",
     header: "cover",
-    items: "grid",
+    items: "menu",
     chips: "pill",
     decor: "none",
     accents: [
@@ -521,7 +521,7 @@ export const THEMES: Theme[] = [
     radius: { card: "10px", button: "8px", photo: "8px" },
     card: "border",
     header: "banner",
-    items: "list",
+    items: "menu",
     chips: "square",
     decor: "awning",
     accents: [
@@ -544,7 +544,7 @@ export const THEMES: Theme[] = [
     radius: { card: "4px", button: "4px", photo: "4px" },
     card: "outline",
     header: "center",
-    items: "grid",
+    items: "menu",
     center: true,
     chips: "underline",
     decor: "diamond",
@@ -564,9 +564,10 @@ export const THEMES: Theme[] = [
     heading: { weight: 700 },
     colors: { bg: "#f5ecdd", surface: "#fffaf2", text: "#4a3020", muted: "#856853", border: "#e4d0b4" },
     radius: { card: "14px", button: "999px", photo: "12px" },
-    card: "border",
+    card: "shadow",
     header: "center",
-    items: "list",
+    items: "grid",
+    center: true,
     chips: "pill",
     decor: "none",
     accents: [
@@ -607,9 +608,9 @@ export const THEMES: Theme[] = [
     for: ["kirana", "stationery", "hardware", "electronics", "mobile", "footwear", "toys", "cosmetics", "furniture", "other", "laundry", "property"],
     fonts: { heading: "baloo", body: "mukta" },
     heading: { weight: 800 },
-    colors: { bg: "#fff8e1", surface: "#ffffff", text: "#1b1b1b", muted: "#565656", border: "#f3d77a" },
-    radius: { card: "10px", button: "8px", photo: "8px" },
-    card: "border",
+    colors: { bg: "#fff8e1", surface: "#ffffff", text: "#1b1b1b", muted: "#565656", border: "#e8d094" },
+    radius: { card: "12px", button: "10px", photo: "10px" },
+    card: "pop",
     header: "banner",
     items: "grid",
     chips: "square",
@@ -629,7 +630,7 @@ export const THEMES: Theme[] = [
     for: ["kirana", "medical", "electronics", "mobile"],
     fonts: { heading: "inter", body: "inter" },
     heading: { weight: 700, tracking: "-0.01em" },
-    colors: { bg: "#f3f6f4", surface: "#ffffff", text: "#0f1f17", muted: "#5a6a61", border: "#e0e8e3" },
+    colors: { bg: "#edf5f0", surface: "#ffffff", text: "#0f1f17", muted: "#5a6a61", border: "#d4e2da" },
     radius: { card: "12px", button: "10px", photo: "10px" },
     card: "shadow",
     header: "split",
@@ -757,10 +758,10 @@ export const THEMES: Theme[] = [
     for: ["hardware"],
     fonts: { heading: "poppins", body: "poppins" },
     heading: { weight: 600 },
-    colors: { bg: "#fafafa", surface: "#ffffff", text: "#18181b", muted: "#5d5d66", border: "#e4e4e7" },
+    colors: { bg: "#f8f6f0", surface: "#ffffff", text: "#18181b", muted: "#5d5d66", border: "#e2ddd4" },
     radius: { card: "20px", button: "999px", photo: "16px" },
     card: "shadow",
-    header: "center",
+    header: "hero",
     items: "grid",
     center: true,
     chips: "pill",
@@ -782,11 +783,11 @@ export const THEMES: Theme[] = [
     heading: { weight: 700, uppercase: true, tracking: "0.02em" },
     colors: { bg: "#eceef1", surface: "#ffffff", text: "#111827", muted: "#4b5563", border: "#cfd4dc" },
     radius: { card: "4px", button: "4px", photo: "4px" },
-    card: "border",
+    card: "outline",
     header: "hero",
     items: "grid",
     chips: "square",
-    decor: "none",
+    decor: "hazard",
     accents: [
       ac("haldi", "Amber", "#f59e0b", "#d97706", "#fef4dc", "#111827"),
       ac("rose", "Red", "#dc2626", "#b91c1c", "#fdecec"),
@@ -806,7 +807,7 @@ export const THEMES: Theme[] = [
     colors: { bg: "#07080d", surface: "#11131c", text: "#e8ecf5", muted: "#8b93a8", border: "#252a3b" },
     dark: true,
     radius: { card: "14px", button: "10px", photo: "10px" },
-    card: "border",
+    card: "shadow",
     header: "hero",
     items: "grid",
     chips: "pill",
@@ -851,10 +852,10 @@ export const THEMES: Theme[] = [
     fonts: { heading: "poppins", body: "poppins" },
     heading: { weight: 600 },
     colors: { bg: "#fff5f7", surface: "#ffffff", text: "#1f1020", muted: "#6b586c", border: "#f4d0dc" },
-    radius: { card: "12px", button: "8px", photo: "10px" },
-    card: "border",
-    header: "banner",
-    items: "grid",
+    radius: { card: "14px", button: "999px", photo: "12px" },
+    card: "shadow",
+    header: "center",
+    items: "portrait",
     chips: "pill",
     decor: "none",
     accents: [
@@ -942,7 +943,7 @@ export const THEMES: Theme[] = [
     radius: { card: "2px", button: "2px", photo: "2px" },
     card: "outline",
     header: "minimal",
-    items: "grid",
+    items: "portrait",
     center: true,
     chips: "underline",
     decor: "diamond",
@@ -965,7 +966,7 @@ export const THEMES: Theme[] = [
     radius: { card: "20px", button: "999px", photo: "20px" },
     card: "flat",
     header: "cover",
-    items: "grid",
+    items: "portrait",
     center: true,
     chips: "pill",
     decor: "none",
@@ -989,7 +990,7 @@ export const THEMES: Theme[] = [
     radius: { card: "10px", button: "6px", photo: "8px" },
     card: "shadow",
     header: "hero",
-    items: "grid",
+    items: "portrait",
     chips: "square",
     decor: "none",
     accents: [
@@ -1012,7 +1013,7 @@ export const THEMES: Theme[] = [
     radius: { card: "8px", button: "999px", photo: "8px" },
     card: "outline",
     header: "center",
-    items: "grid",
+    items: "portrait",
     center: true,
     chips: "pill",
     decor: "garland",
@@ -1081,7 +1082,7 @@ export const THEMES: Theme[] = [
     colors: { bg: "#fef9f0", surface: "#ffffff", text: "#2d2a3e", muted: "#6b6880", border: "#f0e8d8" },
     radius: { card: "20px", button: "999px", photo: "16px" },
     card: "shadow",
-    header: "banner",
+    header: "center",
     items: "grid",
     center: true,
     chips: "pill",
@@ -1126,8 +1127,8 @@ export const THEMES: Theme[] = [
     fonts: { heading: "nunito", body: "nunito" },
     heading: { weight: 800 },
     colors: { bg: "#f0f6ff", surface: "#ffffff", text: "#0f1e3a", muted: "#4a5e80", border: "#d0dff5" },
-    radius: { card: "12px", button: "10px", photo: "10px" },
-    card: "border",
+    radius: { card: "14px", button: "999px", photo: "12px" },
+    card: "shadow",
     header: "split",
     items: "list",
     chips: "pill",
@@ -1147,7 +1148,7 @@ export const THEMES: Theme[] = [
     for: ["laundry"],
     fonts: { heading: "poppins", body: "inter" },
     heading: { weight: 600 },
-    colors: { bg: "#f9fafb", surface: "#ffffff", text: "#111827", muted: "#6b7280", border: "#e5e7eb" },
+    colors: { bg: "#f1f6fb", surface: "#ffffff", text: "#111827", muted: "#5e6a7a", border: "#d6e1ed" },
     radius: { card: "16px", button: "999px", photo: "12px" },
     card: "shadow",
     header: "center",
@@ -1169,13 +1170,13 @@ export const THEMES: Theme[] = [
     for: ["other", "kirana", "stationery", "laundry"],
     fonts: { heading: "baloo", body: "hind" },
     heading: { weight: 700 },
-    colors: { bg: "#f8f6f2", surface: "#ffffff", text: "#1e1b18", muted: "#6b6560", border: "#e4dfd8" },
+    colors: { bg: "#f5f0e6", surface: "#fffdf8", text: "#1e1b18", muted: "#6b6560", border: "#ddd4c5" },
     radius: { card: "10px", button: "8px", photo: "8px" },
     card: "border",
-    header: "banner",
+    header: "split",
     items: "list",
     chips: "square",
-    decor: "none",
+    decor: "awning",
     accents: [
       ac("saffron", "Saffron", "#ea580c", "#c2410c", "#fff1e6"),
       ac("emerald", "Green", "#15803d", "#166534", "#e8f7ed"),
@@ -1195,10 +1196,10 @@ export const THEMES: Theme[] = [
     colors: { bg: "#f5f0e8", surface: "#fffdf7", text: "#2a1f0e", muted: "#7a6a50", border: "#e0d4bc" },
     radius: { card: "8px", button: "6px", photo: "6px" },
     card: "border",
-    header: "banner",
+    header: "hero",
     items: "list",
     chips: "square",
-    decor: "none",
+    decor: "garland",
     accents: [
       ac("haldi", "Haldi", "#d97706", "#b45309", "#fef3dc", "#2a1f0e"),
       ac("emerald", "Sabzi", "#15803d", "#166534", "#e8f7ed"),
@@ -1219,8 +1220,9 @@ export const THEMES: Theme[] = [
     colors: { bg: "#fff5fb", surface: "#ffffff", text: "#2a1b3d", muted: "#6c5d81", border: "#f0d8ef" },
     radius: { card: "20px", button: "999px", photo: "16px" },
     card: "shadow",
-    header: "banner",
+    header: "center",
     items: "grid",
+    center: true,
     chips: "pill",
     decor: "confetti",
     accents: [
@@ -1268,7 +1270,7 @@ export const THEMES: Theme[] = [
     items: "grid",
     center: true,
     chips: "pill",
-    decor: "none",
+    decor: "confetti",
     accents: [
       ac("royal", "Baby blue", "#3b82d6", "#2f6fbf", "#e9f1fc"),
       ac("orange", "Peach", "#d4593a", "#bb4a2e", "#fdeee9"),
@@ -1374,13 +1376,43 @@ export function typesForTheme(themeId: string): string[] {
 
 export type ResolvedTheme = { theme: Theme; accent: Accent };
 
+function hexToRgb(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function rgbToHex(r: number, g: number, b: number): string {
+  return "#" + [r, g, b].map((c) => Math.round(Math.max(0, Math.min(255, c))).toString(16).padStart(2, "0")).join("");
+}
+
+function perceivedBrightness(hex: string): number {
+  const [r, g, b] = hexToRgb(hex);
+  return r * 0.299 + g * 0.587 + b * 0.114;
+}
+
+export function accentFromHex(primary: string, themeDark = false): Accent {
+  const [r, g, b] = hexToRgb(primary);
+  const dark = rgbToHex(r * 0.82, g * 0.82, b * 0.82);
+  const soft = themeDark
+    ? rgbToHex(r * 0.15, g * 0.15, b * 0.15)
+    : rgbToHex(255 - (255 - r) * 0.08, 255 - (255 - g) * 0.08, 255 - (255 - b) * 0.08);
+  const on = perceivedBrightness(primary) > 160 ? "#000000" : "#ffffff";
+  return { id: "custom", name: "Custom", primary, dark, soft, on };
+}
+
 /** The theme and colour a shop shows. Unknown or missing values fall back to defaults. */
 export function resolveTheme(shop: {
   businessType: string;
   theme: string | null;
   palette: string;
+  customAccent?: { primary: string; dark: string; soft: string; on: string } | null;
 }): ResolvedTheme {
   const theme = getTheme(shop.theme) ?? themeForType(shop.businessType);
+  if (shop.customAccent) {
+    const ca = shop.customAccent;
+    const accent: Accent = { id: "custom", name: "Custom", primary: ca.primary, dark: ca.dark, soft: ca.soft, on: ca.on };
+    return { theme, accent };
+  }
   const accent = theme.accents.find((a) => a.id === shop.palette) ?? theme.accents[0];
   return { theme, accent };
 }

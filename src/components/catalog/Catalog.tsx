@@ -14,7 +14,7 @@ import {
 } from "@/lib/item-options";
 import { listingPrice, unavailableLabel } from "@/lib/property";
 import { cx, formatPrice, siteUrl, waLink, waShareLink } from "@/lib/utils";
-import { Heart, Share2 } from "lucide-react";
+import { Heart, LayoutGrid, List, AlignJustify, Share2 } from "lucide-react";
 
 import { Icon } from "@/components/Icon";
 import { Alert } from "@/components/ui/alert";
@@ -124,7 +124,8 @@ export function Catalog({
       .filter((d) => ["BHK", "Area", "Locality"].includes(d.label))
       .map((d) => d.value)
       .join(" · ");
-  const layout = look.items;
+  const [viewOverride, setViewOverride] = useStored("ac-catalog-view");
+  const layout: ItemStyle = (viewOverride === "grid" || viewOverride === "list" || viewOverride === "menu") ? viewOverride : look.items;
   const [rawCart, setRawCart] = useStored(`ac-cart-${shop.id}`);
   const [rawLast, setRawLast] = useStored(`ac-last-order-${shop.id}`);
   const [rawFavs, setRawFavs] = useStored(`ac-favs-${shop.id}`);
@@ -839,7 +840,7 @@ export function Catalog({
         );
 
   return (
-    <div className="pb-24">
+    <div className="pb-32 sm:pb-24">
       {rawLast && cartCount === 0 && (
         <Alert
           variant="success"
@@ -900,6 +901,27 @@ export function Catalog({
             <option value="price-desc">Price: High to low</option>
             <option value="name">Name A–Z</option>
           </select>
+          <div className="flex h-9 overflow-hidden rounded-(--t-radius) border border-(--t-border)">
+            {([
+              { id: "grid", icon: LayoutGrid, label: "Grid" },
+              { id: "list", icon: List, label: "List" },
+              { id: "menu", icon: AlignJustify, label: "Menu" },
+            ] as const).map((v) => (
+              <button
+                key={v.id}
+                type="button"
+                onClick={() => setViewOverride(layout === v.id ? null : v.id)}
+                aria-label={v.label}
+                title={v.label}
+                className={cx(
+                  "flex w-8 items-center justify-center text-(--t-muted) transition-colors",
+                  layout === v.id ? "bg-(--ps) text-(--pa)" : "bg-(--t-surface) hover:text-(--t-text)",
+                )}
+              >
+                <v.icon className="size-3.5" />
+              </button>
+            ))}
+          </div>
         </div>
       )}
 
@@ -1025,7 +1047,7 @@ export function Catalog({
       )}
 
       {cartCount > 0 && !cartOpen && (
-        <div className="no-print fixed inset-x-0 bottom-0 z-20 border-t border-(--t-border) bg-(--t-surface) p-3 shadow-[0_-4px_16px_rgba(0,0,0,0.12)]">
+        <div className="no-print fixed inset-x-0 bottom-14 z-20 border-t border-(--t-border) bg-(--t-surface) p-3 shadow-[0_-4px_16px_rgba(0,0,0,0.12)] sm:bottom-0">
           <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3">
             <div>
               <p className="text-sm text-(--t-muted)">
