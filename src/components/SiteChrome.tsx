@@ -46,7 +46,7 @@ export function Logo({
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:h-16">
+      <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:h-16">
         <Logo className="shrink-0" />
         <div className="flex min-w-0 items-center gap-1">
           {/* On phones the toggle lives in the menu, so the header fits a 320px screen. */}
@@ -63,7 +63,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
 export function SiteFooter() {
   return (
     <footer className="no-print mt-auto border-t border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-      <div className="mx-auto flex w-full max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-sm text-slate-500 dark:text-slate-400 sm:flex-row sm:px-6">
+      <div className="mx-auto flex w-full max-w-7xl flex-col items-center justify-between gap-2 px-4 py-3 text-sm text-slate-500 dark:text-slate-400 sm:flex-row sm:py-4 sm:px-6">
         <p>
           © {new Date().getFullYear()} {SITE_NAME}. Made for local businesses in
           India.

@@ -75,7 +75,7 @@ function HeaderBody({
     case "center":
       return (
         <header className="w-full" style={{ background: "var(--t-bg)" }}>
-          <div className="mx-auto w-full max-w-5xl px-4 pt-10 pb-6 text-center sm:px-6">
+          <div className="mx-auto w-full max-w-screen-2xl px-4 pt-10 pb-6 text-center sm:px-6">
             {logo(
               "mx-auto h-24 w-24 text-3xl shadow-lg ring-4 ring-(--p)/20 ring-offset-4 ring-offset-(--t-bg)",
               true,
@@ -153,7 +153,7 @@ function HeaderBody({
             }}
             aria-hidden="true"
           />
-          <div className="relative mx-auto w-full max-w-5xl px-4 pt-10 pb-12 sm:px-6 sm:pt-14">
+          <div className="relative mx-auto w-full max-w-screen-2xl px-4 pt-10 pb-12 sm:px-6 sm:pt-14">
             <div className="flex items-center gap-4">
               {logo("h-16 w-16 border border-white/20 text-xl shadow-xl")}
               <p className="text-sm text-white/70">{subtitle}</p>
@@ -202,7 +202,7 @@ function HeaderBody({
           <div className="absolute inset-0 -z-10 bg-linear-to-r from-black/30 to-transparent" />
           <div
             className={cx(
-              "mx-auto w-full max-w-5xl px-4 pt-32 pb-8 sm:px-6 sm:pt-44",
+              "mx-auto w-full max-w-screen-2xl px-4 pt-32 pb-8 sm:px-6 sm:pt-44",
               theme.center && "flex flex-col items-center text-center",
             )}
           >
@@ -244,7 +244,7 @@ function HeaderBody({
     case "minimal":
       return (
         <header className="w-full" style={{ background: "var(--t-bg)" }}>
-          <div className="mx-auto w-full max-w-5xl px-4 pt-10 pb-6 text-center sm:px-6">
+          <div className="mx-auto w-full max-w-screen-2xl px-4 pt-10 pb-6 text-center sm:px-6">
             {logoUrl && logo("mx-auto mb-5 h-14 w-14 text-base opacity-90")}
             <div
               className="border-y py-5"
@@ -287,7 +287,7 @@ function HeaderBody({
           }}
         >
           <div className="h-1.5" style={{ background: "var(--p)" }} />
-          <div className="mx-auto w-full max-w-5xl px-4 py-6 sm:px-6">
+          <div className="mx-auto w-full max-w-screen-2xl px-4 py-6 sm:px-6">
             <div className="flex items-center gap-5">
               {logo("h-20 w-20 text-2xl shadow-sm")}
               <div className="min-w-0">
@@ -342,7 +342,7 @@ function HeaderBody({
           )}
           <div
             className={cx(
-              "relative mx-auto w-full max-w-5xl px-4 pt-7 sm:px-6 sm:pt-9",
+              "relative mx-auto w-full max-w-screen-2xl px-4 pt-7 sm:px-6 sm:pt-9",
               theme.decor === "hazard" ? "pb-7" : "pb-12",
             )}
           >

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Check, Eye, Sparkles } from "lucide-react";
@@ -96,6 +96,18 @@ export function ThemeForm({
     });
   };
 
+  // Tab scroll indicators
+  const tabsRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
+  const checkScroll = useCallback(() => {
+    const el = tabsRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 2);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  }, []);
+  useEffect(checkScroll, [checkScroll]);
+
   // Tabs
   const otherTypes = BUSINESS_TYPES.filter((b) => b.id !== businessType);
   const tabs = [
@@ -132,31 +144,42 @@ export function ThemeForm({
         <div className="min-w-0 flex-1">
 
           {/* Tabs */}
-          <div
-            className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-2 no-scrollbar"
-            role="tablist"
-          >
-            {tabs.map((t) => (
-              <button
-                key={t.id}
-                type="button"
-                role="tab"
-                aria-selected={tab === t.id}
-                onClick={() => setTab(t.id)}
-                className={cx(
-                  "shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all",
-                  tab === t.id
-                    ? "border-brand bg-brand text-white shadow-sm"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-slate-600",
-                )}
-              >
-                <span className="mr-1.5">{t.emoji}</span>
-                {t.label}
-                <span className="ml-1.5 rounded-full bg-black/10 px-1.5 py-px text-[10px] font-semibold dark:bg-white/10">
-                  {t.count}
-                </span>
-              </button>
-            ))}
+          <div className="relative -mx-1">
+            {canScrollLeft && (
+              <div className="pointer-events-none absolute top-0 left-0 z-10 h-full w-8 bg-gradient-to-r from-cream to-transparent dark:from-[var(--background)]" />
+            )}
+            {canScrollRight && (
+              <div className="pointer-events-none absolute top-0 right-0 z-10 h-full w-8 bg-gradient-to-l from-cream to-transparent dark:from-[var(--background)]" />
+            )}
+            <div
+              ref={tabsRef}
+              onScroll={checkScroll}
+              onLoad={checkScroll}
+              className="flex gap-1.5 overflow-x-auto px-1 pb-2 no-scrollbar"
+              role="tablist"
+            >
+              {tabs.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === t.id}
+                  onClick={() => setTab(t.id)}
+                  className={cx(
+                    "shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all",
+                    tab === t.id
+                      ? "border-brand bg-brand text-white shadow-sm"
+                      : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-slate-600",
+                  )}
+                >
+                  <span className="mr-1.5">{t.emoji}</span>
+                  {t.label}
+                  <span className="ml-1.5 rounded-full bg-black/10 px-1.5 py-px text-[10px] font-semibold dark:bg-white/10">
+                    {t.count}
+                  </span>
+                </button>
+              ))}
+            </div>
           </div>
 
           {/* Theme grid */}

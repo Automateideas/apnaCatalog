@@ -8,7 +8,7 @@ import { Logo } from "@/components/SiteChrome";
 import { getShopByOwner, isAdminEmail, requireUser } from "@/lib/auth";
 import { Icon } from "@/components/Icon";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { DashboardNav } from "./DashboardNavClient";
+import { DashboardNav, DashboardSidebar } from "./DashboardNavClient";
 import { DashboardMenu } from "./DashboardMenu";
 
 export const dynamic = "force-dynamic";
@@ -79,15 +79,20 @@ export default async function DashboardLayout({
           </div>
         </div>
         {shop && (
-          <div className="border-t border-slate-100 dark:border-slate-800">
+          <div className="border-t border-slate-100 lg:hidden dark:border-slate-800">
             <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
               <DashboardNav />
             </div>
           </div>
         )}
       </header>
-      <div className="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6">
-        <main className="py-4 sm:py-6">
+      <div className="mx-auto flex w-full max-w-6xl flex-1 gap-0 px-4 sm:px-6">
+        {shop && (
+          <aside className="hidden w-52 shrink-0 border-r border-slate-200 pr-4 pt-4 lg:block dark:border-slate-700">
+            <DashboardSidebar />
+          </aside>
+        )}
+        <main className="min-w-0 flex-1 py-4 sm:py-6 lg:pl-6">
           {children}
         </main>
       </div>

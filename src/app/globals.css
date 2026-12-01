@@ -13,15 +13,14 @@
            never white); the page sits on the logo's warm cream.
            WhatsApp green and red/amber/emerald are kept for their meaning.
            Shop pages swap the accent for the shop's own colour (--p).
-  Type:    Baloo 2 for headings (signboard lettering), Mukta for text.
-           Both include Devanagari so Hindi shop names render in the same voice.
+  Type:    Roobert for headings and body text.
+           System fonts provide Devanagari fallback for Hindi shop names.
   Shape:   actions and inputs 8px, cards 12px, sheets 16px, chips and badges pill.
   Parts:   components come from shadcn/ui (src/components/ui), sized up for phones.
 */
 @theme inline {
-  --font-sans: var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
-  --font-display:
-    var(--font-baloo), var(--font-mukta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-roobert), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-roobert), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-display);
   --color-brand: #1b2340;
   --color-brand-dark: #10162b;

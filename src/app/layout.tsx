@@ -1,22 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Baloo_2, Mukta } from "next/font/google";
+import { Agentation } from "agentation";
+import localFont from "next/font/local";
 import { Feedback } from "@/components/dialogs";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { SITE_NAME, siteUrl } from "@/lib/utils";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-// Both families include Devanagari, so Hindi shop and item names match the Latin text.
-const baloo = Baloo_2({
-  variable: "--font-baloo",
-  subsets: ["latin", "devanagari"],
-  weight: ["600", "700", "800"],
-  display: "swap",
-});
-const mukta = Mukta({
-  variable: "--font-mukta",
-  subsets: ["latin", "devanagari"],
-  weight: ["400", "500", "600", "700"],
+const roobert = localFont({
+  src: "../fonts/RoobertTRIALVF-BF67243fd545701.ttf",
+  variable: "--font-roobert",
   display: "swap",
 });
 
@@ -49,14 +42,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en-IN"
-      className={`${baloo.variable} ${mukta.variable} h-full antialiased`}
-      suppressHydrationWarning
-    >
-      <body className="flex min-h-full flex-col" cz-shortcut-listen="true">
+    <html lang="en-IN" className={`${roobert.variable} h-full antialiased`}>
+      <body
+        className="flex min-h-full flex-col overflow-x-hidden"
+        cz-shortcut-listen="true"
+      >
         <SpeedInsights />
         {children}
+        <Agentation endpoint="http://localhost:4747" />
         {/* Toasts and dialogs for every page, the public shop and home pages included. */}
         <Feedback />
         <ServiceWorker />

@@ -567,8 +567,8 @@ export function Catalog({
           className={cx(
             "grid",
             tall
-              ? "grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-4"
-              : "grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5",
+              ? "grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
+              : "grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6",
           )}
         >
           {list.map((item) => {
@@ -1061,7 +1061,7 @@ export function Catalog({
 
       {cartCount > 0 && !cartOpen && (
         <div className="no-print fixed inset-x-0 bottom-14 z-20 border-t border-(--t-border) bg-(--t-surface) p-3 shadow-[0_-4px_16px_rgba(0,0,0,0.12)] sm:bottom-0">
-          <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3">
+          <div className="mx-auto flex w-full max-w-screen-2xl items-center justify-between gap-3">
             <div>
               <p className="text-sm text-(--t-muted)">
                 {cartCount} items in cart

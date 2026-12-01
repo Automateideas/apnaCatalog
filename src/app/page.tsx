@@ -228,10 +228,10 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       <SiteHeader signedIn={Boolean(user)} />
 
       <section className="bg-brand text-white">
-        <div className="mx-auto grid w-full max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[1.15fr_0.85fr] lg:py-20">
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1.15fr_0.85fr] lg:py-14">
           <div>
-            <h1 className="max-w-xl text-4xl font-extrabold sm:text-5xl lg:text-6xl">
-              Your city&apos;s businesses, with prices, on your phone.
+            <h1 className="max-w-xl text-3xl font-extrabold sm:text-4xl lg:text-5xl">
+              Your <span className="text-tag">City&apos;s</span> <span className="text-tag">Businesses</span>, with <span className="text-tag">Prices</span>, on your <span className="text-tag">Phone</span>.
             </h1>
             <p className="mt-3 max-w-lg text-lg text-white/80 lg:text-xl">
               Open any catalog, pick what you need, and connect with the business on WhatsApp.
@@ -296,7 +296,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </div>
       </section>
 
-      <main id="shops" className="mx-auto w-full max-w-6xl flex-1 scroll-mt-14 px-4 py-6 sm:px-6">
+      <main id="shops" className="mx-auto w-full max-w-7xl flex-1 scroll-mt-14 px-4 py-6 sm:px-6">
         {/* Phone: one row you swipe sideways. Wider screens have no swipe, so the types wrap onto more rows. */}
         <nav
           aria-label="Shop type"

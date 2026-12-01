@@ -81,7 +81,7 @@ export function NewArrivals({
   return (
     <section className="mt-6">
       <h2 className="t-head text-lg text-(--t-text)">New arrivals</h2>
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {items.map((item) => {
           const hasOptions = item.options.length > 0;
           const key = cartKey(item.id);

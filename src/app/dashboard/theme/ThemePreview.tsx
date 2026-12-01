@@ -87,14 +87,6 @@ export function ThemePreview({
                 : `radial-gradient(ellipse 140% 100% at 110% -10%, color-mix(in oklab, var(--p) 60%, transparent) 0%, transparent 55%), linear-gradient(160deg, #0b0f19, #1a2540)`,
             }}
           >
-            {/* Subtle grid lines */}
-            <div
-              className="absolute inset-0 opacity-[0.06]"
-              style={{
-                backgroundImage: "linear-gradient(var(--p) 1px, transparent 1px), linear-gradient(90deg, var(--p) 1px, transparent 1px)",
-                backgroundSize: "20px 20px",
-              }}
-            />
             <div className="relative">
               <div className="mb-1.5 flex items-center gap-1.5">
                 <div className="h-5 w-5 rounded-sm bg-white/20 backdrop-blur-sm" />
@@ -120,14 +112,6 @@ export function ThemePreview({
               className="absolute inset-0"
               style={{
                 background: `linear-gradient(135deg, color-mix(in oklab, var(--p) 40%, #1a1a1a) 0%, color-mix(in oklab, var(--p) 15%, #0a0a0a) 100%)`,
-              }}
-            />
-            {/* Photo texture dots */}
-            <div
-              className="absolute inset-0 opacity-20"
-              style={{
-                backgroundImage: "radial-gradient(circle, rgba(255,255,255,0.4) 1px, transparent 1px)",
-                backgroundSize: "8px 8px",
               }}
             />
             <div

@@ -175,7 +175,7 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
         ratingCount={shop.ratingCount}
         coverUrl={shop.shopPhotoUrls[0] ?? null}
       />
-      <div className="mx-auto w-full max-w-5xl px-4 pb-10 sm:px-6">
+      <div className="mx-auto w-full max-w-screen-2xl px-4 pb-10 sm:px-6">
         <div
           className={cx(
             "relative z-10 flex flex-wrap gap-2 whitespace-nowrap",
@@ -424,7 +424,7 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
   );
 
   const catalogContent = (
-    <div className="mx-auto w-full max-w-5xl flex-1 px-4 pb-10 sm:px-6">
+    <div className="mx-auto w-full max-w-screen-2xl flex-1 px-4 pb-10 sm:px-6">
       <div className="mt-4">
         <Catalog
           shop={{
@@ -448,7 +448,7 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
   );
 
   const reviewsContent = (
-    <div className="mx-auto w-full max-w-5xl flex-1 px-4 pb-10 sm:px-6">
+    <div className="mx-auto w-full max-w-screen-2xl flex-1 px-4 pb-10 sm:px-6">
       <section className="mt-6">
         <h2 className="t-head text-xl text-(--t-text)">Customer reviews</h2>
         {reviewRows.length === 0 ? (
