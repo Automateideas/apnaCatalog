@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
+import { DarkModeToggle } from "@/components/DarkModeToggle";
 import { cx } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -62,7 +63,8 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
       </nav>
 
       <div className="flex items-center gap-2 md:hidden">
-        <Link href={cta.href} className={buttonVariants({ size: "sm" })}>
+        {/* On the narrowest phones this button is only in the menu, so the header fits. */}
+        <Link href={cta.href} className={buttonVariants({ size: "sm", className: "max-[339px]:hidden" })}>
           {signedIn ? "Dashboard" : "Get started"}
         </Link>
         <Button variant="ghost" size="icon" aria-label="Open menu" aria-expanded={open} onClick={() => setOpen(true)}>
@@ -97,6 +99,10 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
               {cta.label}
             </Link>
             {signedIn && <LogoutButton className="mx-3 mt-2" />}
+            <div className="mt-2 flex items-center justify-between border-t border-slate-100 px-3 pt-2 text-base font-medium text-slate-700">
+              Dark mode
+              <DarkModeToggle />
+            </div>
           </nav>
         </SheetContent>
       </Sheet>

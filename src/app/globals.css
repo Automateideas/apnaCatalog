@@ -104,6 +104,15 @@
   --ring: #e2e8f0;
 }
 
+/* Nothing may make the page wider than the phone. `overflow-x: hidden` on body alone is
+   handed to the viewport, which iOS Safari and some Android browsers still let people
+   swipe sideways. `clip` on both html and body keeps it on body itself (no scroll box, so
+   sticky headers still work). This is a safety net: fix the element that overflows too. */
+html,
+body {
+  overflow-x: clip;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

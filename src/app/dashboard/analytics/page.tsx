@@ -17,19 +17,19 @@ export default async function AnalyticsPage() {
           { label: "This week", value: stats.week, icon: TrendingUp },
           { label: "This month", value: stats.month, icon: BarChart3 },
         ].map((s) => (
-          <Card key={s.label} className="p-4">
+          <Card key={s.label} className="p-3 sm:p-4">
             <div className="flex items-center gap-2 text-slate-500">
               <s.icon className="size-4" />
               <span className="text-xs font-medium">{s.label}</span>
             </div>
-            <p className="mt-1 text-2xl font-bold">{s.value}</p>
+            <p className="mt-1 text-xl sm:text-2xl font-bold">{s.value}</p>
             <p className="text-xs text-slate-500">page views</p>
           </Card>
         ))}
       </section>
 
       {stats.dailyViews.length > 0 && (
-        <Card className="p-5">
+        <Card className="p-4 sm:p-5">
           <h2 className="mb-3 font-bold">Daily views (last 30 days)</h2>
           <div className="flex items-end gap-1" style={{ height: 120 }}>
             {stats.dailyViews.map((d) => {
@@ -64,7 +64,7 @@ export default async function AnalyticsPage() {
       )}
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <Card className="p-5">
+        <Card className="p-4 sm:p-5">
           <h2 className="mb-3 flex items-center gap-2 font-bold">
             <Eye className="size-4" /> Top pages
           </h2>
@@ -82,7 +82,7 @@ export default async function AnalyticsPage() {
           )}
         </Card>
 
-        <Card className="p-5">
+        <Card className="p-4 sm:p-5">
           <h2 className="mb-3 flex items-center gap-2 font-bold">
             <Globe className="size-4" /> Top referrers
           </h2>

@@ -90,10 +90,10 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
       <PushToggle />
 
       {/* Shop name + link + share */}
-      <Card className="p-5">
+      <Card className="p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h1 className="text-xl font-bold text-slate-900">{shop.name}</h1>
+            <h1 className="text-lg sm:text-xl font-bold text-slate-900">{shop.name}</h1>
             <a
               href={shopUrl}
               target="_blank"
@@ -128,7 +128,7 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
       </Card>
 
       {/* Stats */}
-      <section className="grid grid-cols-3 gap-3">
+      <section className="grid grid-cols-3 gap-2 sm:gap-3">
         {[
           {
             label: "Items",
@@ -145,10 +145,10 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
           <Link
             key={stat.label}
             href={stat.href}
-            className="rounded-xl border bg-card p-4 hover:border-slate-300 hover:shadow-sm transition-shadow"
+            className="rounded-xl border bg-card p-3 sm:p-4 hover:border-slate-300 hover:shadow-sm transition-shadow"
           >
-            <p className="text-2xl font-bold tabular-nums text-slate-900">{stat.value}</p>
-            <p className="mt-0.5 text-sm text-slate-500">{stat.label}</p>
+            <p className="text-xl sm:text-2xl font-bold tabular-nums text-slate-900">{stat.value}</p>
+            <p className="mt-0.5 text-xs sm:text-sm text-slate-500">{stat.label}</p>
           </Link>
         ))}
       </section>
@@ -157,7 +157,7 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
       {(!listed || trustLeft > 0) && (
         <Card className="divide-y divide-slate-100 overflow-hidden p-0">
           {!listed && (
-            <div className="p-5">
+            <div className="p-4 sm:p-5">
               <h2 className="font-bold text-slate-900">Get listed on the home page</h2>
               <p className="mt-1 text-sm text-slate-500">
                 Your link already works. Finish these steps to also appear in the city listing.
@@ -166,7 +166,7 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
             </div>
           )}
           {trustLeft > 0 && (
-            <div className="p-5">
+            <div className="p-4 sm:p-5">
               <h2 className="font-bold text-slate-900">Help customers trust your business</h2>
               <p className="mt-1 text-sm text-slate-500">
                 {trustLeft === 1 ? "1 thing left" : `${trustLeft} things left`} — owner photo, shop photos, map location.
@@ -191,7 +191,7 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
 
       {/* QR + Review side by side */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <Card className="p-5">
+        <Card className="p-4 sm:p-5">
           <h2 className="font-bold text-slate-900">QR code for your counter</h2>
           <p className="mt-1 text-sm text-slate-500">
             Print and display it. Customers scan to open your catalog.
@@ -211,7 +211,7 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
           </a>
         </Card>
 
-        <Card className="p-5">
+        <Card className="p-4 sm:p-5">
           <h2 className="font-bold text-slate-900">Ask for a review</h2>
           <p className="mt-1 text-sm text-slate-500">
             Only people who get this link from you can write a review.

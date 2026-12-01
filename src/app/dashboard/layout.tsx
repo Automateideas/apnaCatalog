@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Bell, LogOut } from "lucide-react";
+import { Bell } from "lucide-react";
 import { and, count, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { reports } from "@/db/schema";
@@ -9,6 +9,7 @@ import { getShopByOwner, isAdminEmail, requireUser } from "@/lib/auth";
 import { Icon } from "@/components/Icon";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DashboardNav } from "./DashboardNavClient";
+import { DashboardMenu } from "./DashboardMenu";
 
 export const dynamic = "force-dynamic";
 
@@ -32,11 +33,14 @@ export default async function DashboardLayout({
   return (
     <>
       <header className="sticky top-0 z-30 border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-3 px-4 sm:px-6">
-          <Logo />
+        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
+          <Logo className="shrink-0" />
           <div className="flex items-center gap-1">
             {isAdminEmail(user.email) && (
-              <Link href="/admin" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+              <Link
+                href="/admin"
+                className={buttonVariants({ variant: "ghost", size: "sm", className: "hidden sm:inline-flex" })}
+              >
                 Admin
               </Link>
             )}
@@ -58,17 +62,20 @@ export default async function DashboardLayout({
               <Link
                 href={`/${shop.slug}`}
                 target="_blank"
-                className={buttonVariants({ variant: "outline", size: "sm" })}
+                className={buttonVariants({ variant: "outline", size: "sm", className: "hidden sm:inline-flex" })}
               >
                 View shop <Icon name="external" />
               </Link>
             )}
-            <form action="/auth/signout" method="post">
-              <Button type="submit" variant="ghost" size="sm" aria-label="Log out">
-                <LogOut className="size-4 sm:hidden" />
-                <span className="hidden sm:inline">Log out</span>
+            <form action="/auth/signout" method="post" className="hidden sm:block">
+              <Button type="submit" variant="ghost" size="sm">
+                Log out
               </Button>
             </form>
+            {/* Phones: View shop, Admin and Log out move into one menu. */}
+            <div className="sm:hidden">
+              <DashboardMenu shopSlug={shop?.slug ?? null} isAdmin={isAdminEmail(user.email)} />
+            </div>
           </div>
         </div>
         {shop && (
@@ -80,7 +87,7 @@ export default async function DashboardLayout({
         )}
       </header>
       <div className="mx-auto w-full max-w-5xl flex-1 px-4 sm:px-6">
-        <main className="py-6">
+        <main className="py-4 sm:py-6">
           {children}
         </main>
       </div>

@@ -114,7 +114,7 @@ export function ShopForm({ initial }: { initial: Values }) {
 
   return (
     <form onSubmit={submit} className="space-y-5">
-      <Card className="space-y-4 p-5">
+      <Card className="space-y-4 p-4 sm:p-5">
         <h2 className="font-bold text-slate-900">Shop</h2>
         <ImageUpload
           label="Shop logo (also used as the app icon on customers' phones)"
@@ -167,7 +167,7 @@ export function ShopForm({ initial }: { initial: Values }) {
         </div>
       </Card>
 
-      <Card className="space-y-4 p-5">
+      <Card className="space-y-4 p-4 sm:p-5">
         <h2 className="font-bold text-slate-900">Shop photos</h2>
         <p className="-mt-2 text-sm text-slate-600">
           Optional. Photos of your shop front and inside, so customers know they are at the right shop.
@@ -188,7 +188,7 @@ export function ShopForm({ initial }: { initial: Values }) {
         />
       </Card>
 
-      <Card className="space-y-4 p-5">
+      <Card className="space-y-4 p-4 sm:p-5">
         <h2 className="font-bold text-slate-900">Contact</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
@@ -222,7 +222,7 @@ export function ShopForm({ initial }: { initial: Values }) {
         </div>
       </Card>
 
-      <Card className="space-y-4 p-5">
+      <Card className="space-y-4 p-4 sm:p-5">
         <h2 className="font-bold text-slate-900">Social media</h2>
         <p className="-mt-2 text-sm text-slate-600">Optional. Links shown on your catalog page.</p>
         <div>
@@ -239,7 +239,7 @@ export function ShopForm({ initial }: { initial: Values }) {
         </div>
       </Card>
 
-      <Card className="space-y-4 p-5">
+      <Card className="space-y-4 p-4 sm:p-5">
         <h2 className="font-bold text-slate-900">Business hours</h2>
         <p className="-mt-2 text-sm text-slate-600">Optional. Shown on your catalog page.</p>
         {(() => {
@@ -279,7 +279,7 @@ export function ShopForm({ initial }: { initial: Values }) {
         })()}
       </Card>
 
-      <Card className="space-y-4 p-5">
+      <Card className="space-y-4 p-4 sm:p-5">
         <h2 className="font-bold text-slate-900">Announcement</h2>
         <p className="-mt-2 text-sm text-slate-600">Optional banner shown at the top of your catalog.</p>
         <div>
@@ -292,7 +292,7 @@ export function ShopForm({ initial }: { initial: Values }) {
         </label>
       </Card>
 
-      <Card className="space-y-4 p-5">
+      <Card className="space-y-4 p-4 sm:p-5">
         <h2 className="font-bold text-slate-900">Owner</h2>
         <p className="-mt-2 text-sm text-slate-600">
           Optional. Customers trust a shop more when they can see who runs it.
@@ -334,7 +334,7 @@ export function ShopForm({ initial }: { initial: Values }) {
         )}
       </Card>
 
-      <Card className="space-y-4 p-5">
+      <Card className="space-y-4 p-4 sm:p-5">
         <h2 className="font-bold text-slate-900">Location</h2>
         <div className="grid gap-4 sm:grid-cols-2">
           <div>

@@ -172,7 +172,7 @@ export function OrdersList({ orders: initial }: { orders: Order[] }) {
                 <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${statusColor(order.status)}`}>
                   {order.status.charAt(0).toUpperCase() + order.status.slice(1)}
                 </span>
-                <div className="flex gap-1">
+                <div className="flex flex-wrap gap-1">
                   {(["pending", "confirmed", "delivered", "cancelled"] as const)
                     .filter((s) => s !== order.status)
                     .map((s) => (

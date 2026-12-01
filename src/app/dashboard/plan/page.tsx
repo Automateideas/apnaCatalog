@@ -20,9 +20,9 @@ export default async function PlanPage() {
     <div className="space-y-5">
       <h1 className="text-xl font-bold text-slate-900">Plan</h1>
 
-      <Card className="p-5">
+      <Card className="p-4 sm:p-5">
         <p className="text-sm text-slate-500">Your current plan</p>
-        <p className="mt-1 text-2xl font-bold text-slate-900">{current.name}</p>
+        <p className="mt-1 text-xl sm:text-2xl font-bold text-slate-900">{current.name}</p>
         {current.id !== "free" && shop.planExpiresAt && (
           <p className="mt-1 text-sm text-slate-600">
             Active until <strong>{formatDate(shop.planExpiresAt)}</strong>. After that your shop moves to the

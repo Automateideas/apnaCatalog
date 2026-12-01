@@ -59,7 +59,7 @@ export function VisitingCard({
   }
 
   return (
-    <Card className="p-5">
+    <Card className="p-4 sm:p-5">
       <h2 className="font-bold text-slate-900">Your visiting card</h2>
       <p className="mt-1 text-sm text-slate-600">
         Made from your business details in your theme and colour. It shows up by itself when you share
@@ -77,7 +77,8 @@ export function VisitingCard({
           {busy ? "Opening…" : "Share card"}
         </Button>
         <a href={downloadSrc} download={fileName} className={buttonVariants({ variant: "outline" })}>
-          Download visiting card
+          <span className="sm:hidden">Download</span>
+          <span className="hidden sm:inline">Download visiting card</span>
         </a>
       </div>
     </Card>

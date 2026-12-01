@@ -39,7 +39,7 @@ export default async function ReviewsPage() {
         </div>
       </div>
 
-      <Card className="p-4">
+      <Card className="p-3 sm:p-4">
         <p className="text-sm text-slate-700">
           Send this link to your customers. Only people with the link can review your shop, and each
           mobile number can review once.
@@ -53,7 +53,8 @@ export default async function ReviewsPage() {
             rel="noopener noreferrer"
             className={buttonVariants({ variant: "whatsapp" })}
           >
-            Send review link on WhatsApp
+            <span className="sm:hidden">Send on WhatsApp</span>
+            <span className="hidden sm:inline">Send review link on WhatsApp</span>
           </a>
           <CopyButton text={reviewUrl} label="Copy review link" />
         </div>

@@ -4,7 +4,14 @@ import { DarkModeToggle } from "@/components/DarkModeToggle";
 
 import { SiteNav } from "@/components/SiteNav";
 
-export function Logo({ className = "" }: { className?: string }) {
+export function Logo({
+  className = "",
+  wordmarkClassName = "",
+}: {
+  className?: string;
+  /** Lets a crowded header hide the name on very narrow phones; the mark stays. */
+  wordmarkClassName?: string;
+}) {
   return (
     <Link
       href="/"
@@ -15,7 +22,7 @@ export function Logo({ className = "" }: { className?: string }) {
       <svg
         aria-hidden="true"
         viewBox="0 0 100 100"
-        className="h-8 w-8 shrink-0"
+        className="size-7 shrink-0 sm:size-8"
       >
         <rect width="100" height="100" rx="26" fill="#1B2340" />
         <circle
@@ -29,7 +36,7 @@ export function Logo({ className = "" }: { className?: string }) {
         <rect x="62" y="20" width="11" height="68" rx="5.5" fill="#FBF7F0" />
         <circle cx="67.5" cy="28" r="4.5" fill="#F29A1F" />
       </svg>
-      <span className="font-display text-xl leading-none font-bold tracking-tight">
+      <span className={`font-display text-lg leading-none sm:text-xl font-bold tracking-tight ${wordmarkClassName}`}>
         apna<span className="font-semibold text-tag">catalog</span>
       </span>
     </Link>
@@ -39,10 +46,13 @@ export function Logo({ className = "" }: { className?: string }) {
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
   return (
     <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:h-16">
-        <Logo />
-        <div className="flex items-center gap-1">
-          <DarkModeToggle />
+      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-2 px-4 sm:px-6 lg:h-16">
+        <Logo className="shrink-0" />
+        <div className="flex min-w-0 items-center gap-1">
+          {/* On phones the toggle lives in the menu, so the header fits a 320px screen. */}
+          <div className="hidden md:block">
+            <DarkModeToggle />
+          </div>
           <SiteNav signedIn={signedIn} />
         </div>
       </div>

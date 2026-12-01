@@ -89,7 +89,7 @@ export function PushToggle() {
   if (state === "loading") return null;
 
   return (
-    <Card className="flex flex-wrap items-center gap-3 p-4">
+    <Card className="flex flex-wrap items-center gap-3 p-3 sm:p-4">
       {state === "on" ? <BellRing className="size-5 text-emerald-600" /> : <BellOff className="size-5 text-slate-500" />}
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-slate-900">

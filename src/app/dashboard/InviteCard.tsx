@@ -28,7 +28,7 @@ export async function InviteCard({ shop }: { shop: Pick<Shop, "id" | "slug" | "b
   const shareText = `I made an online catalog for my business on ${SITE_NAME}. Customers see my items and order on WhatsApp. Make yours free:\n${url}`;
 
   return (
-    <Card id="invite" className="scroll-mt-20 p-5">
+    <Card id="invite" className="scroll-mt-20 p-4 sm:p-5">
       <h2 className="font-bold text-slate-900">Invite a seller, get free items</h2>
       <ul className="mt-1 list-disc space-y-0.5 pl-5 text-sm text-slate-600">
         <li>

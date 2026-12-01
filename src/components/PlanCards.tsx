@@ -39,7 +39,7 @@ export function PlanCards({
         return (
           <Card
             key={plan.id}
-            className={cx("flex flex-col p-5", isCurrent && "border-2 border-brand", popular && "border-2 border-tag")}
+            className={cx("flex flex-col p-4 sm:p-5", isCurrent && "border-2 border-brand", popular && "border-2 border-tag")}
           >
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-bold text-slate-900">{plan.name}</h2>
