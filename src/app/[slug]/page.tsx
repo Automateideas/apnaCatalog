@@ -30,6 +30,8 @@ import {
 import Image from "next/image";
 import { Icon } from "@/components/Icon";
 import { PageViewTracker } from "@/components/PageViewTracker";
+import { OwnerBanner } from "@/components/catalog/OwnerBanner";
+import { getUser } from "@/lib/auth";
 import { buttonVariants } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
@@ -104,9 +106,10 @@ export async function generateViewport({
 
 export default async function ShopPage({ params }: PageProps<"/[slug]">) {
   const { slug } = await params;
-  const data = await getShopPage(slug);
+  const [data, currentUser] = await Promise.all([getShopPage(slug), getUser()]);
   if (!data) notFound();
   const { shop, categories: cats, items: itemRows, reviews: reviewRows } = data;
+  const isOwner = currentUser !== null && currentUser.id === shop.ownerId;
 
   const type = getBusinessType(shop.businessType);
   const { theme, accent } = resolveTheme(shop);
@@ -491,6 +494,7 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
 
   return (
     <div className="t-page flex flex-1 flex-col">
+      {isOwner && <OwnerBanner />}
       <PageViewTracker shopId={shop.id} path={`/${slug}`} />
       <script
         type="application/ld+json"

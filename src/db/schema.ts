@@ -216,6 +216,8 @@ export const orders = pgTable(
     customerName: text("customer_name"),
     customerPhone: text("customer_phone"),
     note: text("note"),
+    status: text("status").notNull().default("pending"),
+    shopNote: text("shop_note"),
     lines: jsonb("lines").$type<OrderLine[]>().notNull(),
     /** Total in paise. */
     total: integer("total").notNull(),

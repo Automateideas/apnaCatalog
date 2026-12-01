@@ -4,10 +4,9 @@ import { db } from "@/db";
 import { orders } from "@/db/schema";
 import { requireShop } from "@/lib/auth";
 import { FREE_ORDER_HISTORY, isPaid } from "@/lib/catalog-config";
-import { formatPriceRange, maxTotalOf } from "@/lib/item-options";
-import { formatDateTime } from "@/lib/utils";
 import { IconBadge } from "@/components/Icon";
 import { Card } from "@/components/ui/card";
+import { OrdersList } from "./OrdersList";
 
 export default async function OrdersPage() {
   const { shop } = await requireShop();
@@ -41,34 +40,7 @@ export default async function OrdersPage() {
           </p>
         </Card>
       ) : (
-        <ul className="rounded-xl border bg-card divide-y divide-slate-100">
-          {rows.map((order) => (
-            <li key={order.id}>
-              <Link
-                href={`/o/${order.id}`}
-                target="_blank"
-                className="flex items-center justify-between gap-3 p-4 hover:bg-slate-50"
-              >
-                <div className="min-w-0">
-                  <p className="font-medium text-slate-900">
-                    #{order.id.toUpperCase()}
-                    {order.customerName && (
-                      <span className="font-normal text-slate-600"> from {order.customerName}</span>
-                    )}
-                    {order.customerPhone && (
-                      <span className="font-normal text-slate-400"> ({order.customerPhone})</span>
-                    )}
-                  </p>
-                  <p className="truncate text-sm text-slate-500">
-                    {formatDateTime(order.createdAt)}:{" "}
-                    {order.lines.map((l) => `${l.name}${l.option ? ` - ${l.option}` : ""} × ${l.qty}`).join(", ")}
-                  </p>
-                </div>
-                <span className="shrink-0 font-bold text-slate-900">{formatPriceRange(order.total, maxTotalOf(order.lines))}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <OrdersList orders={rows} />
       )}
 
       {!paid && total > FREE_ORDER_HISTORY && (

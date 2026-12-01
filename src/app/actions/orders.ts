@@ -6,9 +6,13 @@ import { and, count, eq, gte, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { items, orders, shops, type OrderLine } from "@/db/schema";
+import { requireShop } from "@/lib/auth";
 import { formatPriceRange, payPriceOf } from "@/lib/item-options";
 import { pushToUsers } from "@/lib/push";
 import { siteUrl, waLink, type ActionResult } from "@/lib/utils";
+
+const ORDER_STATUSES = ["pending", "confirmed", "delivered", "cancelled"] as const;
+export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 const schema = z.object({
   shopId: z.uuid(),
@@ -192,4 +196,35 @@ export async function createOrder(
   });
 
   return { ok: true, data: { id, whatsappUrl: waLink(shop.whatsapp, text) } };
+}
+
+export async function updateOrderStatus(
+  orderId: string,
+  status: OrderStatus,
+): Promise<ActionResult<null>> {
+  if (!ORDER_STATUSES.includes(status)) return { ok: false, error: "Invalid status." };
+  const { shop } = await requireShop();
+  const [row] = await db
+    .select({ id: orders.id })
+    .from(orders)
+    .where(and(eq(orders.id, orderId), eq(orders.shopId, shop.id)))
+    .limit(1);
+  if (!row) return { ok: false, error: "Order not found." };
+  await db.update(orders).set({ status }).where(eq(orders.id, orderId));
+  return { ok: true, data: null };
+}
+
+export async function updateOrderNote(
+  orderId: string,
+  shopNote: string,
+): Promise<ActionResult<null>> {
+  const { shop } = await requireShop();
+  const [row] = await db
+    .select({ id: orders.id })
+    .from(orders)
+    .where(and(eq(orders.id, orderId), eq(orders.shopId, shop.id)))
+    .limit(1);
+  if (!row) return { ok: false, error: "Order not found." };
+  await db.update(orders).set({ shopNote: shopNote.trim() || null }).where(eq(orders.id, orderId));
+  return { ok: true, data: null };
 }

@@ -14,6 +14,16 @@ const LINKS = [
   { href: "/pricing", label: "Pricing" },
 ];
 
+function LogoutButton({ className = "" }: { className?: string }) {
+  return (
+    <form action="/auth/signout" method="post" className={className}>
+      <Button type="submit" variant="ghost" size="sm">
+        Log out
+      </Button>
+    </form>
+  );
+}
+
 /** Site navigation: links in the header on computers, a menu on phones. */
 export function SiteNav({ signedIn }: { signedIn: boolean }) {
   const pathname = usePathname();
@@ -48,6 +58,7 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
         <Link href={cta.href} className={buttonVariants({ size: "sm" })}>
           {cta.label}
         </Link>
+        {signedIn && <LogoutButton />}
       </nav>
 
       <div className="flex items-center gap-2 md:hidden">
@@ -85,6 +96,7 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
             >
               {cta.label}
             </Link>
+            {signedIn && <LogoutButton className="mx-3 mt-2" />}
           </nav>
         </SheetContent>
       </Sheet>
