@@ -12,8 +12,17 @@ export function isMediaUrl(url: string): boolean {
 /** The path of one of our photos inside the bucket ("<userId>/<file>"), or null for any other URL. */
 export function mediaPathOf(url: string): string | null {
   if (!isMediaUrl(url)) return null;
-  const path = url.slice(`${MEDIA_BASE_URL}/`.length).split("?")[0];
-  return path ? decodeURIComponent(path) : null;
+  const raw = url.slice(`${MEDIA_BASE_URL}/`.length).split("?")[0];
+  let path: string;
+  try {
+    path = decodeURIComponent(raw);
+  } catch {
+    return null;
+  }
+  // Checked after decoding: "%2e%2e" would otherwise become ".." and reach another shop's folder.
+  const segments = path.split("/");
+  if (segments.some((s) => s === "" || s === "." || s === "..")) return null;
+  return path;
 }
 
 /** Public URL of a file in the bucket. */

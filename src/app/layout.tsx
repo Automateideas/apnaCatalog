@@ -1,15 +1,15 @@
 import type { Metadata, Viewport } from "next";
-import { Agentation } from "agentation";
-import localFont from "next/font/local";
+import { Geist } from "next/font/google";
+import { DevFeedback } from "@/components/DevFeedback";
 import { Feedback } from "@/components/dialogs";
 import { ServiceWorker } from "@/components/ServiceWorker";
 import { SITE_NAME, siteUrl } from "@/lib/utils";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const roobert = localFont({
-  src: "../fonts/RoobertTRIALVF-BF67243fd545701.ttf",
-  variable: "--font-roobert",
+const appFont = Geist({
+  subsets: ["latin"],
+  variable: "--font-app",
   display: "swap",
 });
 
@@ -42,14 +42,11 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${roobert.variable} h-full antialiased`}>
-      <body
-        className="flex min-h-full flex-col overflow-x-hidden"
-        cz-shortcut-listen="true"
-      >
+    <html lang="en-IN" className={`${appFont.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col overflow-x-hidden">
         <SpeedInsights />
         {children}
-        <Agentation endpoint="http://localhost:4747" />
+        <DevFeedback />
         {/* Toasts and dialogs for every page, the public shop and home pages included. */}
         <Feedback />
         <ServiceWorker />

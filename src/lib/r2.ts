@@ -50,11 +50,14 @@ export async function signedUploadUrl(
   return signed.url;
 }
 
-/** Storage keys are always "<uuid>/<filename>" — reject anything else before use. */
+/** Storage keys are "<folder>/.../<file>" — reject anything else before use. */
 const SAFE_KEY_RE = /^[a-zA-Z0-9_\-./]+$/;
 
 function sanitizeKey(key: string): string {
-  return SAFE_KEY_RE.test(key) ? key : "";
+  if (!SAFE_KEY_RE.test(key)) return "";
+  // URL parsing resolves "." and ".." segments, which would point the request at another folder or bucket.
+  if (key.split("/").some((s) => s === "" || s === "." || s === "..")) return "";
+  return key;
 }
 
 async function deleteOne(safeKey: string): Promise<void> {

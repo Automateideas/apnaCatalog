@@ -7,7 +7,7 @@ type Db = PostgresJsDatabase<typeof schema>;
 
 // Kept on globalThis so dev reloads reuse one pool. The version in the key starts a fresh pool
 // when the connection settings below change.
-const POOL_KEY = "__apnaDbV2";
+const POOL_KEY = "__apnaDbV3";
 const globalForDb = globalThis as unknown as Record<typeof POOL_KEY, Db | undefined>;
 
 function connect(): Db {
@@ -19,6 +19,11 @@ function connect(): Db {
   const client = postgres(url, {
     prepare: false, // required by Supabase's transaction pooler
     max,
+    // Supavisor (port 6543) hangs on pipelined queries in transaction mode: the answers never
+    // arrive and the server connection stays stuck in ClientRead. One query per connection at a time.
+    max_pipeline: 1,
+    // If the pooler still stops answering, fail the query instead of hanging the page.
+    query_timeout: 15,
     idle_timeout: 20,
     // Give up on a connection that cannot open in 10 s instead of hanging the page,
     // and replace every connection after 30 minutes, so one stuck after a pooler hiccup goes away.

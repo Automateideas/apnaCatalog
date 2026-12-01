@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: `How ${SITE_NAME} collects and uses information.`,
 };
 
-const UPDATED = "17 November 2026";
+const UPDATED = "2 December 2026";
 
 const h2 = "pt-2 text-lg font-bold text-slate-900";
 
@@ -40,9 +40,12 @@ export default function PrivacyPage() {
         <h2 className={h2}>Customers who order</h2>
         <p>
           You do not need an account. Your cart stays in your own browser. When you send an order,
-          we save the items, the total, and the name and note you typed, so the shop can open the
-          order from the link in your WhatsApp message. Anyone who has that link can open the
-          order. To stop spam orders we also keep a scrambled, one-way fingerprint of your network
+          we save the items, the total, and the name, mobile number and note you typed, so the shop
+          can open the order from the link in your WhatsApp message and call you to confirm it. The
+          name and mobile number are optional. Anyone who has that link can open the order,
+          including the name and number on it, so share it only with the shop. The shop can mark
+          the order as confirmed, delivered or cancelled and add its own notes, which only the shop
+          sees. To stop spam orders we also keep a scrambled, one-way fingerprint of your network
           address with the order; it cannot be turned back into the address. The WhatsApp message
           itself is sent by you from your own WhatsApp.
         </p>
@@ -78,6 +81,11 @@ export default function PrivacyPage() {
           tracking cookies. We measure page speed with Vercel Speed Insights, which does not
           identify you.
         </p>
+        <p>
+          To show each business how many people visit its catalog, we count visits to its pages. For
+          each visit we store only the shop, the page and the website you came from (for example,
+          Instagram or Google), never your name, number, network address or any identifier.
+        </p>
 
         <h2 className={h2}>Who processes data for us</h2>
         <p>We use these services to run {SITE_NAME}. They handle data only to provide their service:</p>
@@ -87,6 +95,7 @@ export default function PrivacyPage() {
           <li>Vercel: website hosting and page speed measurement.</li>
           <li>Google: &quot;Continue with Google&quot; login for business owners.</li>
           <li>Mapbox: road distance for &quot;Near me&quot;.</li>
+          <li>Resend: emails that tell the {SITE_NAME} team about new reports.</li>
           <li>WhatsApp: orders and messages are sent by you through your own WhatsApp.</li>
         </ul>
         <p>Some of these services may process data outside India.</p>

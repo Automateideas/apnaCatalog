@@ -2,6 +2,7 @@
   "name": "apnacatalog",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "pnpm@10.34.9",
   "scripts": {
     "dev": "next dev --turbo --port 3210",
     "build": "next build",
@@ -28,7 +29,6 @@
     "embla-carousel-react": "^8.6.0",
     "lucide-react": "^1.73.0",
     "next": "^16.4.6",
-    "pnpm": "^12.21.0",
     "postcss": "^8.5.33",
     "postgres": "^4.1.1",
     "qrcode": "^1.5.4",
