@@ -1309,7 +1309,7 @@ export function Catalog({
                   Price and options of {detail.name}
                 </DialogDescription>
               )}
-              {detail.videoUrl && <VideoEmbed key={detail.id} url={detail.videoUrl} title={detail.name} />}
+              {detail.videoUrl && <VideoEmbed key={detail.id} url={detail.videoUrl} title={detail.name} expandable={false} />}
               {enquiry && detail.details.length > 0 && (
                 <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-(--t-radius) border border-(--t-border) p-3 text-sm">
                   {detail.details.map((d) => (

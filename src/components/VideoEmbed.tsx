@@ -1,65 +1,59 @@
 "use client";
 
-import { useState } from "react";
-import { Play } from "lucide-react";
+import { YouTubePlayer } from "@/components/ui/youtube-video-player";
 import { parseVideoUrl } from "@/lib/video";
 import { cx } from "@/lib/utils";
 
 /**
  * Plays an item's Instagram reel or YouTube Short inside the page.
- * YouTube shows its thumbnail first and loads the player only on tap, so pages stay light.
- * Instagram has no public thumbnail, so its own embed (which shows the cover) loads lazily.
+ * YouTube uses the expandable player: its thumbnail first, the player only on tap, so pages stay
+ * light. Instagram has no public thumbnail or open player, so its own embed loads lazily.
  */
-export function VideoEmbed({ url, title, className }: { url: string | null | undefined; title: string; className?: string }) {
+export function VideoEmbed({
+  url,
+  title,
+  className,
+  expandable = true,
+}: {
+  url: string | null | undefined;
+  title: string;
+  className?: string;
+  /** Turn off inside dialogs and sheets: the full-screen overlay cannot escape them. */
+  expandable?: boolean;
+}) {
   const video = parseVideoUrl(url);
-  const [playing, setPlaying] = useState(false);
   if (!video) return null;
-
-  const frame = "absolute inset-0 h-full w-full border-0";
 
   return (
     <div className={cx("mx-auto w-full max-w-85", className)}>
-      <div
-        className={cx(
-          "relative w-full overflow-hidden rounded-xl bg-black",
-          // Instagram's embed adds a header and footer around the 9:16 video.
-          video.kind === "youtube" ? "aspect-9/16" : "aspect-9/19",
-        )}
-      >
-        {video.kind === "instagram" ? (
+      {video.kind === "youtube" ? (
+        <YouTubePlayer
+          videoId={video.id}
+          expandable={expandable}
+          title={`${title}: video`}
+          customThumbnail={video.thumbUrl}
+          containerClassName="rounded-xl border-0 bg-black shadow-none"
+          // Shorts are vertical; the thumbnail is 4:3 with bars, so cover crops it to the frame.
+          playerClassName="aspect-9/16 bg-black"
+          expandedClassName="aspect-9/16 h-[90vh] w-auto max-w-[90vw] border-0 bg-black"
+          thumbnailImageClassName="opacity-90"
+          titleClassName="sr-only"
+          playButtonClassName="size-16 border-white/20 bg-black/60 hover:bg-black/70 md:size-16"
+          playIconClassName="size-8 fill-white text-white md:size-8"
+        />
+      ) : (
+        // Instagram's embed adds a header and footer around the 9:16 video.
+        <div className="relative aspect-9/19 w-full overflow-hidden rounded-xl bg-black">
           <iframe
             src={video.embedUrl}
             title={`${title}: video`}
-            className={cx(frame, "bg-white")}
+            className="absolute inset-0 h-full w-full border-0 bg-white"
             loading="lazy"
             allow="autoplay; encrypted-media; picture-in-picture; clipboard-write"
             allowFullScreen
           />
-        ) : playing ? (
-          <iframe
-            src={video.embedUrl}
-            title={`${title}: video`}
-            className={frame}
-            allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-            allowFullScreen
-          />
-        ) : (
-          <button
-            type="button"
-            onClick={() => setPlaying(true)}
-            className="group absolute inset-0 cursor-pointer"
-            aria-label={`Play video of ${title}`}
-          >
-            {/* The YouTube thumbnail is 4:3 with bars; cover crops it to the Short's frame. */}
-            <img src={video.thumbUrl} alt="" loading="lazy" className="h-full w-full object-cover opacity-90" />
-            <span className="absolute inset-0 flex items-center justify-center">
-              <span className="flex size-16 items-center justify-center rounded-full bg-black/60 text-white transition-transform group-hover:scale-110">
-                <Play className="ml-1 size-8 fill-white" />
-              </span>
-            </span>
-          </button>
-        )}
-      </div>
+        </div>
+      )}
       <a
         href={video.url}
         target="_blank"

@@ -911,7 +911,7 @@ export function ItemsManager({
                     : "Customers can play it right on the item, without leaving your catalog."}
                 </p>
                 {parseVideoUrl(draft.videoUrl) && (
-                  <VideoEmbed url={draft.videoUrl} title={draft.name || "Item"} className="mt-3 max-w-55" />
+                  <VideoEmbed url={draft.videoUrl} title={draft.name || "Item"} className="mt-3 max-w-55" expandable={false} />
                 )}
               </div>
               <label className="flex items-center gap-2 text-sm font-medium text-slate-800">

@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
  */
 export function proxy(request: NextRequest) {
   if (process.env.NODE_ENV === "development" && process.env.DEV_LOGIN_EMAIL) return NextResponse.next();
-  if (!getSessionCookie(request)) {
+  if (!getSessionCookie(request, { cookiePrefix: "apnacatalog" })) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";
