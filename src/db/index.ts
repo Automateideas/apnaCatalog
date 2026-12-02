@@ -15,10 +15,14 @@ function connect(): Db {
   if (cached) return cached;
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is not set. See .env.example.");
-  const max = Number(process.env.DB_POOL_MAX) || 5;
+  // On Vercel a traffic spike starts many instances, and the pooler only accepts a fixed number
+  // of client connections, so each instance keeps just one. Override with DB_POOL_MAX.
+  const max = Number(process.env.DB_POOL_MAX) || (process.env.VERCEL ? 1 : 5);
   const client = postgres(url, {
     prepare: false, // required by Supabase's transaction pooler
     max,
+    // Under a crowd, a query that cannot get a connection in time fails fast instead of piling up.
+    queue_timeout: 10,
     // Supavisor (port 6543) hangs on pipelined queries in transaction mode: the answers never
     // arrive and the server connection stays stuck in ClientRead. One query per connection at a time.
     max_pipeline: 1,

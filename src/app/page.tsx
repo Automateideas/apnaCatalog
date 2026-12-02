@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
+import { unstable_cache } from "next/cache";
 import { Play } from "lucide-react";
 import { and, desc, eq, ilike, isNotNull, or, sql } from "drizzle-orm";
 import { db, isDbConfigured } from "@/db";
@@ -118,6 +119,22 @@ async function loadClearance(filters: { city: string; type: string }) {
   }
 }
 
+/**
+ * The home page is the busiest page and the same for every visitor, so its lists are kept in
+ * Next.js' cache for a short time: a crowd of visitors costs one set of queries per filter,
+ * not one per visit. New shops and prices show within this many seconds.
+ */
+const HOME_CACHE_SECONDS = 120;
+
+// Not cached in local development: the local app and the live site share one database.
+const cached = <A extends unknown[], R>(fn: (...args: A) => Promise<R>, key: string) =>
+  process.env.NODE_ENV === "development"
+    ? fn
+    : unstable_cache(fn, ["home", key, "v1"], { revalidate: HOME_CACHE_SECONDS, tags: ["home"] });
+
+const cachedShops = cached(loadShops, "shops");
+const cachedClearance = cached(loadClearance, "clearance");
+
 function first(value: string | string[] | undefined): string {
   return (Array.isArray(value) ? value[0] : value)?.trim() ?? "";
 }
@@ -177,8 +194,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
   } else {
     try {
       // Clearance is left out of searches and later pages, where it would push the results down.
-      const clearancePromise = !filters.q && filters.page === 1 ? loadClearance(filters) : Promise.resolve([]);
-      [data, clearance] = await Promise.all([loadShops(filters), clearancePromise]);
+      const clearancePromise =
+        !filters.q && filters.page === 1 ? cachedClearance({ city: filters.city, type: filters.type }) : Promise.resolve([]);
+      [data, clearance] = await Promise.all([cachedShops(filters), clearancePromise]);
     } catch (error) {
       console.error("Home page could not load shops", error);
       problem = "Businesses could not be loaded right now. Please try again in a minute.";
