@@ -4,6 +4,7 @@ import { useEffect, useState, useTransition } from "react";
 import { BellOff, BellRing } from "lucide-react";
 import { toast } from "sonner";
 import { removePushSubscription, savePushSubscription, sendTestPush } from "@/app/actions/push";
+import BellToggle from "@/components/BellToggle";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -105,19 +106,28 @@ export function PushToggle() {
                 : "Even when this page is closed. Works on this phone or computer."}
         </p>
       </div>
-      {state === "off" && (
-        <Button type="button" onClick={turnOn} disabled={pending}>
-          {pending ? "Turning on..." : "Turn on"}
-        </Button>
-      )}
-      {state === "on" && (
-        <div className="flex gap-2">
-          <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => startTransition(async () => void (await sendTestPush()))}>
-            Send test
-          </Button>
-          <Button type="button" variant="ghost" size="sm" disabled={pending} onClick={turnOff}>
-            Turn off
-          </Button>
+      {(state === "off" || state === "on") && (
+        <div className="flex flex-wrap items-center gap-2">
+          {state === "on" && (
+            <Button type="button" variant="outline" size="sm" disabled={pending} onClick={() => startTransition(async () => void (await sendTestPush()))}>
+              Send test
+            </Button>
+          )}
+          <BellToggle
+            pressed={state === "on"}
+            onChange={(next) => (next ? turnOn() : turnOff())}
+            disabled={pending}
+            offLabel="Turn on"
+            onLabel="Notifications on"
+            label="Order and report notifications"
+            size="sm"
+            radius={8}
+            color="#ffffff"
+            background="#1b2340"
+            onColor="#047857"
+            onBackground="#ecfdf5"
+            badge={false}
+          />
         </div>
       )}
     </Card>

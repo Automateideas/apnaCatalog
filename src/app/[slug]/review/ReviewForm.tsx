@@ -4,8 +4,8 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import Link from "next/link";
 import { getMyReview, submitReview } from "@/app/actions/reviews";
 import { useStored } from "@/lib/use-stored";
-import { cx } from "@/lib/utils";
 import { IconBadge } from "@/components/Icon";
+import PeekRating from "@/components/PeekRating";
 import { Card } from "@/components/ui/card";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
@@ -135,26 +135,23 @@ export function ReviewForm({
 
       <div>
         <span className="mb-1.5 block text-sm font-medium text-slate-700">Your rating</span>
-        <div className="flex items-center gap-1" role="radiogroup" aria-label="Rating">
-          {[1, 2, 3, 4, 5].map((n) => (
-            <button
-              key={n}
-              type="button"
-              role="radio"
-              aria-checked={rating === n}
-              aria-label={`${n} star${n > 1 ? "s" : ""}`}
-              onClick={() => setRating(n)}
-              className={cx(
-                "h-12 w-12 transition-colors",
-                n <= rating ? "text-amber-500" : "text-slate-300 hover:text-amber-300",
-              )}
-            >
-              <svg viewBox="0 0 20 20" className="mx-auto h-9 w-9" fill="currentColor" aria-hidden="true">
-                <path d="M10 1.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L10 14.9l-5.2 2.7 1-5.8L1.5 7.7l5.9-.9z" />
-              </svg>
-            </button>
-          ))}
-          <span className="ml-2 text-sm font-medium text-slate-600">{LABELS[rating]}</span>
+        <div className="flex items-end gap-2">
+          <PeekRating
+            value={rating}
+            onChange={setRating}
+            labels={LABELS.slice(1)}
+            ariaLabel="Your rating"
+            size={36}
+            lift={6}
+            activeColor="#f59e0b"
+            idleColor="#cbd5e1"
+            tipColor="#1b2340"
+            tipTextColor="#ffffff"
+            allowClear={false}
+          />
+          <span className="mb-3 text-sm font-medium text-slate-600" aria-live="polite">
+            {LABELS[rating]}
+          </span>
         </div>
       </div>
 
