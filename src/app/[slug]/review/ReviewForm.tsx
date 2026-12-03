@@ -130,7 +130,7 @@ export function ReviewForm({
   return (
     <form onSubmit={submit} className="rounded-xl border bg-card space-y-5 p-5">
       {editing && (
-        <Alert variant="success">You already reviewed this shop. You can change your review below.</Alert>
+        <Alert variant="success">You already reviewed this business. You can change your review below.</Alert>
       )}
 
       <div>
@@ -145,7 +145,7 @@ export function ReviewForm({
             lift={6}
             activeColor="#f59e0b"
             idleColor="#cbd5e1"
-            tipColor="#1b2340"
+            tipColor="#2346E0"
             tipTextColor="#ffffff"
             allowClear={false}
           />
@@ -201,7 +201,7 @@ export function ReviewForm({
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           maxLength={600}
-          placeholder="How was the shop, the products, the service?"
+          placeholder="How were the products and the service?"
         />
       </div>
 

@@ -1,63 +1,21 @@
 import type { CSSProperties } from "react";
 import { themeVars } from "@/lib/theme-style";
-import type { Accent, Theme } from "@/lib/themes";
+import type { Accent, Skin, Theme } from "@/lib/themes";
 import { cx } from "@/lib/utils";
 
-const SAMPLES: Record<string, [string, string, string?][]> = {
-  classic:      [["Gift hamper", "₹499", "🎁"], ["Photo frame", "₹249", "🖼️"], ["Soft toy", "₹349", "🧸"]],
-  bazaar:       [["Aashirvaad atta 5 kg", "₹265"], ["Fortune oil 1 L", "₹155"], ["Tata salt 1 kg", "₹28"]],
-  mithai:       [["Kaju katli", "₹950/kg"], ["Motichoor laddoo", "₹480/kg"], ["Aloo bhujia", "₹220/kg"]],
-  boutique:     [["Linen kurta", "₹1,299"], ["Silk dupatta", "₹899"]],
-  jewels:       [["Gold jhumka", "₹18,500"], ["Kundan set", "₹6,999"]],
-  gadget:       [["Redmi Note 14", "₹14,999"], ["Boat earbuds", "₹1,299"]],
-  care:         [["Dolo 650", "₹32"], ["BP monitor", "₹1,450"], ["Vicks inhaler", "₹55"]],
-  bakery:       [["Black forest", "₹550"], ["Choco muffin", "₹60"], ["Croissant", "₹80"]],
-  toyland:      [["Teddy bear", "₹399"], ["Building blocks", "₹699"]],
-  workshop:     [["Hammer 500 g", "₹240"], ["PVC pipe 1 in", "₹95"], ["Asian paint 1 L", "₹410"]],
-  dhaba:        [["Paneer tikka", "₹220"], ["Dal makhani", "₹180"], ["Butter naan", "₹45"]],
-  glow:         [["Matte lipstick", "₹349"], ["Vitamin C serum", "₹499"]],
-  street:       [["Paneer roll", "₹90"], ["Veg momos", "₹70"], ["Pav bhaji", "₹110"]],
-  quick:        [["Veg burger", "₹79"], ["Cold coffee", "₹99"], ["Fries", "₹69"]],
-  thali:        [["Special thali", "₹249"], ["Mini thali", "₹149"]],
-  cafe:         [["Cappuccino", "₹140"], ["Masala chai", "₹40"], ["Brownie", "₹120"]],
-  family:       [["Shahi paneer", "₹280"], ["Veg biryani", "₹240"]],
-  fine:         [["Truffle risotto", "₹890"], ["Burrata salad", "₹740"], ["Tiramisu", "₹520"]],
-  halwai:       [["Jalebi", "₹200/kg"], ["Samosa", "₹15"], ["Rasgulla", "₹320/kg"]],
-  shahi:        [["Kaju pista roll", "₹1,600/kg"], ["Royal gift box", "₹2,499"]],
-  homebaker:    [["Choco truffle cake", "₹650"], ["Banana bread", "₹280"], ["Cookies box", "₹350"]],
-  patisserie:   [["Macarons box", "₹890"], ["Fruit tart", "₹320"]],
-  deals:        [["Pressure cooker", "₹899"], ["Dinner set", "₹649"]],
-  supermart:    [["Amul butter", "₹56"], ["Basmati rice 5 kg", "₹549"]],
-  fresh:        [["Cold-pressed oil", "₹420"], ["Organic honey", "₹380"]],
-  ayur:         [["Ashwagandha", "₹299"], ["Chyawanprash", "₹345"], ["Neem soap", "₹60"]],
-  pharma:       [["Glucometer", "₹899"], ["Multivitamin", "₹420"]],
-  notebook:     [["Classmate notebook", "₹55"], ["Gel pen pack", "₹100"], ["Geometry box", "₹120"]],
-  bookhouse:    [["Godaan", "₹199"], ["Leather diary", "₹650"], ["Fountain pen", "₹890"]],
-  paints:       [["Royale 4 L", "₹2,150"], ["Wall putty 20 kg", "₹780"]],
-  protools:     [["Bosch drill", "₹3,499"], ["Tool kit 108 pc", "₹4,250"]],
-  neon:         [["Gaming mouse", "₹1,499"], ["RGB keyboard", "₹2,299"]],
-  showroom:     [["Smart TV 43 in", "₹27,990"], ["Soundbar", "₹8,999"]],
-  fashionstreet:[["Printed top", "₹399"], ["Denim jeans", "₹699"]],
-  urban:        [["Oversized tee", "₹799"], ["Cargo pants", "₹1,499"]],
-  ethnic:       [["Banarasi saree", "₹4,999"], ["Lehenga", "₹8,499"]],
-  couture:      [["Silk gown", "₹18,900"], ["Wool coat", "₹14,500"]],
-  diamond:      [["Solitaire ring", "₹62,000"], ["Diamond studs", "₹38,500"]],
-  spa:          [["Facial", "₹1,800"], ["Hair spa", "₹1,200"]],
-  party:        [["Balloon pack", "₹149"], ["Birthday kit", "₹499"]],
-  hamper:       [["Diwali hamper", "₹2,999"], ["Dry fruit box", "₹1,499"]],
-  nursery:      [["Baby romper", "₹499"], ["Soft rattle", "₹299"]],
-  timber:       [["Sheesham bed", "₹38,000"], ["Coffee table", "₹9,500"]],
-  nest:         [["Cushion set", "₹1,299"], ["Floor lamp", "₹3,499"]],
-  sneaker:      [["Air Force 1", "₹7,495"], ["Running shoes", "₹3,999"]],
-  goldsouk:     [["22K gold chain", "₹42,000"], ["Silver anklet", "₹1,200"]],
-  runway:       [["Pearl necklace", "₹8,500"], ["Gold bracelet", "₹22,000"]],
-  loft:         [["Steel shelf", "₹4,200"], ["Industrial lamp", "₹2,800"]],
-  playroom:     [["Lego set", "₹1,299"], ["Soft blocks", "₹499"]],
-  township:     [["2BHK flat", "₹45 L"], ["Shop space", "₹18 L"]],
-  dhobi:        [["Shirt wash", "₹30"], ["Dry clean suit", "₹250"], ["Saree press", "₹40"]],
-  freshpress:   [["Shirt laundry", "₹35"], ["Dry clean coat", "₹350"]],
-  corner:       [["Maggi 12 pack", "₹144"], ["Bisleri 1 L", "₹20"], ["Parle-G", "₹10"]],
-  mandi:        [["Basmati 25 kg", "₹1,850"], ["Chana dal 10 kg", "₹780"]],
+/** Sample items per skin, so each preview looks like the business it is made for. */
+const SAMPLES: Record<Skin, [string, string, string?][]> = {
+  classic: [["Gift hamper", "₹499"], ["Photo frame", "₹249"], ["Soft toy", "₹349"]],
+  utsav: [["Kaju katli", "₹950/kg"], ["Motichoor laddoo", "₹480/kg"], ["Gift box", "₹1,200"]],
+  atelier: [["Kundan choker", "₹68,000"], ["Temple jhumka", "₹18,500"]],
+  editorial: [["Block-print saree", "₹2,450"], ["Linen kurta", "₹1,299"]],
+  bazaar: [["Chakki atta 5 kg", "₹265"], ["Basmati rice 5 kg", "₹549"], ["Toor dal 1 kg", "₹168"]],
+  menu: [["Paneer tikka", "₹220"], ["Dal makhani", "₹180"], ["Butter naan", "₹45"]],
+  tech: [["5G phone 8/256", "₹14,999"], ["Wireless earbuds", "₹1,299"]],
+  care: [["BP monitor", "₹1,450"], ["Multivitamin", "₹420"], ["Hand sanitiser", "₹95"]],
+  kids: [["Building blocks", "₹699"], ["Teddy bear", "₹399"]],
+  home: [["Sheesham coffee table", "₹9,500"], ["Floor lamp", "₹3,499"]],
+  beauty: [["Vitamin C serum", "₹499"], ["Matte lipstick", "₹349"]],
 };
 
 export function ThemePreview({
@@ -71,7 +29,7 @@ export function ThemePreview({
   shopName: string;
   className?: string;
 }) {
-  const samples = SAMPLES[theme.id] ?? SAMPLES.classic;
+  const samples = SAMPLES[theme.skin];
   const style = themeVars(theme, accent) as CSSProperties;
 
   // ── Header ──────────────────────────────────────────────────────────────

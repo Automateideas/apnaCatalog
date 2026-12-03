@@ -123,7 +123,7 @@ export function PushToggle() {
             size="sm"
             radius={8}
             color="#ffffff"
-            background="#1b2340"
+            background="#2346E0"
             onColor="#047857"
             onBackground="#ecfdf5"
             badge={false}

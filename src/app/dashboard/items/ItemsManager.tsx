@@ -21,6 +21,7 @@ import { parseVideoUrl } from "@/lib/video";
 import { VideoEmbed } from "@/components/VideoEmbed";
 
 const daysSince = (date: Date | string) => (Date.now() - new Date(date).getTime()) / 86_400_000;
+import { FOOD_LABEL, FOOD_TYPES, HIGHLIGHT_LABELS, isFoodBusiness } from "@/lib/item-facts";
 import { FURNISHING, isPropertyShop, type Listing, LISTINGS, listingPrice, PROPERTY_FIELDS, unavailableLabel } from "@/lib/property";
 
 const PLACEHOLDER: Record<string, string> = {
@@ -240,7 +241,9 @@ export function ItemsManager({
                 label,
                 value: draft.details[label] ?? "",
               }))
-            : [],
+            : [FOOD_LABEL, ...HIGHLIGHT_LABELS]
+                .map((label) => ({ label, value: (draft.details[label] ?? "").trim() }))
+                .filter((d) => d.value),
           unit: draft.unit,
           categoryId: draft.categoryId || null,
           imageUrls: draft.imageUrls,
@@ -710,7 +713,7 @@ export function ItemsManager({
                       aria-describedby="item-sale-hint"
                     />
                     <p id="item-sale-hint" className="mt-1 text-xs text-slate-500">
-                      Set a discounted price to run a sale. The item will appear in the &quot;Discounted&quot; section on your shop page.
+                      Set a discounted price to run a sale. The item will appear in the &quot;Discounted&quot; section on your catalog page.
                     </p>
                   </div>
                   <div className="col-span-2">
@@ -728,7 +731,7 @@ export function ItemsManager({
                     />
                     <p id="item-clearance-hint" className="mt-1 text-xs text-slate-500">
                       Stock not selling for a while? Set a clearance price. Customers pay this price, and the
-                      item shows in the &quot;Clearance&quot; section on the home page and your shop page.
+                      item shows in the &quot;Clearance&quot; section on the home page and your catalog page.
                       Clear it to end the clearance.
                     </p>
                   </div>
@@ -759,6 +762,43 @@ export function ItemsManager({
                       </div>
                     );
                   })}
+                </fieldset>
+              )}
+
+              {/* Short facts shown on the item: the veg mark for food, and a few highlights. */}
+              {!property && (
+                <fieldset className="space-y-3 rounded-xl border border-slate-200 p-3">
+                  <legend className="px-1 text-sm font-semibold text-slate-800">Highlights</legend>
+                  {isFoodBusiness(businessType) && (
+                    <div>
+                      <Label htmlFor="item-food">Veg or non-veg</Label>
+                      <NativeSelect
+                        id="item-food"
+                        value={draft.details[FOOD_LABEL] ?? ""}
+                        onChange={(e) => setDraft({ ...draft, details: { ...draft.details, [FOOD_LABEL]: e.target.value } })}
+                      >
+                        <option value="">Not shown</option>
+                        {FOOD_TYPES.map((f) => (
+                          <option key={f}>{f}</option>
+                        ))}
+                      </NativeSelect>
+                    </div>
+                  )}
+                  <p className="text-xs text-slate-500">
+                    Optional. A few words each, shown on the item: 8 GB RAM, Pure silk, 500 g, Serves 2.
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    {HIGHLIGHT_LABELS.map((label, i) => (
+                      <Input
+                        key={label}
+                        aria-label={`Highlight ${i + 1}`}
+                        value={draft.details[label] ?? ""}
+                        onChange={(e) => setDraft({ ...draft, details: { ...draft.details, [label]: e.target.value } })}
+                        maxLength={30}
+                        placeholder={["8 GB RAM", "Pure silk", "500 g", "Serves 2"][i]}
+                      />
+                    ))}
+                  </div>
                 </fieldset>
               )}
 
@@ -917,7 +957,7 @@ export function ItemsManager({
               <label className="flex items-center gap-2 text-sm font-medium text-slate-800">
                 <input
                   type="checkbox"
-                  className="h-5 w-5 accent-[#1b2340]"
+                  className="h-5 w-5 accent-[#2346E0]"
                   checked={draft.inStock}
                   onChange={(e) => setDraft({ ...draft, inStock: e.target.checked })}
                 />

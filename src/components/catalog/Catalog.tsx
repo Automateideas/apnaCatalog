@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { toast } from "sonner";
+import { foodOf, highlightsOf, type FoodType } from "@/lib/item-facts";
 import { createOrder } from "@/app/actions/orders";
 import type { ItemStyle, Theme } from "@/lib/themes";
 import { useStored } from "@/lib/use-stored";
@@ -41,7 +43,8 @@ import {
 } from "@/components/ui/dialog";
 import { ReportButton } from "@/components/ReportButton";
 import Image from "next/image";
-import { ItemCarousel } from "./ItemCarousel";
+import { CardPhotos } from "./CardPhotos";
+import { CATALOG_EVENT, type CatalogRequest } from "./catalog-events";
 import { PhotoViewer } from "./PhotoViewer";
 
 export type CatalogItem = {
@@ -237,6 +240,22 @@ export function Catalog({
     return { key, item, option, qty, unitPrice, unitMax };
   });
   const cartCount = cartLines.reduce((n, l) => n + l.qty, 0);
+
+  // The heart and cart buttons in the shop navbar (ShopPageTabs).
+  useEffect(() => {
+    const onRequest = (event: Event) => {
+      const what = (event as CustomEvent<CatalogRequest>).detail;
+      if (what === "favorites") {
+        setShowFavs(true);
+      } else if (what === "cart") {
+        if (cartCount > 0) setCartOpen(true);
+        else toast("Your cart is empty. Add items with the + button.");
+      }
+    };
+    window.addEventListener(CATALOG_EVENT, onRequest);
+    return () => window.removeEventListener(CATALOG_EVENT, onRequest);
+  }, [cartCount]);
+
   const cartTotal = cartLines.reduce((n, l) => n + l.qty * l.unitPrice, 0);
   const cartMax = cartLines.reduce((n, l) => n + l.qty * l.unitMax, 0);
   /** How many of an item are in the cart, across its options. */
@@ -461,7 +480,7 @@ export function Catalog({
 
   const price = (item: CatalogItem) => (
     <span className="whitespace-nowrap">
-      <span className="font-semibold text-(--t-text)">
+      <span data-part="price-main" className="font-semibold text-(--t-text)">
         {enquiry
           ? listingPrice(item)
           : onSale(item)
@@ -489,14 +508,16 @@ export function Catalog({
 
   /** An item's main photo. Tapping it opens all of the item's photos. */
   /** Photos of an item. Big cards slide through all of them; small ones show the first. */
-  const photo = (item: CatalogItem, className: string, slide = false) =>
-    slide && item.imageUrls.length > 1 ? (
-      <ItemCarousel
-        urls={item.imageUrls}
-        name={item.name}
-        onOpen={() => setDetail(item)}
-        className={className}
-      />
+  const photo = (item: CatalogItem, className: string, slideRatio?: number) =>
+    slideRatio && item.imageUrls.length > 1 ? (
+      <div className={className}>
+        <CardPhotos
+          urls={item.imageUrls}
+          name={item.name}
+          aspectRatio={slideRatio}
+          onOpen={() => setDetail(item)}
+        />
+      </div>
     ) : (
       <button
         type="button"
@@ -533,9 +554,23 @@ export function Catalog({
           onClick={() => setDetail(item)}
           className="text-left hover:underline"
         >
+          <FoodMark food={foodOf(item.details)} />
           {item.name}
         </button>
       </h3>
+      {!enquiry && highlightsOf(item.details).length > 0 && (
+        <div data-part="highlights" className={cx("mt-1 flex flex-wrap gap-1", look.center && "justify-center")}>
+          {highlightsOf(item.details).slice(0, 3).map((h) => (
+            <span
+              key={h}
+              data-part="highlight"
+              className="rounded-full border border-(--t-border) px-1.5 py-px text-[11px] leading-snug text-(--t-muted)"
+            >
+              {h}
+            </span>
+          ))}
+        </div>
+      )}
       {enquiry && summary(item) && (
         <p className="truncate text-xs text-(--t-muted)">{summary(item)}</p>
       )}
@@ -564,6 +599,8 @@ export function Catalog({
       const tall = layout === "portrait";
       return (
         <div
+          data-part="items"
+          data-layout={layout}
           className={cx(
             "grid",
             tall
@@ -576,6 +613,7 @@ export function Catalog({
             return (
               <article
                 key={item.id}
+                data-part="item"
                 className={cx(
                   "group flex flex-col transition-transform duration-200 hover:-translate-y-0.5",
                   !tall && "t-card overflow-hidden",
@@ -585,6 +623,7 @@ export function Catalog({
               >
                 {/* Photo */}
                 <div
+                  data-part="item-photo"
                   className={cx(
                     tall ? "aspect-3/4" : "aspect-4/3",
                     "relative overflow-hidden bg-(--ps)",
@@ -592,7 +631,7 @@ export function Catalog({
                   )}
                 >
                   {item.imageUrl
-                    ? photo(item, "h-full w-full", true)
+                    ? photo(item, "h-full w-full", tall ? 3 / 4 : 4 / 3)
                     : noPhoto("h-8 w-8")}
 
                   {/* Badges */}
@@ -670,7 +709,7 @@ export function Catalog({
                       {item.unit}
                     </p>
                   )}
-                  <div className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                  <div data-part="price" className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
                     {price(item)}
                   </div>
                   <div className="mt-auto pt-3">{stepper(item)}</div>
@@ -684,18 +723,21 @@ export function Catalog({
 
     if (layout === "list") {
       return (
-        <div className="t-card divide-y divide-(--t-border) overflow-hidden">
+        <div data-part="items" data-layout="list" className="t-card overflow-hidden">
+          {/* One column on phones, two on wide screens; -mt-px hides the first row's top line. */}
+          <div className="-mt-px grid lg:grid-cols-2">
           {list.map((item) => {
             const pct = discount(item);
             return (
               <article
                 key={item.id}
+                data-part="item"
                 className={cx(
-                  "group flex items-center gap-3.5 p-3.5 transition-colors hover:bg-(--ps)/40",
+                  "group flex items-center gap-3.5 border-t border-(--t-border) p-3.5 transition-colors hover:bg-(--ps)/40 lg:odd:border-r",
                   !item.inStock && "opacity-60",
                 )}
               >
-                <div className="t-photo relative h-18 w-18 shrink-0 overflow-hidden bg-(--ps)">
+                <div data-part="item-photo" className="t-photo relative h-18 w-18 shrink-0 overflow-hidden bg-(--ps)">
                   {item.imageUrl
                     ? photo(item, "h-full w-full")
                     : noPhoto("h-6 w-6")}
@@ -715,7 +757,7 @@ export function Catalog({
                     item,
                     "line-clamp-2 text-sm font-medium leading-snug text-(--t-text)",
                   )}
-                  <div className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
+                  <div data-part="price" className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
                     {price(item)}
                   </div>
                   {item.unit && (
@@ -745,19 +787,22 @@ export function Catalog({
               </article>
             );
           })}
+          </div>
         </div>
       );
     }
 
     // menu layout
     return (
-      <div className="t-card overflow-hidden">
-        {list.map((item, i) => (
+      <div data-part="items" data-layout="menu" className="t-card overflow-hidden">
+        {/* One column on phones, two on wide screens; -mt-px hides the first row's top line. */}
+        <div className="-mt-px grid lg:grid-cols-2">
+        {list.map((item) => (
           <article
             key={item.id}
+            data-part="item"
             className={cx(
-              "group flex gap-4 px-5 py-4 transition-colors hover:bg-(--ps)/30",
-              i > 0 && "border-t border-dashed border-(--t-border)",
+              "group flex gap-4 border-t border-dashed border-(--t-border) px-5 py-4 transition-colors hover:bg-(--ps)/30 lg:odd:border-r",
               !item.inStock && "opacity-60",
             )}
           >
@@ -783,8 +828,9 @@ export function Catalog({
                 </div>
                 <div className="shrink-0 text-right">
                   <p
+                    data-part="price"
                     className="text-base font-bold"
-                    style={{ color: "var(--p)" }}
+                    style={{ color: "var(--pa)" }}
                   >
                     {price(item)}
                   </p>
@@ -828,12 +874,13 @@ export function Catalog({
               </div>
             </div>
             {item.imageUrl && (
-              <div className="t-photo relative h-20 w-20 shrink-0 overflow-hidden bg-(--ps)">
+              <div data-part="item-photo" className="t-photo relative h-20 w-20 shrink-0 overflow-hidden bg-(--ps)">
                 {photo(item, "h-full w-full")}
               </div>
             )}
           </article>
         ))}
+        </div>
       </div>
     );
   };
@@ -861,7 +908,7 @@ export function Catalog({
           variant="success"
           className="mb-4 flex flex-wrap items-center justify-between gap-2"
         >
-          <span>Your order was sent to the shop on WhatsApp.</span>
+          <span>Your order was sent to the business on WhatsApp.</span>
           <span className="flex gap-3">
             <a href={`/o/${rawLast}`} className="font-semibold underline">
               View / save as PDF
@@ -965,7 +1012,7 @@ export function Catalog({
           <span className="hidden h-5 w-px bg-(--t-border) sm:block" />
           <button
             type="button"
-            className={cx(chip(activeCat === "all"), "hidden sm:inline-flex")}
+            data-part="chip" className={cx(chip(activeCat === "all"), "hidden sm:inline-flex")}
             onClick={() => {
               setActiveCat("all");
               setActiveSub(null);
@@ -977,7 +1024,7 @@ export function Catalog({
             <button
               key={c.id}
               type="button"
-              className={cx(chip(activeCat === c.id), "hidden sm:inline-flex")}
+              data-part="chip" className={cx(chip(activeCat === c.id), "hidden sm:inline-flex")}
               onClick={() => {
                 setActiveCat(c.id);
                 setActiveSub(null);
@@ -1046,6 +1093,7 @@ export function Catalog({
           <section key={section.title ?? "all"} className="mt-4">
             {section.title && (
               <h2
+                data-part="section-title"
                 className={cx(
                   "t-head mb-2.5 text-lg text-(--t-text)",
                   look.center && "text-center",
@@ -1279,9 +1327,12 @@ export function Catalog({
                 className="relative w-full bg-(--ps)"
                 style={{ aspectRatio: "4/3" }}
               >
-                <ItemCarousel
+                <CardPhotos
+                  key={detail.id}
                   urls={detail.imageUrls}
                   name={detail.name}
+                  aspectRatio={4 / 3}
+                  sizes="(max-width: 640px) 100vw, 448px"
                   onOpen={(i) => setViewing({ item: detail, start: i })}
                 />
               </div>
@@ -1432,5 +1483,31 @@ export function Catalog({
         />
       )}
     </div>
+  );
+}
+
+/**
+ * The veg / non-veg mark of Indian food packs and menus: a square with a green dot (veg),
+ * a brown-red triangle (non-veg) or an amber dot (egg). Colours are fixed on purpose: people
+ * read the mark by them, whatever the theme.
+ */
+function FoodMark({ food }: { food: FoodType | null }) {
+  if (!food) return null;
+  const color = food === "Veg" ? "#1f8a3b" : food === "Egg" ? "#b7791f" : "#a3231b";
+  return (
+    <span
+      role="img"
+      aria-label={food}
+      title={food}
+      data-part="food"
+      className="mr-1.5 inline-flex size-3.5 translate-y-[2px] items-center justify-center rounded-[3px] border-[1.5px] bg-white align-baseline"
+      style={{ borderColor: color }}
+    >
+      {food === "Non-veg" ? (
+        <span style={{ width: 0, height: 0, borderLeft: "4px solid transparent", borderRight: "4px solid transparent", borderBottom: `7px solid ${color}` }} />
+      ) : (
+        <span className="size-1.5 rounded-full" style={{ background: color }} />
+      )}
+    </span>
   );
 }

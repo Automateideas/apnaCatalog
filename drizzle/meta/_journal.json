@@ -141,6 +141,13 @@
       "when": 1796067007252,
       "tag": "0019_wealthy_scarlet_spider",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1796279571177,
+      "tag": "0020_brave_loa",
+      "breakpoints": true
     }
   ]
 }

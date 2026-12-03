@@ -31,7 +31,7 @@ export default async function PlanPage() {
         )}
         {ended && (
           <p className="mt-1 text-sm text-amber-800">
-            Your paid plan has ended. Your shop and all its items are still online.
+            Your paid plan has ended. Your catalog and all its items are still online.
           </p>
         )}
       </Card>
@@ -55,7 +55,7 @@ export default async function PlanPage() {
 
       <p className="text-xs text-slate-500">
         {support
-          ? "Message us on WhatsApp, pay by UPI, and we switch on the plan for your shop."
+          ? "Message us on WhatsApp, pay by UPI, and we switch on the plan for your business."
           : `To upgrade, contact the ${SITE_NAME} team.`}
       </p>
 

@@ -17,7 +17,7 @@ import type { ActionResult } from "@/lib/utils";
 
 export async function adminSetShopHidden(id: string, hidden: boolean): Promise<ActionResult> {
   await requireAdmin();
-  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Shop not found." };
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Business not found." };
   await db.update(shops).set({ isHidden: Boolean(hidden) }).where(eq(shops.id, id));
   await refreshShopPageById(id);
   revalidatePath("/admin");
@@ -33,7 +33,7 @@ const MAX_BONUS_ITEMS = 10_000;
  */
 export async function adminSetBonusItems(id: string, bonusItems: number): Promise<ActionResult> {
   await requireAdmin();
-  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Shop not found." };
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Business not found." };
   if (!Number.isInteger(bonusItems) || bonusItems < 0 || bonusItems > MAX_BONUS_ITEMS) {
     return { ok: false, error: `Bonus items must be a whole number from 0 to ${MAX_BONUS_ITEMS}.` };
   }
@@ -42,7 +42,7 @@ export async function adminSetBonusItems(id: string, bonusItems: number): Promis
     .set({ bonusItems })
     .where(eq(shops.id, id))
     .returning({ id: shops.id });
-  if (updated.length === 0) return { ok: false, error: "Shop not found." };
+  if (updated.length === 0) return { ok: false, error: "Business not found." };
   revalidatePath("/admin");
   revalidatePath("/dashboard", "layout");
   return { ok: true };
@@ -54,7 +54,7 @@ export async function adminSetBonusItems(id: string, bonusItems: number): Promis
  */
 export async function adminSetShopPlan(id: string, months: number): Promise<ActionResult> {
   await requireAdmin();
-  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Shop not found." };
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Business not found." };
   if (!Number.isInteger(months) || months < 0 || months > 36) {
     return { ok: false, error: "Invalid plan length." };
   }
@@ -80,7 +80,7 @@ export async function adminSetShopPlan(id: string, months: number): Promise<Acti
       await rewardInviter(tx, id);
       return true;
     });
-    if (!found) return { ok: false, error: "Shop not found." };
+    if (!found) return { ok: false, error: "Business not found." };
   }
   await refreshShopPageById(id);
   revalidatePath("/admin");
@@ -95,7 +95,7 @@ const MAX_PLAN_YEARS = 5;
  */
 export async function adminSetShopPlanUntil(id: string, date: string): Promise<ActionResult> {
   await requireAdmin();
-  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Shop not found." };
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Business not found." };
   if (!z.iso.date().safeParse(date).success) return { ok: false, error: "Choose a valid date." };
 
   const expires = new Date(`${date}T23:59:59+05:30`);
@@ -118,7 +118,7 @@ export async function adminSetShopPlanUntil(id: string, date: string): Promise<A
     await rewardInviter(tx, id);
     return true;
   });
-  if (!found) return { ok: false, error: "Shop not found." };
+  if (!found) return { ok: false, error: "Business not found." };
 
   await refreshShopPageById(id);
   revalidatePath("/admin");
@@ -128,14 +128,14 @@ export async function adminSetShopPlanUntil(id: string, date: string): Promise<A
 /** Switches a shop with paid time to another paid plan (Starter, Pro or Business). */
 export async function adminSetShopTier(id: string, tier: string): Promise<ActionResult> {
   await requireAdmin();
-  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Shop not found." };
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Business not found." };
   if (!(PAID_PLAN_IDS as readonly string[]).includes(tier)) return { ok: false, error: "Unknown plan." };
   const updated = await db
     .update(shops)
     .set({ plan: tier })
     .where(and(eq(shops.id, id), ne(shops.plan, "free")))
     .returning({ id: shops.id });
-  if (updated.length === 0) return { ok: false, error: "Give the shop paid time first." };
+  if (updated.length === 0) return { ok: false, error: "Give the business paid time first." };
   await refreshShopPageById(id);
   revalidatePath("/admin");
   return { ok: true };
@@ -160,13 +160,13 @@ export async function adminSetReviewHidden(id: string, hidden: boolean): Promise
 /** For a shopkeeper who lost their old Google account. Empty email cancels a pending change. */
 export async function adminSetShopLoginEmail(id: string, email: string): Promise<ActionResult> {
   await requireAdmin();
-  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Shop not found." };
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Business not found." };
   const [shop] = await db
     .select({ id: shops.id, ownerEmail: shops.ownerEmail })
     .from(shops)
     .where(eq(shops.id, id))
     .limit(1);
-  if (!shop) return { ok: false, error: "Shop not found." };
+  if (!shop) return { ok: false, error: "Business not found." };
 
   const result = await setPendingOwner(shop, email);
   if (result.ok) revalidatePath("/admin");
@@ -180,10 +180,10 @@ export async function adminSetShopLoginEmail(id: string, email: string): Promise
  */
 export async function adminDeleteShop(id: string, confirmSlug: string): Promise<ActionResult> {
   const admin = await requireAdmin();
-  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Shop not found." };
+  if (!z.uuid().safeParse(id).success) return { ok: false, error: "Business not found." };
 
   const [shop] = await db.select().from(shops).where(eq(shops.id, id)).limit(1);
-  if (!shop) return { ok: false, error: "Shop not found." };
+  if (!shop) return { ok: false, error: "Business not found." };
   if (confirmSlug.trim().toLowerCase() !== shop.slug) {
     return { ok: false, error: `Type the shop link "${shop.slug}" exactly to delete it.` };
   }

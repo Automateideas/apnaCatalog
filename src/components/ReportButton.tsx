@@ -25,6 +25,8 @@ export function ReportButton({
   what: "shop" | "item";
   className?: string;
 }) {
+  // The prop keeps the code name; people read "business".
+  const noun = what === "shop" ? "business" : "item";
   const [open, setOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [details, setDetails] = useState("");
@@ -64,16 +66,16 @@ export function ReportButton({
         onClick={() => setOpen(true)}
         className={cx("inline-flex items-center gap-1.5 text-sm text-(--t-muted) hover:text-(--t-text) hover:underline", className)}
       >
-        <Flag className="size-3.5" aria-hidden="true" /> Report this {what}
+        <Flag className="size-3.5" aria-hidden="true" /> Report this {noun}
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="sm:max-w-md">
           <form onSubmit={send} className="space-y-4">
             <div>
-              <DialogTitle className="text-lg font-bold text-slate-900">Report this {what}</DialogTitle>
+              <DialogTitle className="text-lg font-bold text-slate-900">Report this {noun}</DialogTitle>
               <DialogDescription className="text-sm text-slate-600">
-                Tell us what is wrong. The shop owner and our team will see it.
+                Tell us what is wrong. The business owner and our team will see it.
               </DialogDescription>
             </div>
 
@@ -93,7 +95,7 @@ export function ReportButton({
                     value={r.id}
                     checked={reason === r.id}
                     onChange={() => setReason(r.id)}
-                    className="accent-[#1b2340]"
+                    className="accent-[#2346E0]"
                   />
                   <span className="text-slate-800">{r.label}</span>
                 </label>

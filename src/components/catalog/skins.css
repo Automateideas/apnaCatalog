@@ -1,0 +1,322 @@
+/*
+  Skins: the structure of each business page theme (src/lib/themes.ts, `skin`).
+
+  Colours, fonts and corners come from the theme's CSS variables (--t-*, --p*). These rules
+  change the shape of the page on top of them: photo shapes, patterns, frames, card
+  treatments, prices, section titles, and how things move. They target `data-part` hooks in
+  the business page components, under the page root's `data-skin`.
+
+  This file is not in a CSS layer, so it wins over Tailwind utilities without !important;
+  !important is used only against inline styles.
+*/
+
+/* ───────────────────────── Motion, shared ───────────────────────── */
+
+@keyframes sk-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes sk-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sk-pop { 0% { opacity: 0; transform: scale(.9); } 70% { opacity: 1; transform: scale(1.02); } 100% { transform: scale(1); } }
+@keyframes sk-bounce { 0% { opacity: 0; transform: translateY(24px) scale(.94); } 60% { opacity: 1; transform: translateY(-4px) scale(1.01); } 100% { transform: none; } }
+@keyframes sk-blur { from { opacity: 0; filter: blur(8px); transform: translateY(10px); } to { opacity: 1; filter: none; transform: none; } }
+@keyframes sk-slide { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+@keyframes sk-shimmer { from { background-position: 0% 50%; } to { background-position: 100% 50%; } }
+@keyframes sk-glow { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* The header arrives once, name first. */
+  [data-skin] [data-part="header"] h1 { animation: sk-rise .7s cubic-bezier(.2, .7, .2, 1) both; }
+  [data-skin] [data-part="header"] p { animation: sk-fade .8s .15s both; }
+  [data-skin] [data-part="actions"] { animation: sk-rise .6s .2s cubic-bezier(.2, .7, .2, 1) both; }
+
+  /* Cards arrive as they scroll into view (no JavaScript; browsers without support show them at once). */
+  @supports (animation-timeline: view()) {
+    [data-skin] [data-part="item"] {
+      animation: var(--sk-enter, sk-rise) linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+
+  /* Every tap answers. */
+  [data-skin] :is([data-part="actions"] a, [data-part="chip"], [data-part="item"] button) { transition: transform .15s ease, box-shadow .2s ease, background-color .2s ease; }
+  [data-skin] :is([data-part="actions"] a, [data-part="chip"], [data-part="item"] button):active { transform: scale(.96); }
+  [data-skin] [data-part="item-photo"] img { transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
+  [data-skin] [data-part="item"]:hover [data-part="item-photo"] img { transform: scale(1.05); }
+}
+
+/* ───────────────────────── Classic ───────────────────────── */
+
+[data-skin="classic"] { --sk-enter: sk-rise; }
+[data-skin="classic"] [data-part="section-title"] { font-size: 1.35rem; }
+[data-skin="classic"] [data-part="price-main"] { color: var(--pa); font-weight: 700; }
+
+/* ───────────────────────── Utsav: arches, jaali, gold ───────────────────────── */
+
+[data-skin="utsav"] { --sk-enter: sk-rise; --sk-gold: color-mix(in oklab, var(--p) 55%, #c99a4b); }
+
+/* A jaali lattice behind the header. */
+[data-skin="utsav"] [data-part="header"] { position: relative; isolation: isolate; }
+[data-skin="utsav"] [data-part="header"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    radial-gradient(circle at 50% 50%, transparent 9px, color-mix(in oklab, var(--sk-gold) 22%, transparent) 9.5px 10.5px, transparent 11px),
+    radial-gradient(circle at 0 0, transparent 9px, color-mix(in oklab, var(--sk-gold) 22%, transparent) 9.5px 10.5px, transparent 11px);
+  background-size: 28px 28px;
+  mask-image: linear-gradient(180deg, #000 30%, transparent);
+}
+/* The logo sits in a mehrab arch. */
+[data-skin="utsav"] [data-part="header"] img:first-of-type { border-radius: 999px 999px 14px 14px; box-shadow: 0 0 0 3px var(--t-bg), 0 0 0 5px var(--sk-gold); }
+
+/* Products in arches, with a gold line around them and no box. */
+[data-skin="utsav"] [data-layout="grid"] > [data-part="item"],
+[data-skin="utsav"] [data-layout="portrait"] > [data-part="item"] { background: transparent; border: 0; box-shadow: none; overflow: visible; }
+[data-skin="utsav"] [data-layout="grid"] [data-part="item-photo"],
+[data-skin="utsav"] [data-layout="portrait"] [data-part="item-photo"] {
+  aspect-ratio: 4 / 5;
+  border-radius: 999px 999px 16px 16px;
+  box-shadow: 0 0 0 3px var(--t-bg), 0 0 0 4.5px var(--sk-gold);
+  margin: 6px 6px 4px;
+}
+[data-skin="utsav"] [data-layout="list"] [data-part="item-photo"],
+[data-skin="utsav"] [data-layout="menu"] [data-part="item-photo"] { border-radius: 999px 999px 10px 10px; }
+[data-skin="utsav"] [data-part="price-main"] { font-family: var(--t-font-head); font-size: 1.05rem; color: var(--pa); }
+
+/* Section titles between two gold rules. */
+[data-skin="utsav"] [data-part="section-title"] { display: flex; align-items: center; justify-content: center; gap: .6em; font-size: 1.6rem; text-align: center; }
+[data-skin="utsav"] [data-part="section-title"]::before,
+[data-skin="utsav"] [data-part="section-title"]::after { content: ""; flex: 1; height: 1px; max-width: 120px; background: linear-gradient(90deg, transparent, var(--sk-gold)); }
+[data-skin="utsav"] [data-part="section-title"]::after { background: linear-gradient(90deg, var(--sk-gold), transparent); }
+
+/* The offer as a framed festive card. */
+[data-skin="utsav"] [data-part="offer"] {
+  background: var(--t-surface);
+  border: 1px solid var(--sk-gold);
+  outline: 1px solid color-mix(in oklab, var(--sk-gold) 55%, transparent);
+  outline-offset: -6px;
+  padding: 18px 16px;
+  font-family: var(--t-font-head);
+  font-size: 1.15rem;
+}
+[data-skin="utsav"] [data-part="actions"] a { border-radius: 999px; }
+[data-skin="utsav"] [data-part="actions"] a + a { border-color: var(--sk-gold); }
+[data-skin="utsav"] [data-part="bottom-nav"] { border-top: 3px double var(--sk-gold); }
+
+/* ───────────────────────── Atelier: a framed masthead, spotlight, gold ───────────────────────── */
+
+[data-skin="atelier"] { --sk-enter: sk-blur; }
+[data-skin="atelier"] [data-part="header"] { margin: 12px; width: auto; border: 1px solid var(--p); outline: 1px solid color-mix(in oklab, var(--p) 40%, transparent); outline-offset: 4px; }
+[data-skin="atelier"] [data-part="header"] h1 {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--p), #000 30%), color-mix(in oklab, var(--p), #fff 35%), color-mix(in oklab, var(--p), #000 25%), color-mix(in oklab, var(--p), #fff 35%));
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-skin="atelier"] [data-part="header"] h1 { animation: sk-rise .9s cubic-bezier(.2, .7, .2, 1) both, sk-shimmer 9s ease-in-out 1s infinite alternate; }
+}
+/* Every piece in its own spotlight. */
+[data-skin="atelier"] [data-part="item-photo"] {
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, color-mix(in oklab, var(--p) 22%, var(--t-surface)), var(--t-bg));
+  border: 1px solid color-mix(in oklab, var(--p) 28%, transparent);
+}
+[data-skin="atelier"] [data-part="item"]:hover [data-part="item-photo"] { border-color: var(--p); }
+[data-skin="atelier"] [data-part="price-main"] { font-family: var(--t-font-head); font-size: 1.1rem; color: var(--pa); letter-spacing: .02em; }
+[data-skin="atelier"] [data-part="section-title"] { font-size: 1.8rem; text-align: center; padding-bottom: .5em; position: relative; }
+[data-skin="atelier"] [data-part="section-title"]::after { content: ""; position: absolute; left: 30%; right: 30%; bottom: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--p), transparent); }
+[data-skin="atelier"] [data-part="actions"] a { border-radius: 0; text-transform: uppercase; letter-spacing: .12em; font-size: 12px; }
+[data-skin="atelier"] [data-part="actions"] > a:first-child { background: linear-gradient(180deg, color-mix(in oklab, var(--p), #fff 18%), var(--p)); color: var(--pt); border: 0; }
+[data-skin="atelier"] [data-part="offer"] { border-radius: 0; border-top: 1px solid var(--p); border-bottom: 1px solid var(--p); background: transparent; font-family: var(--t-font-head); font-style: italic; font-size: 1.1rem; }
+[data-skin="atelier"] [data-part="chip"] { letter-spacing: .1em; text-transform: uppercase; font-size: 12px; }
+
+/* ───────────────────────── Editorial: a magazine ───────────────────────── */
+
+[data-skin="editorial"] { --sk-enter: sk-rise; }
+[data-skin="editorial"] [data-part="header"] { text-align: left; border-bottom: 1.5px solid var(--t-text); }
+[data-skin="editorial"] [data-part="header"] h1 {
+  font-size: clamp(3.8rem, 19vw, 10rem);
+  line-height: .84;
+  /* The minimal header spaces its name out with an inline style; the masthead is set tight. */
+  letter-spacing: -.045em !important;
+  text-transform: none;
+  text-align: left;
+}
+[data-skin="editorial"] [data-part="header"] p { text-align: left; }
+[data-skin="editorial"] [data-part="section-title"] { font-size: 2rem; font-style: italic; border-top: 1.5px solid var(--t-text); padding-top: .35em; }
+[data-skin="editorial"] [data-part="price-main"] { font-weight: 500; color: var(--t-muted); }
+[data-skin="editorial"] [data-part="actions"] a { border-radius: 0; }
+[data-skin="editorial"] [data-part="chip"] { text-transform: none; }
+/* On phones the right-hand column sits lower, like a magazine spread. */
+@media (max-width: 639px) {
+  [data-skin="editorial"] [data-layout="portrait"] { padding-bottom: 56px; }
+  [data-skin="editorial"] [data-layout="portrait"] > [data-part="item"]:nth-child(even) { translate: 0 56px; }
+}
+
+/* ───────────────────────── Bazaar: signboard and stickers ───────────────────────── */
+
+[data-skin="bazaar"] { --sk-enter: sk-pop; }
+[data-skin="bazaar"] [data-part="header"] { border-bottom: 6px solid var(--t-text); }
+[data-skin="bazaar"] [data-part="header"] h1 { text-shadow: 3px 3px 0 color-mix(in oklab, var(--t-text) 18%, transparent); letter-spacing: .01em; }
+[data-skin="bazaar"] [data-part="chip"] { border: 2px solid var(--t-text); border-radius: 12px; box-shadow: 3px 3px 0 var(--t-text); font-weight: 700; }
+[data-skin="bazaar"] [data-part="chip"]:active { box-shadow: 1px 1px 0 var(--t-text); translate: 2px 2px; }
+[data-skin="bazaar"] [data-part="price-main"] { font-family: var(--t-font-head); font-size: 1.75rem; line-height: .9; font-weight: 600; }
+[data-skin="bazaar"] [data-part="section-title"] { display: inline-block; font-size: 2.1rem; line-height: 1; box-shadow: inset 0 -.32em 0 color-mix(in oklab, var(--p) 55%, transparent); }
+[data-skin="bazaar"] [data-part="offer"] { border: 2px dashed var(--t-text); background: color-mix(in oklab, var(--p) 22%, var(--t-surface)); color: var(--t-text); font-weight: 700; rotate: -1deg; }
+[data-skin="bazaar"] [data-layout="list"] { border-width: 2px; }
+[data-skin="bazaar"] [data-layout="list"] [data-part="item"] { border-color: color-mix(in oklab, var(--t-text) 25%, transparent); border-style: dashed; }
+[data-skin="bazaar"] [data-part="actions"] a { border-radius: 10px; font-weight: 700; }
+
+/* ───────────────────────── Menu Card: a printed menu ───────────────────────── */
+
+[data-skin="menu"] { --sk-enter: sk-slide; }
+[data-skin="menu"].t-page {
+  background-image: radial-gradient(color-mix(in oklab, var(--t-text) 7%, transparent) 1px, transparent 1px);
+  background-size: 5px 5px;
+}
+[data-skin="menu"] [data-part="header"] { border-radius: 0 0 28px 28px; overflow: hidden; }
+[data-skin="menu"] [data-part="section-title"] { display: flex; align-items: center; justify-content: center; gap: .6em; font-size: 1.75rem; font-style: italic; }
+[data-skin="menu"] [data-part="section-title"]::before,
+[data-skin="menu"] [data-part="section-title"]::after { content: ""; flex: 1; height: 1px; background: var(--t-text); opacity: .5; }
+[data-skin="menu"] [data-layout="menu"] { background: var(--t-surface); }
+[data-skin="menu"] [data-layout="menu"] [data-part="item"] + [data-part="item"] { border-top-style: dotted; border-top-width: 2px; }
+[data-skin="menu"] [data-part="price-main"] { font-family: var(--t-font-head); font-size: 1.1rem; color: var(--pa); }
+[data-skin="menu"] [data-part="offer"] { font-family: var(--t-font-head); font-style: italic; font-size: 1.1rem; border: 1px solid var(--t-text); background: transparent; color: var(--t-text); }
+
+/* ───────────────────────── Tech: glass, glow, bento ───────────────────────── */
+
+[data-skin="tech"] { --sk-enter: sk-blur; }
+[data-skin="tech"].t-page {
+  background:
+    radial-gradient(ellipse 90% 40% at 85% 0%, color-mix(in oklab, var(--p) 22%, transparent), transparent 60%),
+    radial-gradient(ellipse 80% 35% at 0% 32%, color-mix(in oklab, var(--p) 10%, transparent), transparent 60%),
+    var(--t-bg);
+}
+/* A gradient edge on every card; the first one is featured, two columns wide. */
+[data-skin="tech"] [data-layout="grid"] > [data-part="item"] {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--t-surface), var(--t-surface)) padding-box,
+    linear-gradient(135deg, color-mix(in oklab, var(--p) 75%, transparent), transparent 55%) border-box;
+}
+[data-skin="tech"] [data-layout="grid"] > [data-part="item"]:first-child { grid-column: span 2; }
+[data-skin="tech"] [data-layout="grid"] > [data-part="item"]:hover { box-shadow: 0 0 0 1px var(--p), 0 20px 40px -18px var(--p); }
+[data-skin="tech"] [data-part="price-main"] { font-family: var(--t-font-head); font-size: 1.15rem; font-weight: 800; }
+[data-skin="tech"] [data-part="section-title"] { font-size: 1.6rem; }
+[data-skin="tech"] [data-part="section-title"]::after {
+  content: "";
+  display: block;
+  width: 48px;
+  height: 3px;
+  margin-top: .35em;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--p), transparent);
+}
+[data-skin="tech"] [data-part="offer"] { border: 1px solid color-mix(in oklab, var(--p) 50%, transparent); background: color-mix(in oklab, var(--p) 10%, var(--t-surface)); }
+@media (prefers-reduced-motion: no-preference) {
+  [data-skin="tech"] [data-part="offer"] { animation: sk-glow 3.5s ease-in-out infinite; }
+}
+
+/* ───────────────────────── Care: calm and clear ───────────────────────── */
+
+[data-skin="care"] { --sk-enter: sk-fade; }
+[data-skin="care"] [data-part="header"] { background: linear-gradient(180deg, var(--ps), var(--t-bg)) !important; }
+[data-skin="care"] [data-part="section-title"] { border-left: 4px solid var(--p); padding-left: .55em; font-size: 1.3rem; }
+[data-skin="care"] [data-part="price-main"] { color: var(--pa); font-weight: 700; }
+[data-skin="care"] [data-part="offer"] { text-align: left; border-left: 4px solid var(--p); }
+
+/* ───────────────────────── Playground: stickers that bounce ───────────────────────── */
+
+[data-skin="kids"] { --sk-enter: sk-bounce; }
+[data-skin="kids"] [data-layout="grid"] > [data-part="item"]:nth-child(odd) { rotate: -1.2deg; }
+[data-skin="kids"] [data-layout="grid"] > [data-part="item"]:nth-child(even) { rotate: 1.2deg; }
+[data-skin="kids"] [data-layout="grid"] > [data-part="item"] { transition: rotate .35s cubic-bezier(.3, 1.6, .5, 1), scale .35s cubic-bezier(.3, 1.6, .5, 1); }
+[data-skin="kids"] [data-layout="grid"] > [data-part="item"]:hover { rotate: 0deg; scale: 1.03; }
+[data-skin="kids"] [data-part="item-photo"] { border-radius: 18px 18px 18px 6px; }
+[data-skin="kids"] [data-part="section-title"] { font-size: 1.6rem; text-decoration: underline wavy var(--p); text-decoration-thickness: 3px; text-underline-offset: 7px; }
+[data-skin="kids"] [data-part="chip"] { border-width: 2px; font-weight: 700; }
+[data-skin="kids"] [data-part="price-main"] { font-family: var(--t-font-head); font-size: 1.15rem; color: var(--pa); }
+[data-skin="kids"] [data-part="offer"] { border: 2px solid var(--t-text); box-shadow: 4px 4px 0 var(--t-text); rotate: -1deg; font-weight: 700; }
+
+/* ───────────────────────── Home Studio: big calm photos ───────────────────────── */
+
+[data-skin="home"] { --sk-enter: sk-fade; }
+[data-skin="home"] [data-layout="grid"] > [data-part="item"] { background: transparent; border: 0; box-shadow: none; }
+[data-skin="home"] [data-layout="grid"] > [data-part="item"]:first-child { grid-column: span 2; }
+[data-skin="home"] [data-layout="grid"] [data-part="item-photo"] { border-radius: var(--t-photo-radius); }
+[data-skin="home"] [data-part="section-title"] { font-size: 1.7rem; border-bottom: 1px solid var(--t-border); padding-bottom: .3em; }
+[data-skin="home"] [data-part="price-main"] { font-weight: 500; }
+[data-skin="home"] [data-part="offer"] { background: transparent; border: 1px solid var(--t-border); text-align: left; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-skin="home"] [data-part="item-photo"] img { transition-duration: 1.1s; }
+}
+
+/* ───────────────────────── Blush: arches and air ───────────────────────── */
+
+[data-skin="beauty"] { --sk-enter: sk-rise; }
+[data-skin="beauty"].t-page { background: radial-gradient(ellipse 120% 40% at 50% 0%, color-mix(in oklab, var(--p) 14%, var(--t-bg)), var(--t-bg) 70%); }
+[data-skin="beauty"] [data-part="item-photo"] { border-radius: 999px 999px 24px 24px; }
+[data-skin="beauty"] [data-layout="list"] [data-part="item-photo"],
+[data-skin="beauty"] [data-layout="menu"] [data-part="item-photo"] { border-radius: 999px; }
+[data-skin="beauty"] [data-part="section-title"] { font-size: 1.7rem; font-style: italic; text-align: center; }
+[data-skin="beauty"] [data-part="price-main"] { color: var(--pa); }
+[data-skin="beauty"] [data-part="offer"] { border-radius: 999px; }
+[data-skin="beauty"] [data-part="header"] img:first-of-type { border-radius: 999px 999px 24px 24px; }
+
+/* A featured card is two columns wide; a wide photo keeps it from filling the screen. */
+:is([data-skin="tech"], [data-skin="home"]) [data-layout="grid"] > [data-part="item"]:first-child [data-part="item-photo"] { aspect-ratio: 16 / 10; }
+
+/* ───────────────────────── From the signature designs ───────────────────────── */
+
+/* Utsav: a gold toran hangs from the header's bottom edge; the logo sits in a mehrab arch. */
+[data-skin="utsav"] [data-part="header"] { margin-bottom: 14px; }
+[data-skin="utsav"] [data-part="header"]::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -14px;
+  height: 14px;
+  background: radial-gradient(circle at 10px 0, var(--sk-gold) 8.5px, transparent 9px) 0 0 / 20px 14px repeat-x;
+  pointer-events: none;
+}
+[data-skin="utsav"] [data-part="header"] img { border-radius: 999px 999px 14px 14px !important; box-shadow: 0 0 0 3px var(--t-bg), 0 0 0 5px var(--sk-gold); }
+
+/* Atelier: the gold-rate note in the voice of the page. */
+[data-skin="atelier"] [data-part="note"] { font-family: var(--t-font-head); font-size: 1rem; }
+[data-skin="atelier"] [data-part="visit"] { border-color: var(--p); color: var(--pa); }
+
+/* Editorial: the first business photo runs full width, like a magazine's lead picture. */
+@media (max-width: 639px) {
+  [data-skin="editorial"] [data-part="photos"] > div { flex-direction: column; gap: 12px; overflow: visible; }
+  [data-skin="editorial"] [data-part="photos"] > div > button { width: 100%; aspect-ratio: 4 / 5; }
+  [data-skin="editorial"] [data-part="photos"] > div > button:nth-child(n + 2) { display: none; }
+}
+
+/* Bazaar: the offer wears a round rubber stamp. */
+[data-skin="bazaar"] [data-part="offer"] { display: flex; align-items: center; justify-content: center; gap: 12px; }
+[data-skin="bazaar"] [data-part="offer"]::before {
+  content: "%";
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 3px double currentColor;
+  font-family: var(--t-font-head);
+  font-size: 1.6rem;
+  line-height: 1;
+  rotate: -14deg;
+}
+
+/* Menu Card: a dotted leader runs from the dish name towards its price. */
+[data-skin="menu"] [data-layout="menu"] h3 { display: flex; align-items: flex-end; gap: 6px; }
+[data-skin="menu"] [data-layout="menu"] h3::after { content: ""; flex: 1; min-width: 16px; margin-bottom: .35em; border-bottom: 2px dotted color-mix(in oklab, var(--t-text) 35%, transparent); }
+
+/* Tech: highlights read as spec chips. */
+[data-skin="tech"] [data-part="highlight"] { border-color: color-mix(in oklab, var(--p) 45%, transparent); color: var(--t-text); font-weight: 600; }
+[data-skin="utsav"] [data-part="highlight"],
+[data-skin="atelier"] [data-part="highlight"] { border-color: var(--p); }

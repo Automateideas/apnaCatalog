@@ -1,11 +1,11 @@
 "use client";
 
-import { useState, useEffect, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Home, ShoppingBag, Star, Phone, MapPin, Heart } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
-import { DarkModeToggle } from "@/components/DarkModeToggle";
 import { useStored } from "@/lib/use-stored";
 import { cx } from "@/lib/utils";
+import { CATALOG_EVENT, type CatalogRequest } from "./catalog-events";
 
 const WaIcon = ({ className, white }: { className?: string; white?: boolean }) =>
   white ? (
@@ -27,7 +27,8 @@ type Props = {
   phone: string | null;
   directionsUrl: string | null;
   hasReviews: boolean;
-  themeDark: boolean;
+  /** The tab from the link (?tab=catalog), read on the server so the page opens on it without a jump. */
+  initialTab: ShopTab;
   homeContent: ReactNode;
   catalogContent: ReactNode;
   reviewsContent: ReactNode;
@@ -48,17 +49,12 @@ export function ShopPageTabs({
   phone,
   directionsUrl,
   hasReviews,
-  themeDark,
+  initialTab,
   homeContent,
   catalogContent,
   reviewsContent,
 }: Props) {
-  const [tab, setTab] = useState<ShopTab>("home");
-
-  useEffect(() => {
-    const p = new URLSearchParams(window.location.search).get("tab");
-    if (p === "catalog" || p === "reviews") setTab(p);
-  }, []);
+  const [tab, setTab] = useState<ShopTab>(initialTab);
 
   const switchTab = (t: ShopTab) => {
     setTab(t);
@@ -67,6 +63,13 @@ export function ShopPageTabs({
     else url.searchParams.set("tab", t);
     window.history.replaceState(null, "", url.toString());
     window.scrollTo({ top: 0 });
+  };
+
+  /** Heart and cart buttons: open the catalog, then ask it to show favorites or open the cart. */
+  const openInCatalog = (what: CatalogRequest) => {
+    switchTab("catalog");
+    // After the catalog has mounted (it may not be on screen yet).
+    window.setTimeout(() => window.dispatchEvent(new CustomEvent(CATALOG_EVENT, { detail: what })), 0);
   };
 
   const [rawCart] = useStored(`ac-cart-${shopId}`);
@@ -105,7 +108,7 @@ export function ShopPageTabs({
   return (
     <>
       {/* ── Desktop: sticky top navbar ── */}
-      <nav className="no-print sticky top-0 z-40 hidden border-b border-(--t-border) bg-(--t-surface)/95 backdrop-blur sm:block">
+      <nav data-part="top-nav" className="no-print sticky top-0 z-40 hidden border-b border-(--t-border) bg-(--t-surface)/95 backdrop-blur sm:block">
         <div className="mx-auto flex h-14 w-full max-w-screen-2xl items-center gap-6 px-4 sm:px-6">
           <button
             type="button"
@@ -141,7 +144,7 @@ export function ShopPageTabs({
           <div className="flex items-center gap-1.5">
             <button
               type="button"
-              onClick={() => switchTab("catalog")}
+              onClick={() => openInCatalog("favorites")}
               aria-label={`Favorites${favsCount > 0 ? ` (${favsCount})` : ""}`}
               className={cx(
                 "relative rounded-lg p-2 transition-colors",
@@ -159,7 +162,7 @@ export function ShopPageTabs({
             </button>
             <button
               type="button"
-              onClick={() => switchTab("catalog")}
+              onClick={() => openInCatalog("cart")}
               aria-label={`Cart${cartCount > 0 ? ` (${cartCount})` : ""}`}
               className="relative rounded-lg p-2 text-(--t-muted) transition-colors hover:bg-(--ps) hover:text-(--t-text)"
             >
@@ -175,7 +178,7 @@ export function ShopPageTabs({
               href={waHref}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#25d366] px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#22bf5b]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#128c4a] px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#0e733c]"
             >
               <WaIcon className="size-3.5" white /> WhatsApp
             </a>
@@ -199,7 +202,6 @@ export function ShopPageTabs({
                 <MapPin className="size-4" />
               </a>
             )}
-            {!themeDark && <DarkModeToggle className="text-(--t-muted) hover:bg-(--ps) hover:text-(--t-text)" />}
           </div>
         </div>
       </nav>
@@ -208,7 +210,7 @@ export function ShopPageTabs({
       {content[tab]}
 
       {/* ── Mobile: fixed bottom navbar ── */}
-      <nav className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-(--t-border) bg-(--t-surface)/95 backdrop-blur sm:hidden">
+      <nav data-part="bottom-nav" className="no-print fixed inset-x-0 bottom-0 z-30 border-t border-(--t-border) bg-(--t-surface)/95 backdrop-blur sm:hidden">
         <div className="mx-auto flex h-14 max-w-lg items-stretch">
           {tabs.map((t) => (
             <button
@@ -226,7 +228,7 @@ export function ShopPageTabs({
           ))}
           <button
             type="button"
-            onClick={() => switchTab("catalog")}
+            onClick={() => openInCatalog("favorites")}
             className={cx(
               "relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors",
               favsCount > 0 ? "text-red-500" : "text-(--t-muted)",
@@ -242,7 +244,7 @@ export function ShopPageTabs({
           </button>
           <button
             type="button"
-            onClick={() => switchTab("catalog")}
+            onClick={() => openInCatalog("cart")}
             className="relative flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-(--t-muted)"
           >
             <ShoppingBag className="size-5" />
@@ -257,7 +259,7 @@ export function ShopPageTabs({
             href={waHref}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-[#25d366]"
+            className="flex flex-1 flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-(--t-text)"
           >
             <WaIcon className="size-5" />
             WhatsApp

@@ -74,7 +74,7 @@ function HeaderBody({
     // ── CENTER ──────────────────────────────────────────────────────────────
     case "center":
       return (
-        <header className="w-full" style={{ background: "var(--t-bg)" }}>
+        <header data-part="header" data-header="center" className="w-full" style={{ background: "var(--t-bg)" }}>
           <div className="mx-auto w-full max-w-screen-2xl px-4 pt-10 pb-6 text-center sm:px-6">
             {logo(
               "mx-auto h-24 w-24 text-3xl shadow-lg ring-4 ring-(--p)/20 ring-offset-4 ring-offset-(--t-bg)",
@@ -125,7 +125,7 @@ function HeaderBody({
     // ── HERO ────────────────────────────────────────────────────────────────
     case "hero":
       return (
-        <header
+        <header data-part="header" data-header="hero"
           className="relative overflow-hidden text-white"
           style={{
             background: theme.dark
@@ -178,7 +178,7 @@ function HeaderBody({
     // ── COVER ───────────────────────────────────────────────────────────────
     case "cover":
       return (
-        <header className="relative isolate overflow-hidden bg-[#111] text-white">
+        <header data-part="header" data-header="cover" className="relative isolate overflow-hidden bg-[#111] text-white">
           {coverUrl ? (
             <Image
               src={coverUrl}
@@ -243,7 +243,7 @@ function HeaderBody({
     // ── MINIMAL ─────────────────────────────────────────────────────────────
     case "minimal":
       return (
-        <header className="w-full" style={{ background: "var(--t-bg)" }}>
+        <header data-part="header" data-header="minimal" className="w-full" style={{ background: "var(--t-bg)" }}>
           <div className="mx-auto w-full max-w-screen-2xl px-4 pt-10 pb-6 text-center sm:px-6">
             {logoUrl && logo("mx-auto mb-5 h-14 w-14 text-base opacity-90")}
             <div
@@ -280,7 +280,7 @@ function HeaderBody({
     // ── SPLIT ───────────────────────────────────────────────────────────────
     case "split":
       return (
-        <header
+        <header data-part="header" data-header="split"
           style={{
             background: "var(--t-surface)",
             borderBottom: "1px solid var(--t-border)",
@@ -315,7 +315,7 @@ function HeaderBody({
     case "banner":
     default:
       return (
-        <header
+        <header data-part="header" data-header="banner"
           className={cx(
             "relative overflow-hidden",
             theme.decor === "hazard"

@@ -54,7 +54,7 @@ export async function InviteCard({ shop }: { shop: Pick<Shop, "id" | "slug" | "b
         <CopyButton text={url} label="Copy invite link" />
       </div>
       <p className="mt-2 text-xs text-slate-500">
-        The seller must open your link and create their shop on the same phone, within 30 days.
+        The seller must open your link and create their catalog on the same phone, within 30 days.
       </p>
 
       {invited.length > 0 && (

@@ -8,10 +8,10 @@ export default function NotFound() {
       <IconBadge name="search" />
       <h1 className="mt-4 text-xl font-bold">Page not found</h1>
       <p className="mt-2 text-slate-600">
-        This shop or page does not exist. The link may be wrong or the shop may have closed.
+        This business or page does not exist. The link may be wrong or the business may have closed.
       </p>
       <Link href="/" className={buttonVariants({ className: "mt-6" })}>
-        See all shops
+        See all businesses
       </Link>
     </main>
   );

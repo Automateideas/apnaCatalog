@@ -294,7 +294,7 @@ export const PLANS: Record<PlanId, Plan> = {
     photos: 3,
     featured: false,
     hideBranding: true,
-    bestFor: "Small shops",
+    bestFor: "Small businesses",
   },
   pro: {
     id: "pro",
@@ -305,7 +305,7 @@ export const PLANS: Record<PlanId, Plan> = {
     photos: 5,
     featured: true,
     hideBranding: true,
-    bestFor: "Growing shops",
+    bestFor: "Growing businesses",
   },
   business: {
     id: "business",

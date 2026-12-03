@@ -60,7 +60,7 @@ export function ShopDistance({ lat, lng, directions }: { lat: number; lng: numbe
         className="mt-3 flex items-center gap-1.5 text-sm font-medium text-(--t-muted) underline-offset-2 hover:text-(--t-text) hover:underline"
       >
         {state === "locating" ? <Loader2 className="size-4 animate-spin" /> : <LocateFixed className="size-4" />}
-        {state === "locating" ? "Finding your location..." : "How far is this shop from me?"}
+        {state === "locating" ? "Finding your location..." : "How far is this business from me?"}
       </button>
     );
   }

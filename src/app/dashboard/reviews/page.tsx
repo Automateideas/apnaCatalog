@@ -41,13 +41,13 @@ export default async function ReviewsPage() {
 
       <Card className="p-3 sm:p-4">
         <p className="text-sm text-slate-700">
-          Send this link to your customers. Only people with the link can review your shop, and each
+          Send this link to your customers. Only people with the link can review your business, and each
           mobile number can review once.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <a
             href={waShareLink(
-              `Thank you for shopping at ${shop.name}! Please rate us, it takes 30 seconds:\n${reviewUrl}`,
+              `Thank you for choosing ${shop.name}! Please rate us, it takes 30 seconds:\n${reviewUrl}`,
             )}
             target="_blank"
             rel="noopener noreferrer"

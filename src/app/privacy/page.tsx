@@ -31,20 +31,20 @@ export default function PrivacyPage() {
           We store your login email, business name, city, address, phone and WhatsApp numbers,
           location, logo, photos, your name and photo if you add them, and your items. We use
           them to run your catalog page and dashboard. Everything on your catalog page is public. Your
-          email is never shown publicly. If you open another shop&apos;s invite link, a cookie
-          remembers that shop for 30 days, and when you create your shop we store which shop
-          invited you. The shop that invited you only sees how many sellers joined through its
+          email is never shown publicly. If you open another business&apos;s invite link, a cookie
+          remembers that business for 30 days, and when you create your catalog we store which business
+          invited you. The business that invited you only sees how many sellers joined through its
           link, not who they are.
         </p>
 
         <h2 className={h2}>Customers who order</h2>
         <p>
           You do not need an account. Your cart stays in your own browser. When you send an order,
-          we save the items, the total, and the name, mobile number and note you typed, so the shop
+          we save the items, the total, and the name, mobile number and note you typed, so the business
           can open the order from the link in your WhatsApp message and call you to confirm it. The
           name and mobile number are optional. Anyone who has that link can open the order,
-          including the name and number on it, so share it only with the shop. The shop can mark
-          the order as confirmed, delivered or cancelled and add its own notes, which only the shop
+          including the name and number on it, so share it only with the business. The business can mark
+          the order as confirmed, delivered or cancelled and add its own notes, which only the business
           sees. To stop spam orders we also keep a scrambled, one-way fingerprint of your network
           address with the order; it cannot be turned back into the address. The WhatsApp message
           itself is sent by you from your own WhatsApp.
@@ -53,14 +53,14 @@ export default function PrivacyPage() {
         <h2 className={h2}>Customers who review</h2>
         <p>
           When you write a review we store your name, mobile number, rating and comment. Your name,
-          rating and comment are public. <strong>Your mobile number is shown to the shop you
+          rating and comment are public. <strong>Your mobile number is shown to the business you
           reviewed</strong> and to the {SITE_NAME} team, and is never shown on the public page. We
           use it to allow one review per number.
         </p>
 
-        <h2 className={h2}>People who report a shop or item</h2>
+        <h2 className={h2}>People who report a business or item</h2>
         <p>
-          A report keeps the reason and the details you write, and is shown to the shop and to the{" "}
+          A report keeps the reason and the details you write, and is shown to the business and to the{" "}
           {SITE_NAME} team. Your phone or email, if you give it, is shown only to the {SITE_NAME} team. To
           stop spam reports we keep a scrambled, one-way fingerprint of your network address with it.
         </p>
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           To show each business how many people visit its catalog, we count visits to its pages. For
-          each visit we store only the shop, the page and the website you came from (for example,
+          each visit we store only the business, the page and the website you came from (for example,
           Instagram or Google), never your name, number, network address or any identifier.
         </p>
 
@@ -108,8 +108,8 @@ export default function PrivacyPage() {
 
         <h2 className={h2}>How long we keep data</h2>
         <p>
-          We keep shop data while the shop exists, and orders and reviews while the shop that
-          received them exists. When a shop is deleted, or you ask us to delete your data, we erase
+          We keep business data while the business exists, and orders and reviews while the business that
+          received them exists. When a business is deleted, or you ask us to delete your data, we erase
           it, except where a law requires us to keep it for longer.
         </p>
 
@@ -130,7 +130,7 @@ export default function PrivacyPage() {
 
         <h2 className={h2}>Children</h2>
         <p>
-          Shop accounts are for people aged 18 or above. We do not knowingly collect data from
+          Business accounts are for people aged 18 or above. We do not knowingly collect data from
           children without a parent&apos;s consent.
         </p>
 

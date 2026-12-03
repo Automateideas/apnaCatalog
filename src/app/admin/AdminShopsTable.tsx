@@ -103,7 +103,7 @@ const columns: ColumnDef<AdminShopRow>[] = [
   {
     accessorKey: "name",
     header: ({ column }) => (
-      <SortableHeader column={column}>Shop</SortableHeader>
+      <SortableHeader column={column}>Business</SortableHeader>
     ),
     cell: ({ row }) => {
       const shop = row.original;
@@ -127,7 +127,7 @@ const columns: ColumnDef<AdminShopRow>[] = [
               Invited by /{shop.inviterSlug} ·{" "}
               {shop.inviteItemsGivenAt
                 ? `+${INVITE_REWARD_ITEMS} items given ${formatDate(new Date(shop.inviteItemsGivenAt))}`
-                : "+items when this shop is real"}{" "}
+                : "+items when this business is real"}{" "}
               ·{" "}
               {shop.inviteRewardedAt
                 ? `free month given ${formatDate(new Date(shop.inviteRewardedAt))}`
@@ -380,13 +380,13 @@ export function AdminShopsTable({ data }: { data: AdminShopRow[] }) {
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <SectionTitle count={table.getFilteredRowModel().rows.length}>Shops</SectionTitle>
+        <SectionTitle count={table.getFilteredRowModel().rows.length}>Businesses</SectionTitle>
         <Input
           value={globalFilter}
           onChange={(e) => setGlobalFilter(e.target.value)}
           className="max-w-xs min-h-9 py-1.5 text-sm"
           placeholder="Name, link, city, email or phone"
-          aria-label="Filter shops"
+          aria-label="Filter businesses"
         />
       </div>
 
@@ -434,7 +434,7 @@ export function AdminShopsTable({ data }: { data: AdminShopRow[] }) {
                   colSpan={columns.length}
                   className="px-3 py-8 text-center text-slate-500"
                 >
-                  No shops found
+                  No businesses found
                 </TableCell>
               </TableRow>
             )}

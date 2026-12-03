@@ -21,8 +21,8 @@ export function DeleteShopButton({ shopId, shopName, slug }: { shopId: string; s
       onClick={async () => {
         const typed = await promptDialog({
           title: `Delete ${shopName} for good?`,
-          description: `This removes the shop, all its items, orders, reviews, the owner's login and every photo. It cannot be undone. Type ${slug} to confirm.`,
-          label: "Shop link",
+          description: `This removes the business, all its items, orders, reviews, the owner's login and every photo. It cannot be undone. Type ${slug} to confirm.`,
+          label: "Business link",
           placeholder: slug,
           maxLength: 60,
           confirmLabel: "Delete for good",

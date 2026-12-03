@@ -32,7 +32,7 @@ export async function setPendingOwner(
     return { ok: false, error: "Enter a valid email address." };
   }
   if (email === shop.ownerEmail?.toLowerCase()) {
-    return { ok: false, error: "This shop already uses this email." };
+    return { ok: false, error: "This business already uses this email." };
   }
 
   // One account can hold one shop, so the new email must be free.
@@ -47,7 +47,7 @@ export async function setPendingOwner(
     )
     .limit(1);
   if (clash) {
-    return { ok: false, error: "Another shop already uses this email. Choose a different one." };
+    return { ok: false, error: "Another business already uses this email. Choose a different one." };
   }
 
   await db.update(shops).set({ pendingOwnerEmail: email }).where(eq(shops.id, shop.id));

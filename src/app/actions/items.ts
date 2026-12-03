@@ -9,6 +9,7 @@ import { categories, items } from "@/db/schema";
 import { getShopByOwner, requireUser } from "@/lib/auth";
 import { INVITE_REWARD_ITEMS, itemLimitOf, planOf } from "@/lib/catalog-config";
 import { cleanDetails, isPropertyShop } from "@/lib/property";
+import { cleanItemFacts } from "@/lib/item-facts";
 import { removeUnusedMedia } from "@/lib/media";
 import { refreshShopStats } from "@/lib/shop-stats";
 import { isMediaUrl } from "@/lib/media-url";
@@ -63,7 +64,7 @@ const itemSchema = z.object({
 
 export async function saveItem(input: z.input<typeof itemSchema>): Promise<ActionResult> {
   const { shop } = await myShop();
-  if (!shop) return { ok: false, error: "Shop not found." };
+  if (!shop) return { ok: false, error: "Business not found." };
 
   const parsed = itemSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
@@ -134,7 +135,10 @@ export async function saveItem(input: z.input<typeof itemSchema>): Promise<Actio
     inStock: data.inStock,
     // Listing fields only for property dealers; other shops never keep them.
     listing: isPropertyShop(shop.businessType) ? (data.listing ?? "sale") : null,
-    details: isPropertyShop(shop.businessType) ? cleanDetails(data.details ?? []) : [],
+    // Property: its listing fields. Everyone else: the veg mark (food businesses) and highlights.
+    details: isPropertyShop(shop.businessType)
+      ? cleanDetails(data.details ?? [])
+      : cleanItemFacts(data.details ?? [], shop.businessType),
   };
 
   // Photos the item had before this save, to delete the ones that were taken off.
@@ -178,7 +182,7 @@ export async function saveItem(input: z.input<typeof itemSchema>): Promise<Actio
 
 export async function deleteItem(id: string): Promise<ActionResult> {
   const { shop } = await myShop();
-  if (!shop) return { ok: false, error: "Shop not found." };
+  if (!shop) return { ok: false, error: "Business not found." };
   if (!z.uuid().safeParse(id).success) return { ok: false, error: "Item not found." };
 
   const deleted = await db
@@ -198,7 +202,7 @@ export async function deleteItem(id: string): Promise<ActionResult> {
 
 export async function setItemStock(id: string, inStock: boolean): Promise<ActionResult> {
   const { shop } = await myShop();
-  if (!shop) return { ok: false, error: "Shop not found." };
+  if (!shop) return { ok: false, error: "Business not found." };
   if (!z.uuid().safeParse(id).success) return { ok: false, error: "Item not found." };
 
   await db
@@ -218,7 +222,7 @@ const categorySchema = z.object({
 
 export async function saveCategory(input: z.input<typeof categorySchema>): Promise<ActionResult> {
   const { shop } = await myShop();
-  if (!shop) return { ok: false, error: "Shop not found." };
+  if (!shop) return { ok: false, error: "Business not found." };
 
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
@@ -262,7 +266,7 @@ export async function saveCategory(input: z.input<typeof categorySchema>): Promi
 
 export async function deleteCategory(id: string): Promise<ActionResult> {
   const { shop } = await myShop();
-  if (!shop) return { ok: false, error: "Shop not found." };
+  if (!shop) return { ok: false, error: "Business not found." };
   if (!z.uuid().safeParse(id).success) return { ok: false, error: "Category not found." };
 
   // Subcategories are removed with it; items stay and become uncategorised.

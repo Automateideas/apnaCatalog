@@ -30,11 +30,11 @@ function Rating({ shop, small }: { shop: ShopCardData; small?: boolean }) {
   return shop.ratingCount > 0 ? (
     <>
       {!small && <Stars value={ratingOf(shop)} />}
-      <span className="font-medium text-slate-800">{small ? "★ " : ""}{ratingOf(shop).toFixed(1)}</span>
-      <span className="text-slate-500">({shop.ratingCount})</span>
+      <span className="font-semibold text-ink dark:text-slate-100">{small ? "★ " : ""}{ratingOf(shop).toFixed(1)}</span>
+      <span className="text-muted-foreground">({shop.ratingCount})</span>
     </>
   ) : (
-    <span className="text-slate-500">New shop</span>
+    <span className="text-muted-foreground">New business</span>
   );
 }
 
@@ -50,12 +50,12 @@ export function ShopCard({
   const type = getBusinessType(shop.businessType);
   const color = effectiveTheme(shop).palette.primary;
   const featured = shop.featured && (
-    <Badge className={cx("absolute bg-amber-100 text-amber-800", view === "grid" ? "top-2 right-2" : "top-3 right-3")}>
+    <Badge className={cx("absolute bg-tag-soft font-semibold text-[#8a4b00]", view === "grid" ? "top-2.5 right-2.5" : "top-3 right-3")}>
       Featured
     </Badge>
   );
   const distanceLine = distance && (
-    <p className="mt-0.5 flex items-center gap-1 text-sm font-medium text-emerald-700">{distance}</p>
+    <p className="mt-0.5 flex items-center gap-1 text-sm font-semibold text-emerald-700">{distance}</p>
   );
 
   // Grid: the shop's own photo on top, its logo overlapping the edge.
@@ -63,21 +63,21 @@ export function ShopCard({
     return (
       <Link
         href={`/${shop.slug}`}
-        className="group relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card hover:border-slate-400"
+        className="group relative flex min-w-0 flex-col"
       >
-        <div className="relative aspect-4/3 w-full" style={{ background: color }}>
+        <div className="relative aspect-4/3 w-full overflow-hidden rounded-2xl" style={{ background: color }}>
           {shop.coverUrl && <Image src={shop.coverUrl} alt="" fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover" />}
         </div>
         {featured}
-        <div className="relative px-3 pt-8 pb-3">
+        <div className="relative px-1 pt-8 pb-1">
           <Avatar
             name={shop.name}
             src={shop.logoUrl}
             color={color}
-            className="absolute -top-7 left-3 h-14 w-14 text-lg ring-3 ring-white"
+            className="absolute -top-7 left-3 h-14 w-14 rounded-2xl text-lg ring-4 ring-white dark:ring-slate-900"
           />
-          <h3 className="truncate font-semibold text-slate-900 group-hover:text-brand">{shop.name}</h3>
-          <p className="truncate text-sm text-slate-600">
+          <h3 className="truncate text-lg font-bold text-ink group-hover:text-brand dark:text-slate-100">{shop.name}</h3>
+          <p className="truncate text-sm text-muted-foreground">
             {type.name}, {shop.city}
           </p>
           {distanceLine}
@@ -94,11 +94,11 @@ export function ShopCard({
     return (
       <Link
         href={`/${shop.slug}`}
-        className="group relative block min-w-0 rounded-lg border bg-card px-3 py-2.5 hover:border-slate-400"
+        className="group relative block min-w-0 rounded-2xl bg-surface px-3.5 py-3 hover:bg-brand-soft dark:hover:bg-card"
       >
-        <h3 className="truncate text-sm font-semibold text-slate-900 group-hover:text-brand">{shop.name}</h3>
-        <p className="truncate text-xs text-slate-600">
-          {type.emoji} {type.name}
+        <h3 className="truncate text-sm font-bold text-ink group-hover:text-brand dark:text-slate-100">{shop.name}</h3>
+        <p className="truncate text-xs text-muted-foreground">
+          {type.name}
         </p>
         <div className="mt-1 flex items-center gap-1 text-xs">
           <Rating shop={shop} small />
@@ -111,19 +111,19 @@ export function ShopCard({
   return (
     <Link
       href={`/${shop.slug}`}
-      className="rounded-xl border bg-card group relative flex min-w-0 gap-3 p-4 hover:border-slate-400"
+      className="group relative flex min-w-0 gap-3.5 rounded-3xl bg-card p-3.5 shadow-[0_0_0_1px_var(--border)] transition-shadow hover:shadow-[0_0_0_1.5px_var(--color-brand),0_8px_24px_rgb(27_29_41/0.06)]"
     >
       {featured}
-      <Avatar name={shop.name} src={shop.logoUrl} color={color} className="h-16 w-16 text-xl" />
+      <Avatar name={shop.name} src={shop.logoUrl} color={color} className="h-18 w-18 rounded-2xl text-xl" />
       <div className="min-w-0 flex-1">
-        <h3 className={cx("truncate font-semibold text-slate-900 group-hover:text-brand", shop.featured && "pr-16")}>{shop.name}</h3>
-        <p className="mt-0.5 truncate text-sm text-slate-600">
+        <h3 className={cx("truncate text-lg font-bold text-ink group-hover:text-brand dark:text-slate-100", shop.featured && "pr-16")}>{shop.name}</h3>
+        <p className="truncate text-sm text-muted-foreground">
           {type.name}, {shop.city}
         </p>
         {distanceLine}
         <div className="mt-1.5 flex items-center gap-2 text-sm">
           <Rating shop={shop} />
-          <span className="ml-auto text-slate-500">{shop.itemCount} items</span>
+          <span className="ml-auto text-muted-foreground">{shop.itemCount} items</span>
         </div>
       </div>
     </Link>

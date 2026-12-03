@@ -119,7 +119,7 @@ export default async function OrderPage({ params }: PageProps<"/o/[id]">) {
         </div>
 
         <p className="mt-5 text-xs text-slate-500">
-          This is an order request, not a bill. No payment has been made. The shop will confirm the
+          This is an order request, not a bill. No payment has been made. The business will confirm the
           final price and availability.
         </p>
       </Card>

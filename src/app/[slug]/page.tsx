@@ -6,7 +6,7 @@ import { ShopHeader } from "@/components/catalog/ShopHeader";
 import { Catalog } from "@/components/catalog/Catalog";
 import { ShopDistance } from "@/components/catalog/ShopDistance";
 import { ShopPhotos } from "@/components/catalog/ShopPhotos";
-import { ShopPageTabs } from "@/components/catalog/ShopPageTabs";
+import { ShopPageTabs, type ShopTab } from "@/components/catalog/ShopPageTabs";
 import { NewArrivals } from "@/components/catalog/NewArrivals";
 import { ReportButton } from "@/components/ReportButton";
 import { InstallHint } from "@/components/InstallHint";
@@ -16,7 +16,7 @@ import { isOpenNow, weeklySchedule } from "@/lib/business-hours";
 import { themeCss } from "@/lib/theme-style";
 import { isPropertyShop } from "@/lib/property";
 import { payPriceOf } from "@/lib/item-options";
-import { resolveTheme } from "@/lib/themes";
+import { accentFromHex, getTheme, resolveTheme } from "@/lib/themes";
 import { cx, formatPrice } from "@/lib/utils";
 import { getPublicShop, getShopPage } from "@/lib/shop-data";
 import { CARD_SIZE, visitingCardPath } from "@/lib/visiting-card";
@@ -41,7 +41,7 @@ export async function generateMetadata({
 }: PageProps<"/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const shop = await getPublicShop(slug);
-  if (!shop) return { title: "Shop not found", robots: { index: false } };
+  if (!shop) return { title: "Business not found", robots: { index: false } };
 
   const type = getBusinessType(shop.businessType);
   // "Other" reads oddly in a title, so that type is left out.
@@ -104,7 +104,7 @@ export async function generateViewport({
   return { themeColor: color };
 }
 
-export default async function ShopPage({ params }: PageProps<"/[slug]">) {
+export default async function ShopPage({ params, searchParams }: PageProps<"/[slug]">) {
   const { slug } = await params;
   const [data, currentUser] = await Promise.all([getShopPage(slug), getUser()]);
   if (!data) notFound();
@@ -112,7 +112,7 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
   const isOwner = currentUser !== null && currentUser.id === shop.ownerId;
 
   const type = getBusinessType(shop.businessType);
-  const { theme, accent } = resolveTheme(shop);
+  const { theme, accent } = resolveTheme(await previewTheme(shop, searchParams, isOwner));
   const paid = isPaid(shop);
   const rating = ratingOf(shop);
   const directions = directionsUrl(shop);
@@ -163,6 +163,16 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
     `Hi ${shop.name}, I saw your catalog on ${SITE_NAME}.`,
   );
 
+  // Jewellery, furniture and property are bought after a visit, so those pages offer one.
+  const visitHref = ["jewellery", "furniture", "property"].includes(shop.businessType)
+    ? waLink(
+        shop.whatsapp,
+        shop.businessType === "property"
+          ? `Hi ${shop.name}, I would like a site visit. When can we go?`
+          : `Hi ${shop.name}, I would like to visit your store. When can I come?`,
+      )
+    : null;
+
   const homeContent = (
     <>
       <ShopHeader
@@ -177,6 +187,7 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
       />
       <div className="mx-auto w-full max-w-screen-2xl px-4 pb-10 sm:px-6">
         <div
+          data-part="actions"
           className={cx(
             "relative z-10 flex flex-wrap gap-2 whitespace-nowrap",
             overlap ? "-mt-5" : "mt-4",
@@ -193,6 +204,17 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
           >
             <img src="/whatsapp-icon.svg" alt="" className="size-4" /> WhatsApp
           </a>
+          {visitHref && (
+            <a
+              href={visitHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-part="visit"
+              className={buttonVariants({ variant: "outline", className: outline })}
+            >
+              <Icon name="pin" /> {shop.businessType === "property" ? "Book a site visit" : "Book a visit"}
+            </a>
+          )}
           <a
             href={`tel:+91${callNumber}`}
             className={buttonVariants({
@@ -340,7 +362,7 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
         <ShopPhotos name={shop.name} urls={shop.shopPhotoUrls} />
 
         {(shop.address || shop.ownerName || shop.ownerPhotoUrl) && (
-          <div className="t-card mt-4 flex items-center gap-3 p-3">
+          <div data-part="owner" className="t-card mt-4 flex items-center gap-3 p-3">
             {(shop.ownerName || shop.ownerPhotoUrl) && (
               <Avatar
                 name={shop.ownerName || shop.name}
@@ -376,8 +398,15 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
 
         <InstallHint name={shop.name} />
 
+        {/* Jewellery prices follow the gold rate; say so, as a jeweller would. */}
+        {theme.skin === "atelier" && shop.businessType === "jewellery" && (
+          <p data-part="note" className="mt-4 text-center text-sm text-(--t-muted) italic">
+            Prices change with the gold rate. We confirm the final price on WhatsApp.
+          </p>
+        )}
+
         {shop.announcementActive && shop.announcement && (
-          <div className="mt-4 rounded-(--t-radius) bg-(--ps) px-4 py-3 text-center text-sm font-medium text-(--pa)">
+          <div data-part="offer" className="mt-4 rounded-(--t-radius) bg-(--ps) px-4 py-3 text-center text-sm font-medium text-(--pa)">
             {shop.announcement}
           </div>
         )}
@@ -493,7 +522,7 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
   );
 
   return (
-    <div className="t-page flex flex-1 flex-col">
+    <div data-skin={theme.skin} data-mode={theme.dark ? "dark" : "light"} className="t-page flex flex-1 flex-col">
       {isOwner && <OwnerBanner />}
       <PageViewTracker shopId={shop.id} path={`/${slug}`} />
       <script
@@ -513,7 +542,7 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
         phone={callNumber}
         directionsUrl={directions}
         hasReviews={reviewRows.length > 0}
-        themeDark={!!theme.dark}
+        initialTab={tabFrom((await searchParams).tab)}
         homeContent={homeContent}
         catalogContent={catalogContent}
         reviewsContent={reviewsContent}
@@ -536,4 +565,29 @@ export default async function ShopPage({ params }: PageProps<"/[slug]">) {
       )}
     </div>
   );
+}
+
+/**
+ * ?theme=<id>&accent=<id> (or &color=<hex> for a custom colour) shows the page in another theme
+ * without saving it. Only the business owner gets this, from "Preview" on the Theme page, and
+ * local development, where every theme is checked with real items. Visitors always see the
+ * saved theme.
+ */
+async function previewTheme<T extends { theme: string | null; palette: string; customAccent?: unknown }>(
+  shop: T,
+  searchParams: PageProps<"/[slug]">["searchParams"],
+  isOwner: boolean,
+): Promise<T> {
+  if (!isOwner && process.env.NODE_ENV !== "development") return shop;
+  const q = await searchParams;
+  const theme = typeof q.theme === "string" ? q.theme : null;
+  if (!theme) return shop;
+  const color = typeof q.color === "string" && /^#?[0-9a-f]{6}$/i.test(q.color) ? `#${q.color.replace("#", "")}` : null;
+  const custom = color ? accentFromHex(color, Boolean(getTheme(theme)?.dark)) : null;
+  return { ...shop, theme, palette: typeof q.accent === "string" ? q.accent : "", customAccent: custom };
+}
+
+/** The tab a link asks for (?tab=catalog or ?tab=reviews); anything else opens Home. */
+function tabFrom(value: string | string[] | undefined): ShopTab {
+  return value === "catalog" || value === "reviews" ? value : "home";
 }

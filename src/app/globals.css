@@ -7,27 +7,35 @@
 /*
   Design system
   -------------
-  Subject: the hand-painted signboards and price tags of Indian bazaars.
-  Colour:  taken from the logo. Navy is the one colour for actions and headers;
-           orange is the price-tag surface, used sparingly (always with navy text,
-           never white); the page sits on the logo's warm cream.
-           WhatsApp green and red/amber/emerald are kept for their meaning.
-           Shop pages swap the accent for the shop's own colour (--p).
-  Type:    Geist (Google Fonts, OFL licence) for headings and body text.
-           System fonts provide Devanagari fallback for Hindi shop names.
-  Shape:   actions and inputs 8px, cards 12px, sheets 16px, chips and badges pill.
+  Direction "Saaf app": calm and clean like today's delivery apps, so each business's own
+  catalog (in its own theme) stands out against the platform.
+  Colour:  white page, cool grey surfaces (#F3F4F7), ink text (#1B1D29).
+           Cobalt (#2346E0) is the one colour for actions, links and the selected state.
+           Kesar (#FF8A00) is used sparingly, as a surface with ink text (never as text on
+           white, it fails contrast). WhatsApp green and red/amber/emerald keep their meaning.
+           Business pages swap the accent for the business's own colour (--p).
+  Type:    Anek (Ek Type, OFL), one family. Headings are bold and stretched wide
+           (font-stretch 112%) with tight tracking; text is regular width.
+           Anek Devanagari draws Hindi names in the same voice.
+  Shape:   actions and chips pill, inputs 12px, cards 20px, sheets 24px.
+           Cards sit on grey without borders, or on white with a soft ring.
+  Copy:    the product is for every business, not only shops: say "business".
   Parts:   components come from shadcn/ui (src/components/ui), sized up for phones.
 */
 @theme inline {
-  --font-sans: var(--font-app), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-app), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-app), var(--font-app-hindi), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-app), var(--font-app-hindi), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-display);
-  --color-brand: #1b2340;
-  --color-brand-dark: #10162b;
-  --color-brand-soft: #fdf1dc;
-  --color-tag: #f29a1f;
-  --color-ink: #1b2340;
-  --color-cream: #fbf7f0;
+  --color-brand: #2346e0;
+  --color-brand-dark: #1a33a8;
+  --color-brand-soft: #e8edff;
+  --color-tag: #ff8a00;
+  --color-tag-soft: #fff1e0;
+  /* Text on kesar is always dark, in dark mode too (the .dark .text-ink override must not reach it). */
+  --color-on-tag: #1b1d29;
+  --color-ink: #1b1d29;
+  --color-cream: #ffffff;
+  --color-surface: var(--surface);
   --color-whatsapp: #128c4a;
   /* shadcn tokens */
   --color-ring: var(--ring);
@@ -57,40 +65,43 @@
   --radius-4xl: calc(var(--radius) * 3);
 }
 
-/* shadcn theme, filled with the logo colours (light only). */
+/* shadcn theme in the platform colours. */
 :root {
   color-scheme: light;
-  --background: #fbf7f0;
-  --foreground: #1b2340;
+  --background: #ffffff;
+  --foreground: #1b1d29;
   --card: #ffffff;
-  --card-foreground: #1b2340;
+  --card-foreground: #1b1d29;
   --popover: #ffffff;
-  --popover-foreground: #1b2340;
-  --primary: #1b2340;
+  --popover-foreground: #1b1d29;
+  --primary: #2346e0;
   --primary-foreground: #ffffff;
-  --secondary: #fdf1dc;
-  --secondary-foreground: #1b2340;
-  --muted: #f1f5f9;
-  --muted-foreground: #64748b;
-  --accent: #fdf1dc;
-  --accent-foreground: #1b2340;
+  --secondary: #f3f4f7;
+  --secondary-foreground: #1b1d29;
+  --muted: #f3f4f7;
+  --muted-foreground: #5b6072;
+  --accent: #e8edff;
+  --accent-foreground: #1b1d29;
   --destructive: #b91c1c;
-  --border: #e2e8f0;
-  --input: #cbd5e1;
-  --ring: #1b2340;
-  --radius: 0.5rem;
+  --border: #e4e6ec;
+  --input: #d5d8e1;
+  --ring: #2346e0;
+  --surface: #f3f4f7;
+  --radius: 0.75rem;
 }
 
 :root.dark {
   color-scheme: dark;
   --background: #0f172a;
+  /* Between the page and the cards, so grey panels and the white cards on them stay apart. */
+  --surface: #162033;
   --foreground: #e2e8f0;
   --card: #1e293b;
   --card-foreground: #e2e8f0;
   --popover: #1e293b;
   --popover-foreground: #e2e8f0;
-  --primary: #e2e8f0;
-  --primary-foreground: #0f172a;
+  --primary: #4a66f0;
+  --primary-foreground: #ffffff;
   --secondary: #1e293b;
   --secondary-foreground: #e2e8f0;
   --muted: #1e293b;
@@ -100,7 +111,7 @@
   --destructive: #ef4444;
   --border: #334155;
   --input: #334155;
-  --ring: #e2e8f0;
+  --ring: #7d93f5;
 }
 
 /* Nothing may make the page wider than the phone. `overflow-x: hidden` on body alone is
@@ -131,8 +142,9 @@ body {
   h1,
   h2 {
     font-family: var(--font-display);
-    letter-spacing: -0.005em;
-    line-height: 1.15;
+    font-stretch: 112%;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
   }
 }
 
@@ -161,6 +173,7 @@ body {
   font-weight: var(--t-head-weight);
   text-transform: var(--t-head-case);
   letter-spacing: var(--t-head-tracking);
+  font-stretch: var(--t-head-stretch, normal);
 }
 @utility t-photo {
   border-radius: var(--t-photo-radius);
@@ -230,13 +243,13 @@ body {
 .dark .hover\:text-slate-900:hover { color: var(--foreground) !important; }
 .dark .hover\:border-slate-300:hover { border-color: var(--border) !important; }
 
-/* --- Brand (navy → lighter blue for text, darker navy for backgrounds) --- */
-.dark .bg-brand { background-color: #1e3a5f !important; }
-.dark .text-brand { color: #93c5fd !important; }
-.dark .border-brand { border-color: #3b82f6 !important; }
-.dark .hover\:text-brand:hover { color: #bfdbfe !important; }
-.dark .group-hover\:text-brand:is(:where(.group):hover *) { color: #93c5fd !important; }
-.dark .hover\:bg-brand:hover { background-color: #1e3a5f !important; }
+/* --- Brand (cobalt → lighter blue for text on dark) --- */
+.dark .bg-brand { background-color: #3553e6 !important; }
+.dark .text-brand { color: #a9b8ff !important; }
+.dark .border-brand { border-color: #5b75f0 !important; }
+.dark .hover\:text-brand:hover { color: #c9d3ff !important; }
+.dark .group-hover\:text-brand:is(:where(.group):hover *) { color: #a9b8ff !important; }
+.dark .hover\:bg-brand:hover { background-color: #2346e0 !important; }
 
 /* --- Brand soft (warm cream → dark surface) --- */
 .dark .bg-brand-soft { background-color: var(--muted) !important; }

@@ -117,7 +117,7 @@ export function ShopForm({ initial }: { initial: Values }) {
       <Card className="space-y-4 p-4 sm:p-5">
         <h2 className="font-bold text-slate-900">Shop</h2>
         <ImageUpload
-          label="Shop logo (also used as the app icon on customers' phones)"
+          label="Business logo (also used as the app icon on customers' phones)"
           folder="logo"
           kind="square"
           value={v.logoUrl}
@@ -138,7 +138,7 @@ export function ShopForm({ initial }: { initial: Values }) {
         </div>
         <div>
           <Label htmlFor="s-type">
-            Type of shop
+            Type of business
           </Label>
           <NativeSelect
             id="s-type"
@@ -154,7 +154,7 @@ export function ShopForm({ initial }: { initial: Values }) {
         </div>
         <div>
           <Label htmlFor="s-description">
-            About your shop (optional)
+            About your business (optional)
           </Label>
           <Textarea
             id="s-description"
@@ -170,10 +170,10 @@ export function ShopForm({ initial }: { initial: Values }) {
       <Card className="space-y-4 p-4 sm:p-5">
         <h2 className="font-bold text-slate-900">Shop photos</h2>
         <p className="-mt-2 text-sm text-slate-600">
-          Optional. Photos of your shop front and inside, so customers know they are at the right shop.
+          Optional. Photos of your business, outside and inside, so customers know they reached the right place.
         </p>
         <ItemPhotos
-          label="Photos of your shop"
+          label="Photos of your business"
           folder="shop-photos"
           hint={`Up to ${MAX_SHOP_PHOTOS} photos. The first one is shown first.`}
           max={MAX_SHOP_PHOTOS}
@@ -295,7 +295,7 @@ export function ShopForm({ initial }: { initial: Values }) {
       <Card className="space-y-4 p-4 sm:p-5">
         <h2 className="font-bold text-slate-900">Owner</h2>
         <p className="-mt-2 text-sm text-slate-600">
-          Optional. Customers trust a shop more when they can see who runs it.
+          Optional. Customers trust a business more when they can see who runs it.
         </p>
         <ImageUpload
           label="Your photo"
@@ -328,7 +328,7 @@ export function ShopForm({ initial }: { initial: Values }) {
               aria-describedby="s-rera-hint"
             />
             <p id="s-rera-hint" className="mt-1 text-xs text-slate-500">
-              Shown on your shop page. Registered agents earn more trust.
+              Shown on your catalog page. Registered agents earn more trust.
             </p>
           </div>
         )}
@@ -441,7 +441,7 @@ export function ShopForm({ initial }: { initial: Values }) {
               {locating ? "Finding your location..." : "Use my current location"}
             </Button>
           )}
-          <p className="mt-1 text-sm text-muted-foreground">Press this while you are standing inside your shop.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Press this while you are standing at your business.</p>
         </div>
 
         <div>

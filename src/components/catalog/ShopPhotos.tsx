@@ -12,7 +12,7 @@ export function ShopPhotos({ name, urls }: { name: string; urls: string[] }) {
   if (urls.length === 0) return null;
 
   return (
-    <section className="mt-4" aria-label={`Photos of ${name}`}>
+    <section data-part="photos" className="mt-4" aria-label={`Photos of ${name}`}>
       <div className="no-scrollbar -mx-4 flex snap-x gap-2 overflow-x-auto px-4">
         {urls.map((url, i) => (
           <button
@@ -20,7 +20,7 @@ export function ShopPhotos({ name, urls }: { name: string; urls: string[] }) {
             type="button"
             onClick={() => setOpen(i)}
             className="t-photo aspect-4/3 w-44 shrink-0 snap-start bg-(--ps) sm:w-52"
-            aria-label={`See photo ${i + 1} of ${urls.length} of the shop`}
+            aria-label={`See photo ${i + 1} of ${urls.length} of the business`}
           >
             <img
               src={url}

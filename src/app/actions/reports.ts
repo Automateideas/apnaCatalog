@@ -53,7 +53,7 @@ export async function createReport(raw: z.input<typeof input>): Promise<ActionRe
     .from(shops)
     .where(eq(shops.id, data.shopId))
     .limit(1);
-  if (!shop) return { ok: false, error: "Shop not found." };
+  if (!shop) return { ok: false, error: "Business not found." };
 
   let itemName: string | null = null;
   if (data.itemId) {
@@ -76,7 +76,7 @@ export async function createReport(raw: z.input<typeof input>): Promise<ActionRe
   });
 
   // Phone notifications: the shop owner sees it on the bell page, the team in admin.
-  const what = itemName ? `"${itemName}"` : "your shop";
+  const what = itemName ? `"${itemName}"` : "your business";
   await Promise.all([
     pushToUsers([shop.ownerId], {
       title: "A customer reported " + what,

@@ -61,7 +61,7 @@ export function OnboardingForm({ host }: { host: string }) {
 
       <div>
         <Label htmlFor="shop-type">
-          Type of shop
+          Type of business
         </Label>
         <NativeSelect
           id="shop-type"

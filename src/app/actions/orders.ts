@@ -99,7 +99,7 @@ export async function createOrder(
       : Promise.resolve([{ fromClient: 0 }]),
   ]);
 
-  if (!shop) return { ok: false, error: "Shop not found." };
+  if (!shop) return { ok: false, error: "Business not found." };
   if (fromClient >= ORDERS_PER_CLIENT_PER_HOUR || fromShop >= ORDERS_PER_SHOP_PER_HOUR) {
     return { ok: false, error: "Too many orders in a short time. Please try again later." };
   }
@@ -143,7 +143,7 @@ export async function createOrder(
   const total = lines.reduce((sum, l) => sum + l.price * l.qty, 0);
   const maxTotal = lines.reduce((sum, l) => sum + (l.maxPrice ?? l.price) * l.qty, 0);
   if (total > MAX_TOTAL_PAISE) {
-    return { ok: false, error: "This order is too large to send from the catalog. Please call the shop." };
+    return { ok: false, error: "This order is too large to send from the catalog. Please call the business." };
   }
 
   let id = orderCode();
@@ -178,7 +178,7 @@ export async function createOrder(
     ...(lines.length > shown.length ? [`...and ${lines.length - shown.length} more items`] : []),
     "",
     `Total: ${formatPriceRange(total, maxTotal)}`,
-    ...(maxTotal > total ? ["(Final price as the shop confirms)"] : []),
+    ...(maxTotal > total ? ["(Final price as the business confirms)"] : []),
     ...(data.name ? [`Name: ${data.name}`] : []),
     ...(data.phone ? [`Phone: ${data.phone}`] : []),
     ...(data.note ? [`Note: ${data.note}`] : []),

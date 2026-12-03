@@ -19,7 +19,7 @@ const TABS = [
   { href: "/dashboard/items", label: "Items", icon: Package },
   { href: "/dashboard/orders", label: "Orders", icon: ShoppingCart },
   { href: "/dashboard/reviews", label: "Reviews", icon: MessageSquare },
-  { href: "/dashboard/shop", label: "Shop details", icon: Store },
+  { href: "/dashboard/shop", label: "Business details", icon: Store },
   { href: "/dashboard/theme", label: "Theme", icon: Palette },
   { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/dashboard/plan", label: "Plan", icon: CreditCard },
@@ -35,7 +35,7 @@ export function DashboardNav() {
   return (
     <nav
       aria-label="Dashboard"
-      className="no-scrollbar flex w-full overflow-x-auto lg:hidden"
+      className="no-scrollbar flex w-full gap-1.5 overflow-x-auto py-2.5 lg:hidden"
     >
       {TABS.map((tab) => (
         <Link
@@ -43,10 +43,10 @@ export function DashboardNav() {
           href={tab.href}
           aria-current={isActive(pathname, tab.href) ? "page" : undefined}
           className={cx(
-            "border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors",
+            "flex min-h-9 items-center rounded-full px-3.5 text-sm font-semibold whitespace-nowrap transition-colors",
             isActive(pathname, tab.href)
-              ? "border-brand text-brand dark:border-blue-400 dark:text-blue-400"
-              : "border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-100",
+              ? "bg-ink text-white dark:bg-slate-100 dark:text-slate-900"
+              : "bg-surface text-muted-foreground hover:text-ink dark:text-slate-300 dark:hover:text-slate-100",
           )}
         >
           {tab.label}
@@ -60,7 +60,7 @@ export function DashboardNav() {
 export function DashboardSidebar() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Dashboard" className="flex flex-col gap-0.5 py-2">
+    <nav aria-label="Dashboard" className="flex flex-col gap-1 py-2">
       {TABS.map((tab) => {
         const Icon = tab.icon;
         const active = isActive(pathname, tab.href);
@@ -70,13 +70,13 @@ export function DashboardSidebar() {
             href={tab.href}
             aria-current={active ? "page" : undefined}
             className={cx(
-              "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              "flex min-h-11 items-center gap-3 rounded-full px-4 text-[0.95rem] font-semibold transition-colors",
               active
-                ? "bg-brand-soft text-brand dark:bg-blue-900/30 dark:text-blue-400"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100",
+                ? "bg-card text-brand shadow-[0_1px_2px_rgb(27_29_41/0.06)] dark:text-blue-300"
+                : "text-muted-foreground hover:bg-white/70 hover:text-ink dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100",
             )}
           >
-            <Icon className="size-4 shrink-0" />
+            <Icon className="size-[18px] shrink-0" />
             {tab.label}
           </Link>
         );

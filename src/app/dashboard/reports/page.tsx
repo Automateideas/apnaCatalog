@@ -40,7 +40,7 @@ export default async function ReportsPage() {
         <>
           <p className="text-sm text-slate-600">
             Visitors reported these. Please check them: remove or fix anything that breaks the rules. Our team
-            reviews every report and may hide items or the shop.
+            reviews every report and may hide items or the catalog.
           </p>
           <ul className="space-y-3">
             {rows.map((r) => (
@@ -59,7 +59,7 @@ export default async function ReportsPage() {
                         </Link>
                       </>
                     ) : (
-                      "About your whole shop"
+                      "About your whole business"
                     )}
                   </p>
                   {r.details && <p className="mt-1 text-sm whitespace-pre-line text-slate-600">&ldquo;{r.details}&rdquo;</p>}

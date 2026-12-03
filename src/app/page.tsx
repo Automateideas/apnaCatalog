@@ -2,12 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { unstable_cache } from "next/cache";
-import { Play } from "lucide-react";
+import { ChevronDown, Play, Search } from "lucide-react";
 import { and, desc, eq, ilike, isNotNull, or, sql } from "drizzle-orm";
 import { db, isDbConfigured } from "@/db";
 import { items, shops } from "@/db/schema";
 import { clearancePriceOf, dealPercentOf } from "@/lib/item-options";
 import { IconBadge } from "@/components/Icon";
+import { BusinessTypeIcon } from "@/components/BusinessTypeIcon";
 import { NearbyShops } from "@/components/NearbyShops";
 import type { ShopCardData } from "@/components/ShopCard";
 import { ShopList, ShopViewToggle } from "@/components/ShopList";
@@ -16,8 +17,6 @@ import { getUser } from "@/lib/auth";
 import { BUSINESS_TYPES, FREE_ITEM_LIMIT, getBusinessType, PLANS } from "@/lib/catalog-config";
 import { listedShop, paidNow, shopRankScore } from "@/lib/shop-stats";
 import { citySlugOf, cx, formatPrice, SITE_NAME, siteUrl } from "@/lib/utils";
-import { Input } from "@/components/ui/input";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { Card } from "@/components/ui/card";
@@ -245,115 +244,97 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
       />
       <SiteHeader signedIn={Boolean(user)} />
 
-      <section className="bg-brand text-white">
-        <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-8 sm:px-6 sm:py-10 lg:grid-cols-[1.15fr_0.85fr] lg:py-14">
+      <section>
+        <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pt-8 pb-10 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:pt-14 lg:pb-16">
           <div>
-            <h1 className="max-w-xl text-3xl font-extrabold sm:text-4xl lg:text-5xl">
-              Your <span className="text-tag">City&apos;s</span> <span className="text-tag">Businesses</span>, with <span className="text-tag">Prices</span>, on your <span className="text-tag">Phone</span>.
+            <h1 className="max-w-[15ch] text-[2.6rem] font-bold text-balance text-ink sm:text-6xl lg:text-7xl dark:text-slate-100">
+              See what&apos;s on offer before you go.
             </h1>
-            <p className="mt-3 max-w-lg text-lg text-white/80 lg:text-xl">
-              Open any catalog, pick what you need, and connect with the business on WhatsApp.
+            <p className="mt-4 max-w-[38ch] text-lg text-muted-foreground lg:text-xl">
+              Local businesses put their items and prices here. Pick what you need and order on WhatsApp.
             </p>
 
-            <form action="/" className="mt-6 flex max-w-xl flex-col gap-2 sm:flex-row">
+            <form
+              action="/"
+              className="mt-7 flex max-w-xl flex-col gap-2 rounded-3xl bg-card p-2 shadow-[0_0_0_1px_var(--border),0_10px_30px_rgb(27_29_41/0.08)] sm:flex-row sm:items-center sm:rounded-full sm:pl-5"
+            >
               {filters.type && <input type="hidden" name="type" value={filters.type} />}
-              <Input
-                name="q"
-                defaultValue={filters.q}
-                placeholder="Search by name"
-                aria-label="Search by name"
-                className="sm:flex-1"
-                maxLength={60}
-              />
-              <NativeSelect
-                name="city"
-                defaultValue={filters.city}
-                aria-label="City"
-                className="sm:w-48"
-              >
-                <option value="">All cities</option>
-                {data?.cities.map((c) => (
-                  <option key={c.citySlug} value={c.citySlug}>
-                    {c.city} ({c.total})
-                  </option>
-                ))}
-              </NativeSelect>
-              <Button variant="tag" type="submit">
+              <label className="flex min-w-0 flex-1 items-center gap-2.5 px-3 sm:px-0">
+                <Search aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+                <span className="sr-only">Search businesses by name</span>
+                <input
+                  name="q"
+                  defaultValue={filters.q}
+                  placeholder="Search businesses"
+                  maxLength={60}
+                  className="min-h-12 w-full min-w-0 bg-transparent text-lg outline-none placeholder:text-muted-foreground"
+                />
+              </label>
+              <label className="relative sm:w-44">
+                <span className="sr-only">City</span>
+                <select
+                  name="city"
+                  defaultValue={filters.city}
+                  className="min-h-12 w-full appearance-none rounded-full bg-surface py-2 pr-9 pl-4 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                  <option value="">All cities</option>
+                  {data?.cities.map((c) => (
+                    <option key={c.citySlug} value={c.citySlug}>
+                      {c.city} ({c.total})
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown aria-hidden="true" className="pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground" />
+              </label>
+              <Button type="submit" size="lg">
                 Search
               </Button>
             </form>
           </div>
 
-          {/* What the product does, shown as the thing itself: an order arriving on WhatsApp. */}
-          <div aria-hidden="true" className="relative mx-auto hidden w-full max-w-sm lg:block">
-            <div className="-rotate-2 rounded-2xl rounded-tl-sm bg-white p-5 text-slate-800 shadow-xl">
-              <p className="text-sm text-slate-500">New order on WhatsApp</p>
-              <ul className="mt-3 space-y-1.5">
-                {[
-                  ["Photo Frame 8x10", "2", "₹900"],
-                  ["Birthday Greeting Card", "3", "₹180"],
-                  ["Teddy Bear, medium", "1", "₹670"],
-                ].map(([item, qty, amount]) => (
-                  <li key={item} className="flex items-baseline justify-between gap-3">
-                    <span>
-                      {item} <span className="text-slate-500">x {qty}</span>
-                    </span>
-                    <span className="font-semibold">{amount}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-3 border-t border-dashed border-slate-300 pt-3 text-sm text-slate-500">
-                Order details: apnacatalog.in/o/x7k2pq9d
-              </p>
-            </div>
-            <div className="absolute -right-3 -bottom-6 rotate-6 rounded-lg bg-tag px-4 py-2 text-ink shadow-lg">
-              <span className="block text-xs font-semibold">Total</span>
-              <span className="font-display text-3xl leading-none font-extrabold">₹1,750</span>
-            </div>
-          </div>
+          <HeroPhone />
         </div>
       </section>
 
-      <main id="shops" className="mx-auto w-full max-w-7xl flex-1 scroll-mt-14 px-4 py-6 sm:px-6">
-        {/* Phone: one row you swipe sideways. Wider screens have no swipe, so the types wrap onto more rows. */}
+      <main id="shops" className="mx-auto w-full max-w-7xl flex-1 scroll-mt-14 px-4 pb-6 sm:px-6">
+        <h2 className="text-2xl font-bold text-ink sm:text-3xl dark:text-slate-100">What are you looking for?</h2>
+        {/* Phone: one row you swipe sideways. Wider screens show every type in a grid. */}
         <nav
-          aria-label="Shop type"
-          className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+          aria-label="Business type"
+          className="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(96px,1fr))] sm:gap-x-2 sm:gap-y-5 sm:overflow-visible sm:px-0"
         >
-          <Link
-            href={link({ type: "" })}
-            className={cx(
-              "rounded-full border px-3 py-1.5 text-sm font-medium whitespace-nowrap",
-              !filters.type
-                ? "border-brand bg-brand text-white"
-                : "border-slate-200 bg-white text-slate-700 hover:border-slate-300",
-            )}
-          >
-            All
-          </Link>
-          {BUSINESS_TYPES.filter((t) => t.id !== "other").map((t) => (
-            <Link
-              key={t.id}
-              href={link({ type: t.id })}
-              className={cx(
-                "rounded-full border px-3 py-1.5 text-sm font-medium whitespace-nowrap",
-                filters.type === t.id
-                  ? "border-brand bg-brand text-white"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-300",
-              )}
-            >
-              {t.name}
-            </Link>
-          ))}
+          {[{ id: "", name: "All" }, ...BUSINESS_TYPES.filter((t) => t.id !== "other")].map((t) => {
+            const active = filters.type === t.id;
+            return (
+              <Link
+                key={t.id || "all"}
+                href={link({ type: t.id })}
+                aria-current={active ? "page" : undefined}
+                className="group flex w-20 shrink-0 flex-col items-center gap-2 text-center text-sm leading-tight font-medium text-ink sm:w-auto dark:text-slate-200"
+              >
+                <span
+                  className={cx(
+                    "flex size-16 items-center justify-center rounded-full transition-colors sm:size-18",
+                    active
+                      ? "bg-brand text-white"
+                      : "bg-surface text-brand group-hover:bg-brand-soft dark:group-hover:bg-card",
+                  )}
+                >
+                  <BusinessTypeIcon type={t.id || "all"} className="size-7" />
+                </span>
+                {t.name}
+              </Link>
+            );
+          })}
         </nav>
 
         {clearance.length > 0 && (
-          <section id="clearance" aria-labelledby="clearance-heading" className="mt-5">
+          <section id="clearance" aria-labelledby="clearance-heading" className="mt-12">
             <div className="flex items-baseline justify-between gap-3">
-              <h2 id="clearance-heading" className="text-xl font-bold text-slate-900">
+              <h2 id="clearance-heading" className="text-2xl font-bold text-ink sm:text-3xl dark:text-slate-100">
                 Clearance{cityName ? ` in ${cityName}` : ""}
               </h2>
-              <p className="text-sm text-slate-500">Old stock at lower prices</p>
+              <p className="text-sm text-muted-foreground">Old stock at lower prices</p>
             </div>
             {/* Phone: one row you swipe sideways. Wider screens show a grid. */}
             <ul className="no-scrollbar -mx-4 mt-3 flex snap-x gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-4 sm:overflow-visible sm:px-0 lg:grid-cols-6">
@@ -361,9 +342,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                 <li key={item.id} className="w-36 shrink-0 snap-start sm:w-auto">
                   <Link
                     href={`/${item.shopSlug}/i/${item.id}`}
-                    className="group block overflow-hidden rounded-xl border border-slate-200 bg-white transition-transform duration-200 hover:-translate-y-0.5"
+                    className="group block"
                   >
-                    <div className="relative aspect-square bg-slate-100">
+                    <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface">
                       {item.imageUrl ? (
                         <Image
                           src={item.imageUrl}
@@ -377,7 +358,7 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                           <IconBadge name="bag" />
                         </div>
                       )}
-                      <span className="absolute top-2 left-2 rounded-full bg-amber-500 px-2 py-0.5 text-[11px] font-bold text-white shadow-sm">
+                      <span className="absolute top-2 left-2 rounded-full bg-tag px-2 py-0.5 text-xs font-bold text-on-tag">
                         {dealPercentOf(item)}% off
                       </span>
                       {item.videoUrl && (
@@ -386,13 +367,13 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
                         </span>
                       )}
                     </div>
-                    <div className="p-2.5">
-                      <p className="line-clamp-1 text-sm font-medium text-slate-900 group-hover:underline">{item.name}</p>
-                      <p className="mt-0.5 text-sm">
-                        <span className="font-bold text-slate-900">{formatPrice(item.clearancePrice!)}</span>
-                        <span className="ml-1.5 text-xs text-slate-500 line-through">{formatPrice(item.price)}</span>
+                    <div className="pt-2">
+                      <p className="line-clamp-1 text-[0.95rem] font-semibold text-ink group-hover:underline dark:text-slate-100">{item.name}</p>
+                      <p className="text-[0.95rem]">
+                        <span className="font-bold text-ink dark:text-slate-100">{formatPrice(item.clearancePrice!)}</span>
+                        <span className="ml-1.5 text-sm text-muted-foreground line-through">{formatPrice(item.price)}</span>
                       </p>
-                      <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">
+                      <p className="line-clamp-1 text-sm text-muted-foreground">
                         {item.shopName}, {item.city}
                       </p>
                     </div>
@@ -403,8 +384,8 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
           </section>
         )}
 
-        <div className="mt-5 flex items-baseline justify-between gap-3">
-          <h2 className="text-xl font-bold text-slate-900">{heading}</h2>
+        <div className="mt-12 flex items-center justify-between gap-3">
+          <h2 className="min-w-0 text-xl font-bold text-ink sm:text-3xl dark:text-slate-100">{heading}</h2>
           <ShopViewToggle className="ml-auto self-center" />
           {filtered && (
             <Link href="/" className="text-sm font-medium text-brand hover:underline">
@@ -422,9 +403,9 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         )}
 
         {data.shops.length === 0 && (
-          <Card className="mt-4 px-6 py-12 text-center">
+          <Card className="mt-4 rounded-3xl border-0 bg-surface px-6 py-12 text-center">
             <IconBadge name="store" />
-            <p className="mt-3 font-semibold text-slate-900">
+            <p className="mt-3 text-lg font-semibold text-ink dark:text-slate-100">
               {filtered ? "No businesses match this search yet." : "No businesses are listed yet."}
             </p>
             <p className="mt-1 text-sm text-slate-600">
@@ -454,35 +435,100 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
         </NearbyShops>
         )}
 
-        <section id="how-it-works" className="mt-12 scroll-mt-20 rounded-2xl bg-ink px-6 py-10 text-white sm:px-12 lg:px-16 lg:py-14">
-          <h2 className="text-3xl font-bold lg:text-4xl">Have a business? Put your catalog online in 2 minutes.</h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-3">
-            {[
-              ["1. Add your items", "Name, price and a photo. Do it from your phone."],
-              ["2. Share your link", "Send it on WhatsApp or print the QR code for your counter."],
-              ["3. Get orders on WhatsApp", "Customers pick items and the order lands in your chat."],
-            ].map(([title, text]) => (
-              <div key={title}>
-                <h3 className="font-semibold">{title}</h3>
-                <p className="mt-1 text-sm text-slate-300">{text}</p>
-              </div>
-            ))}
-          </div>
-          <div className="mt-7 flex flex-wrap items-center gap-4">
-            <Link href="/login" className={buttonVariants({ variant: "tag" })}>
-              Add your business free
-            </Link>
-            <span className="text-sm text-slate-300">
-              Free forever for up to {FREE_ITEM_LIMIT} items. Paid plans from ₹{PLANS.starter.priceMonthly}/month.{" "}
-              <Link href="/pricing" className="font-semibold text-white underline">
+        <section
+          id="how-it-works"
+          className="mt-16 grid scroll-mt-20 gap-10 rounded-[2rem] bg-surface px-5 py-10 sm:px-10 lg:grid-cols-2 lg:px-14 lg:py-16"
+        >
+          <div>
+            <h2 className="text-4xl font-bold text-ink lg:text-6xl dark:text-slate-100">Your business, online in 2 minutes.</h2>
+            <p className="mt-4 max-w-[36ch] text-lg text-muted-foreground">
+              Free forever for up to {FREE_ITEM_LIMIT} items. Paid plans from ₹{PLANS.starter.priceMonthly} a month when you need more.
+            </p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <Link href="/login" className={buttonVariants({ size: "lg" })}>
+                Add your business free
+              </Link>
+              <Link href="/pricing" className={buttonVariants({ size: "lg", variant: "outline", className: "border-0" })}>
                 See pricing
               </Link>
-            </span>
+            </div>
           </div>
+          {/* A real sequence, so the steps are numbered. */}
+          <ol className="grid content-start gap-3">
+            {[
+              ["Add your items", "Name, price and a photo, all from your phone."],
+              ["Share your link", "On WhatsApp, or print the QR code for your counter."],
+              ["Get orders on WhatsApp", "Customers pick items and the order lands in your chat."],
+            ].map(([title, text], i) => (
+              <li key={title} className="flex items-start gap-4 rounded-2xl bg-card p-5">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand font-bold text-white">{i + 1}</span>
+                <div>
+                  <h3 className="font-bold text-ink dark:text-slate-100">{title}</h3>
+                  <p className="mt-0.5 text-muted-foreground">{text}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
         </section>
       </main>
 
       <SiteFooter />
     </>
+  );
+}
+
+/**
+ * What the product does, shown as the thing itself: a business's catalog on a phone, and the
+ * order it sends on WhatsApp. An illustration (aria-hidden), so its sample content is fixed.
+ */
+// Fixed colours on purpose: it pictures a real (light) catalog, so it looks the same in dark mode,
+// and the .dark .bg-white / .bg-ink overrides in globals.css must not repaint it.
+function HeroPhone() {
+  const items: [string, string, string][] = [
+    ["Kaju katli, 500 g", "₹520", "bg-tag-soft"],
+    ["Motichoor laddoo", "₹360", "bg-amber-50"],
+    ["Soan papdi", "₹180", "bg-[#f3f4f7]"],
+    ["Gift box, 1 kg", "₹950", "bg-tag-soft"],
+  ];
+  return (
+    <div aria-hidden="true" className="relative mx-auto hidden w-full max-w-md justify-center pb-6 lg:flex">
+      <div className="w-[300px] rounded-[44px] bg-[#1b1d29] p-2.5 shadow-[0_40px_80px_rgb(27_29_41/0.22)]">
+        <div className="h-[560px] overflow-hidden rounded-[35px] bg-[#ffffff] text-[#1b1d29]">
+          <div className="flex items-center gap-2.5 px-4 pt-6 pb-3">
+            <span className="flex size-10 items-center justify-center rounded-xl bg-tag-soft font-extrabold text-[#b35f00]">S</span>
+            <span className="leading-tight">
+              <span className="block text-[15px] font-bold">Shree Balaji Sweets</span>
+              <span className="text-xs text-[#5b6072]">Vaishali, open till 10 pm</span>
+            </span>
+          </div>
+          <div className="flex gap-1.5 px-4 text-xs font-semibold">
+            <span className="rounded-full bg-[#1b1d29] px-2.5 py-1 text-white">Mithai</span>
+            <span className="rounded-full bg-[#f3f4f7] px-2.5 py-1">Namkeen</span>
+            <span className="rounded-full bg-[#f3f4f7] px-2.5 py-1">Gift boxes</span>
+          </div>
+          <div className="grid grid-cols-2 gap-3 px-4 py-3.5">
+            {items.map(([name, price, bg]) => (
+              <div key={name}>
+                <div className={cx("aspect-square rounded-2xl", bg)} />
+                <p className="mt-1.5 text-[13px] leading-tight font-semibold">{name}</p>
+                <p className="text-sm font-extrabold">{price}</p>
+              </div>
+            ))}
+          </div>
+          <div className="mx-4 mt-1 flex justify-between rounded-full bg-whatsapp px-3.5 py-2.5 text-[13px] font-bold text-white">
+            <span>2 items, ₹880</span>
+            <span>Order on WhatsApp</span>
+          </div>
+        </div>
+      </div>
+      <div className="absolute top-56 left-0 w-56 rounded-2xl bg-[#ffffff] p-3.5 text-sm leading-snug text-[#1b1d29] shadow-[0_0_0_1px_var(--border),0_18px_40px_rgb(27_29_41/0.14)]">
+        <p className="flex items-center gap-1.5 font-bold">
+          <span className="size-2 rounded-full bg-whatsapp" />
+          New order on WhatsApp
+        </p>
+        <p className="mt-1.5 text-[#5b6072]">Kaju katli ×1, Motichoor laddoo ×1</p>
+        <p className="mt-1 text-base font-extrabold">₹880</p>
+      </div>
+    </div>
   );
 }

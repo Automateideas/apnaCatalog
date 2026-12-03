@@ -34,7 +34,7 @@ export function ShopViewToggle({ className }: { className?: string }) {
       onValueChange={(value: string[]) => value[0] && setView(value[0] as ShopView)}
       variant="outline"
       size="sm"
-      aria-label="How to show shops"
+      aria-label="How to show businesses"
       className={className}
     >
       {VIEWS.map(({ id, label, icon: Icon }) => (

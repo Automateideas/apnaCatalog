@@ -14,7 +14,7 @@ import { DashboardMenu } from "./DashboardMenu";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "My shop",
+  title: "My business",
   robots: { index: false, follow: false },
 };
 
@@ -32,8 +32,8 @@ export default async function DashboardLayout({
 
   return (
     <>
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900">
-        <div className="mx-auto flex h-14 w-full max-w-5xl items-center justify-between gap-2 px-4 sm:px-6">
+      <header className="sticky top-0 z-30 border-b border-border/70 bg-white dark:border-slate-700 dark:bg-slate-900">
+        <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-4 sm:px-6">
           <Logo className="shrink-0" />
           <div className="flex items-center gap-1">
             {isAdminEmail(user.email) && (
@@ -64,7 +64,7 @@ export default async function DashboardLayout({
                 target="_blank"
                 className={buttonVariants({ variant: "outline", size: "sm", className: "hidden sm:inline-flex" })}
               >
-                View shop <Icon name="external" />
+                View catalog <Icon name="external" />
               </Link>
             )}
             <form action="/auth/signout" method="post" className="hidden sm:block">
@@ -72,29 +72,32 @@ export default async function DashboardLayout({
                 Log out
               </Button>
             </form>
-            {/* Phones: View shop, Admin and Log out move into one menu. */}
+            {/* Phones: View catalog, Admin and Log out move into one menu. */}
             <div className="sm:hidden">
               <DashboardMenu shopSlug={shop?.slug ?? null} isAdmin={isAdminEmail(user.email)} />
             </div>
           </div>
         </div>
         {shop && (
-          <div className="border-t border-slate-100 lg:hidden dark:border-slate-800">
-            <div className="mx-auto w-full max-w-5xl px-4 sm:px-6">
+          <div className="lg:hidden">
+            <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
               <DashboardNav />
             </div>
           </div>
         )}
       </header>
-      <div className="mx-auto flex w-full max-w-6xl flex-1 gap-0 px-4 sm:px-6">
-        {shop && (
-          <aside className="hidden w-52 shrink-0 border-r border-slate-200 pr-4 pt-4 lg:block dark:border-slate-700">
-            <DashboardSidebar />
-          </aside>
-        )}
-        <main className="min-w-0 flex-1 py-4 sm:py-6 lg:pl-6">
-          {children}
-        </main>
+      {/* Dashboard cards sit on the grey surface, as in the design. */}
+      <div className="flex flex-1 flex-col bg-surface">
+        <div className="mx-auto flex w-full max-w-7xl flex-1 gap-0 px-4 sm:px-6">
+          {shop && (
+            <aside className="hidden w-56 shrink-0 pt-4 pr-4 lg:block">
+              <DashboardSidebar />
+            </aside>
+          )}
+          <main className="min-w-0 flex-1 py-4 sm:py-6 lg:pl-4">
+            {children}
+          </main>
+        </div>
       </div>
     </>
   );

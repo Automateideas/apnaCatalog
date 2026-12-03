@@ -89,32 +89,46 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
 
       <PushToggle />
 
-      {/* Shop name + link + share */}
-      <Card className="p-4 sm:p-5">
+      {/* The business at a glance: name, numbers and the link to share. */}
+      <section className="rounded-3xl bg-brand p-5 text-white sm:p-6">
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold text-slate-900">{shop.name}</h1>
-            <a
-              href={shopUrl}
-              target="_blank"
-              className="mt-0.5 block text-sm font-medium break-all text-brand hover:underline"
-            >
-              {shopUrl.replace(/^https?:\/\//, "")}
-            </a>
-          </div>
+          <h1 className="min-w-0 text-2xl font-bold sm:text-3xl">{shop.name}</h1>
           <span
             className={cx(
-              "shrink-0 rounded-full px-2.5 py-0.5 text-xs font-semibold",
-              listed
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-amber-50 text-amber-700",
+              "shrink-0 rounded-full px-3 py-1 text-sm font-semibold",
+              listed ? "bg-white text-emerald-700" : "bg-white/15 text-white",
             )}
           >
-            {listed ? "Listed" : "Not listed"}
+            {listed ? "Listed" : "Not listed yet"}
           </span>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-5 grid grid-cols-3 gap-3">
+          {[
+            {
+              label: "Items",
+              value: itemLimitOf(shop) === null ? String(shop.itemCount) : `${shop.itemCount}/${itemLimitOf(shop)}`,
+              href: "/dashboard/items",
+            },
+            { label: "Orders", value: String(orderCount), href: "/dashboard/orders" },
+            {
+              label: "Rating",
+              value: shop.ratingCount ? ratingOf(shop).toFixed(1) : "—",
+              href: "/dashboard/reviews",
+            },
+          ].map((stat) => (
+            <Link key={stat.label} href={stat.href} className="rounded-2xl px-1 py-1 hover:bg-white/10">
+              <span className="block text-3xl font-bold tracking-[-0.02em] tabular-nums font-stretch-112% sm:text-4xl">{stat.value}</span>
+              <span className="text-sm text-[#dce3ff]">{stat.label}</span>
+            </Link>
+          ))}
+        </div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white/12 py-2 pr-2 pl-4">
+          <a href={shopUrl} target="_blank" className="min-w-0 font-semibold break-all text-white hover:underline">
+            {shopUrl.replace(/^https?:\/\//, "")}
+          </a>
           <CopyButton text={shopUrl} />
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
           <a
             href={waShareLink(shareText)}
             target="_blank"
@@ -125,32 +139,6 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
           </a>
           <SendToNumberButton text={shareText} />
         </div>
-      </Card>
-
-      {/* Stats */}
-      <section className="grid grid-cols-3 gap-2 sm:gap-3">
-        {[
-          {
-            label: "Items",
-            value: itemLimitOf(shop) === null ? String(shop.itemCount) : `${shop.itemCount}/${itemLimitOf(shop)}`,
-            href: "/dashboard/items",
-          },
-          { label: "Orders", value: String(orderCount), href: "/dashboard/orders" },
-          {
-            label: "Rating",
-            value: shop.ratingCount ? `${ratingOf(shop).toFixed(1)}★` : "—",
-            href: "/dashboard/reviews",
-          },
-        ].map((stat) => (
-          <Link
-            key={stat.label}
-            href={stat.href}
-            className="rounded-xl border bg-card p-3 sm:p-4 hover:border-slate-300 hover:shadow-sm transition-shadow"
-          >
-            <p className="text-xl sm:text-2xl font-bold tabular-nums text-slate-900">{stat.value}</p>
-            <p className="mt-0.5 text-xs sm:text-sm text-slate-500">{stat.label}</p>
-          </Link>
-        ))}
       </section>
 
       {/* Get listed / trust steps */}
@@ -169,7 +157,7 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
             <div className="p-4 sm:p-5">
               <h2 className="font-bold text-slate-900">Help customers trust your business</h2>
               <p className="mt-1 text-sm text-slate-500">
-                {trustLeft === 1 ? "1 thing left" : `${trustLeft} things left`} — owner photo, shop photos, map location.
+                {trustLeft === 1 ? "1 thing left" : `${trustLeft} things left`} — your photo, business photos, map location.
               </p>
               <Steps steps={trust} />
               <Link href="/dashboard/shop" className={buttonVariants({ className: "mt-4" })}>
@@ -181,7 +169,7 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
       )}
 
       {listed && trustLeft === 0 && (
-        <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-white">
             <Icon name="check" className="h-3 w-3" />
           </span>
@@ -199,7 +187,7 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
           <div
             className="mx-auto mt-4 w-40"
             role="img"
-            aria-label="QR code of your shop link"
+            aria-label="QR code of your business link"
             dangerouslySetInnerHTML={{ __html: qrSvg }}
           />
           <a
@@ -219,7 +207,7 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
           <div className="mt-4 flex flex-col gap-2">
             <a
               href={waShareLink(
-                `Thank you for shopping at ${shop.name}! Please rate us, it takes 30 seconds:\n${reviewUrl}`,
+                `Thank you for choosing ${shop.name}! Please rate us, it takes 30 seconds:\n${reviewUrl}`,
               )}
               target="_blank"
               rel="noopener noreferrer"
@@ -245,7 +233,7 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
       <InviteCard shop={shop} />
 
       {paid && shop.planExpiresAt && (
-        <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
+        <p className="rounded-2xl bg-tag-soft px-4 py-3 text-sm text-[#6b3a00]">
           Paid plan active until <strong>{formatDate(shop.planExpiresAt)}</strong>.{" "}
           <Link href="/dashboard/plan" className="font-semibold underline">
             See plan
@@ -265,7 +253,7 @@ function Steps({ steps }: { steps: { done: boolean; text: string; href: string }
             <span
               className={
                 step.done
-                  ? "mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-emerald-500 text-xs text-white"
+                  ? "mt-px flex size-5 shrink-0 items-center justify-center rounded-full bg-brand text-xs text-white"
                   : "mt-px size-5 shrink-0 rounded-full border-2 border-slate-300"
               }
             >

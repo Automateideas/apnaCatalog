@@ -44,7 +44,7 @@ export function PlanCards({
             <div className="flex items-center gap-2">
               <h2 className="text-lg font-bold text-slate-900">{plan.name}</h2>
               {isCurrent && <Badge>Current</Badge>}
-              {popular && <Badge className="bg-tag text-ink">Popular</Badge>}
+              {popular && <Badge className="bg-tag text-on-tag">Popular</Badge>}
             </div>
             <p className="text-sm text-slate-500">{plan.bestFor}</p>
             <p className="mt-3 text-2xl font-bold text-slate-900">

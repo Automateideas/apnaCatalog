@@ -51,7 +51,7 @@ export async function submitReview(
   if (!phone) return { ok: false, error: "Enter a valid 10-digit mobile number." };
 
   const shop = await shopForReviewLink(data.slug, data.token);
-  if (!shop) return { ok: false, error: "This review link is not valid. Ask the shop for a new one." };
+  if (!shop) return { ok: false, error: "This review link is not valid. Ask the business for a new one." };
 
   const [existing] = await db
     .select()
@@ -141,7 +141,7 @@ export async function getMyReview(input: {
 export async function reportReview(id: string): Promise<ActionResult> {
   const user = await requireUser();
   const shop = await getShopByOwner(user.id);
-  if (!shop) return { ok: false, error: "Shop not found." };
+  if (!shop) return { ok: false, error: "Business not found." };
   if (!z.uuid().safeParse(id).success) return { ok: false, error: "Review not found." };
 
   await db

@@ -54,7 +54,7 @@ export function LoginEmailButton({
         }
         const email = await promptDialog({
           title: `New login email for ${shopName}`,
-          description: "The shop moves when that Google account logs in.",
+          description: "The business moves when that Google account logs in.",
           label: "Google email",
           type: "email",
           placeholder: "name@gmail.com",

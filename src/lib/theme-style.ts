@@ -1,97 +1,98 @@
 import {
+  Anek_Latin,
+  Archivo,
   Baloo_2,
-  Bebas_Neue,
-  Cormorant_Garamond,
-  DM_Serif_Display,
-  Fredoka,
+  Bodoni_Moda,
+  Bricolage_Grotesque,
+  DM_Sans,
+  Eczar,
+  Figtree,
+  Fraunces,
   Hind,
-  Inter,
-  Kalam,
-  Laila,
-  Mukta,
-  Nunito,
-  Oswald,
-  Playfair_Display,
-  Poppins,
-  Rozha_One,
+  Instrument_Serif,
+  Manrope,
+  Outfit,
+  Plus_Jakarta_Sans,
+  Sora,
   Space_Grotesk,
-  Yatra_One,
+  Teko,
+  Unbounded,
+  Young_Serif,
 } from "next/font/google";
 import type { Accent, FontKey, Theme } from "@/lib/themes";
+import { isDark, themeColors } from "@/lib/theme-colors";
 
 /*
-  Fonts for the shop themes. They are not preloaded: the browser downloads a
-  font only when a theme on the page uses it, so a shop page loads just its own
-  two fonts. Latin-only fonts fall back to Mukta for Hindi text.
+  Fonts for the business page themes: a modern library, each with a clear job.
+    Sans:     Plus Jakarta Sans, Manrope, DM Sans, Figtree, Outfit, Sora, Space Grotesk, Anek
+    Display:  Bricolage Grotesque, Unbounded, Archivo (condensed), Teko (signboard), Baloo 2 (rounded)
+    Serif:    Fraunces, Instrument Serif, Bodoni Moda, Young Serif, Eczar (Indian)
+  They are not preloaded: the browser downloads a font only when the theme on the page uses
+  it, so a page loads just its own two fonts. Fonts without Devanagari fall back to Anek
+  Devanagari (loaded for every page in the root layout), so Hindi names keep a modern voice.
 */
-const baloo = Baloo_2({ display: "swap", preload: false, subsets: ["latin", "devanagari"], weight: ["600", "700", "800"] });
-const mukta = Mukta({ display: "swap", preload: false, subsets: ["latin", "devanagari"], weight: ["400", "500", "600", "700"] });
-const yatra = Yatra_One({ display: "swap", preload: false, subsets: ["latin", "devanagari"], weight: "400" });
-const playfair = Playfair_Display({ display: "swap", preload: false, subsets: ["latin"], weight: ["500", "600", "700"] });
-const inter = Inter({ display: "swap", preload: false, subsets: ["latin"] });
-const cormorant = Cormorant_Garamond({ display: "swap", preload: false, subsets: ["latin"], weight: ["500", "600", "700"] });
+const anek = Anek_Latin({ display: "swap", preload: false, subsets: ["latin"], axes: ["wdth"] });
+const archivo = Archivo({ display: "swap", preload: false, subsets: ["latin"], axes: ["wdth"] });
+const baloo = Baloo_2({ display: "swap", preload: false, subsets: ["latin", "devanagari"] });
+const bodoni = Bodoni_Moda({ display: "swap", preload: false, subsets: ["latin"] });
+const bricolage = Bricolage_Grotesque({ display: "swap", preload: false, subsets: ["latin"], axes: ["wdth"] });
+const dmsans = DM_Sans({ display: "swap", preload: false, subsets: ["latin"] });
+const eczar = Eczar({ display: "swap", preload: false, subsets: ["latin", "devanagari"] });
+const figtree = Figtree({ display: "swap", preload: false, subsets: ["latin"] });
+const fraunces = Fraunces({ display: "swap", preload: false, subsets: ["latin"] });
 const grotesk = Space_Grotesk({ display: "swap", preload: false, subsets: ["latin"] });
-const fredoka = Fredoka({ display: "swap", preload: false, subsets: ["latin"] });
-const oswald = Oswald({ display: "swap", preload: false, subsets: ["latin"] });
-const rozha = Rozha_One({ display: "swap", preload: false, subsets: ["latin", "devanagari"], weight: "400" });
-const poppins = Poppins({ display: "swap", preload: false, subsets: ["latin", "devanagari"], weight: ["400", "500", "600"] });
-const hind = Hind({ display: "swap", preload: false, subsets: ["latin", "devanagari"], weight: ["400", "500", "600"] });
-
-const kalam = Kalam({ display: "swap", preload: false, subsets: ["latin", "devanagari"], weight: ["400", "700"] });
-const dmserif = DM_Serif_Display({ display: "swap", preload: false, subsets: ["latin"], weight: "400" });
-const bebas = Bebas_Neue({ display: "swap", preload: false, subsets: ["latin"], weight: "400" });
-const nunito = Nunito({ display: "swap", preload: false, subsets: ["latin"] });
-const laila = Laila({ display: "swap", preload: false, subsets: ["latin", "devanagari"], weight: ["500", "600", "700"] });
+const hind = Hind({ display: "swap", preload: false, subsets: ["latin", "devanagari"], weight: ["400", "500", "600", "700"] });
+const instrument = Instrument_Serif({ display: "swap", preload: false, subsets: ["latin"], weight: "400" });
+const jakarta = Plus_Jakarta_Sans({ display: "swap", preload: false, subsets: ["latin"] });
+const manrope = Manrope({ display: "swap", preload: false, subsets: ["latin"] });
+const outfit = Outfit({ display: "swap", preload: false, subsets: ["latin"] });
+const sora = Sora({ display: "swap", preload: false, subsets: ["latin"] });
+const teko = Teko({ display: "swap", preload: false, subsets: ["latin", "devanagari"] });
+const unbounded = Unbounded({ display: "swap", preload: false, subsets: ["latin"] });
+const youngserif = Young_Serif({ display: "swap", preload: false, subsets: ["latin"], weight: "400" });
 
 const FONTS: Record<FontKey, { style: { fontFamily: string } }> = {
-  baloo, mukta, yatra, playfair, inter, cormorant, grotesk, fredoka, oswald, rozha, poppins, hind,
-  kalam, dmserif, bebas, nunito, laila,
+  anek, archivo, baloo, bodoni, bricolage, dmsans, eczar, figtree, fraunces, grotesk, hind,
+  instrument, jakarta, manrope, outfit, sora, teko, unbounded, youngserif,
 };
-
-/** True for dark colours like #1c1917, by perceived brightness. */
-function isDarkColor(hex: string): boolean {
-  const n = parseInt(hex.slice(1), 16);
-  const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  return r * 0.299 + g * 0.587 + b * 0.114 < 128;
-}
-
-function hexToRgb(hex: string): [number, number, number] {
-  const n = parseInt(hex.slice(1), 16);
-  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-}
-
-function rgbToHex(r: number, g: number, b: number): string {
-  return "#" + [r, g, b].map((c) => Math.round(Math.max(0, Math.min(255, c))).toString(16).padStart(2, "0")).join("");
-}
-
 
 /** A font stack that still shows Hindi well when the theme font has no Devanagari. */
 export function fontStack(key: FontKey): string {
-  return `${FONTS[key].style.fontFamily}, ${mukta.style.fontFamily}, ui-sans-serif, system-ui, sans-serif`;
+  return `${FONTS[key].style.fontFamily}, var(--font-app-hindi), ui-sans-serif, system-ui, sans-serif`;
 }
 
 const CARD: Record<Theme["card"], { border: string; shadow: string }> = {
   border: { border: "1px solid var(--t-border)", shadow: "none" },
-  shadow: { border: "1px solid rgb(0 0 0 / 0.04)", shadow: "0 1px 3px rgb(0 0 0 / 0.05), 0 8px 24px rgb(0 0 0 / 0.08)" },
+  // A soft, wide shadow with a hairline edge, as modern app cards have.
+  shadow: {
+    border: "1px solid rgb(0 0 0 / 0.05)",
+    shadow: "0 1px 2px rgb(16 24 40 / 0.04), 0 12px 32px -12px rgb(16 24 40 / 0.14)",
+  },
   flat: { border: "0 solid transparent", shadow: "none" },
   outline: { border: "1px solid var(--t-border)", shadow: "inset 0 0 0 3px var(--t-surface), inset 0 0 0 4px var(--t-border)" },
   pop: { border: "2px solid var(--t-border)", shadow: "4px 4px 0 var(--t-border)" },
+  // For dark themes: a hairline edge, a faint top highlight and a deep shadow, so cards lift off the page.
+  glow: {
+    border: "1px solid var(--t-border)",
+    shadow: "inset 0 1px 0 rgb(255 255 255 / 0.06), 0 18px 40px -18px rgb(0 0 0 / 0.7)",
+  },
 };
 
 /**
- * The CSS variables of a theme. Shop components read only these, so one set of
- * components draws every theme. It also re-points the shadcn colours, so
- * sheets, inputs and dialogs on the shop page follow the theme too.
+ * The CSS variables of a theme. Business page components read only these, so one set of
+ * components draws every theme. It also re-points the shadcn colours, so sheets, inputs and
+ * dialogs on the page follow the theme too. Every text colour is contrast-checked in
+ * theme-colors.ts, so prices, links and button labels read in every theme and accent.
  */
 export function themeVars(theme: Theme, accent: Accent): Record<string, string> {
-  const c = theme.colors;
+  const k = themeColors(theme, accent);
   const card = CARD[theme.card];
   return {
-    "--t-bg": c.bg,
-    "--t-surface": c.surface,
-    "--t-text": c.text,
-    "--t-muted": c.muted,
-    "--t-border": c.border,
+    "--t-bg": k.bg,
+    "--t-surface": k.surface,
+    "--t-text": k.text,
+    "--t-muted": k.muted,
+    "--t-border": k.border,
     "--t-radius": theme.radius.card,
     "--t-btn-radius": theme.radius.button,
     "--t-photo-radius": theme.radius.photo,
@@ -102,102 +103,37 @@ export function themeVars(theme: Theme, accent: Accent): Record<string, string> 
     "--t-head-weight": String(theme.heading.weight),
     "--t-head-case": theme.heading.uppercase ? "uppercase" : "none",
     "--t-head-tracking": theme.heading.tracking ?? "normal",
-    "--p": accent.primary,
-    "--pd": accent.dark,
-    "--ps": accent.soft,
-    "--pt": accent.on,
-    // The colour for accent-coloured text and outlines. A light accent (e.g. yellow)
-    // is unreadable as text on a light page, so the page text colour is used instead.
-    "--pa": !theme.dark && isDarkColor(accent.on) ? c.text : accent.primary,
+    "--t-head-stretch": theme.heading.stretch ?? "normal",
+    "--p": k.primary,
+    "--pd": k.primaryDark,
+    "--ps": k.soft,
+    "--pt": k.onPrimary,
+    // Accent-coloured text and outlines (prices, links, outline buttons).
+    "--pa": k.accentText,
     // shadcn components
-    "--background": c.bg,
-    "--foreground": c.text,
-    "--card": c.surface,
-    "--card-foreground": c.text,
-    "--popover": c.surface,
-    "--popover-foreground": c.text,
-    "--muted": accent.soft,
-    "--muted-foreground": c.muted,
-    "--border": !theme.dark && isDarkColor(c.border) ? "#d6d3d1" : c.border,
-    "--input": theme.dark ? c.border : "#cbd5e1",
-    "--primary": accent.primary,
-    "--primary-foreground": accent.on,
-    "--ring": accent.primary,
+    "--background": k.bg,
+    "--foreground": k.text,
+    "--card": k.surface,
+    "--card-foreground": k.text,
+    "--popover": k.surface,
+    "--popover-foreground": k.text,
+    "--muted": k.soft,
+    "--muted-foreground": k.muted,
+    "--border": !theme.dark && isDark(k.border) ? "#d6d3d1" : k.border,
+    "--input": theme.dark ? k.border : "#cbd5e1",
+    "--primary": k.primary,
+    "--primary-foreground": k.onPrimary,
+    "--ring": k.primary,
   };
 }
 
 /**
- * Mix a small amount of the theme's background hue into a neutral dark base.
- * This gives each theme a subtle warm/cool character without garish saturation.
+ * The variables as one CSS rule, e.g. for `:root` so portalled sheets get them. A theme is
+ * light or dark by its own design, so there is no dark-mode variant of the rule.
  */
-function tintedDark(base: [number, number, number], themeHex: string, amount: number): string {
-  const [tr, tg, tb] = hexToRgb(themeHex);
-  return rgbToHex(
-    base[0] + (tr - base[0]) * amount,
-    base[1] + (tg - base[1]) * amount,
-    base[2] + (tb - base[2]) * amount,
-  );
-}
-
-/**
- * Dark-mode overrides for a light theme's colour variables.
- * Uses a neutral dark palette with a subtle hue tint from the theme.
- * Already-dark themes return an empty object.
- */
-function darkVars(theme: Theme, accent: Accent): Record<string, string> {
-  if (theme.dark) return {};
-  const c = theme.colors;
-  const tint = 0.08;
-  const darkBg = tintedDark([17, 17, 20], c.bg, tint);
-  const darkSurface = tintedDark([26, 26, 30], c.bg, tint);
-  const darkBorder = tintedDark([48, 48, 54], c.bg, tint * 1.5);
-  const darkText = "#e8e6e3";
-  const darkMuted = "#9ca3af";
-  const darkAccentSoft = tintedDark([30, 30, 36], accent.primary, 0.12);
-  const darkShadow = theme.card === "shadow"
-    ? "0 1px 2px rgb(0 0 0 / 0.3), 0 6px 20px rgb(0 0 0 / 0.25)"
-    : undefined;
-  const vars: Record<string, string> = {
-    "--t-bg": darkBg,
-    "--t-surface": darkSurface,
-    "--t-text": darkText,
-    "--t-muted": darkMuted,
-    "--t-border": darkBorder,
-    "--t-card-border": theme.card === "pop"
-      ? `2px solid ${darkBorder}`
-      : theme.card === "flat"
-        ? "0 solid transparent"
-        : `1px solid ${darkBorder}`,
-    "--ps": darkAccentSoft,
-    "--pa": accent.primary,
-    "--background": darkBg,
-    "--foreground": darkText,
-    "--card": darkSurface,
-    "--card-foreground": darkText,
-    "--popover": darkSurface,
-    "--popover-foreground": darkText,
-    "--muted": darkAccentSoft,
-    "--muted-foreground": darkMuted,
-    "--border": darkBorder,
-    "--input": darkBorder,
-  };
-  if (darkShadow) vars["--t-shadow"] = darkShadow;
-  return vars;
-}
-
-/** The variables as one CSS rule, e.g. for `:root` so portalled sheets get them. */
 export function themeCss(selector: string, theme: Theme, accent: Accent): string {
   const body = Object.entries(themeVars(theme, accent))
     .map(([k, v]) => `${k}:${v}`)
     .join(";");
-  const dark = darkVars(theme, accent);
-  const darkBody = Object.entries(dark)
-    .map(([k, v]) => `${k}:${v}`)
-    .join(";");
-  let css = `${selector}{${body}}`;
-  if (darkBody) {
-    const darkSelector = selector === ":root" ? ":root.dark" : `.dark ${selector}`;
-    css += `${darkSelector}{${darkBody}}`;
-  }
-  return css;
+  return `${selector}{${body}}`;
 }

@@ -52,6 +52,10 @@ export function ThemeForm({
   const router = useRouter();
   const [themeId, setThemeId] = useState(initial.theme);
   const [tab, setTab] = useState("foryou");
+  // Every theme comes in a light and a dark version; this narrows the grid to one of them.
+  const [mode, setMode] = useState<"all" | "light" | "dark">("all");
+  // Desktop shows the first few categories and a "more" button; phones swipe through all of them.
+  const [allTabs, setAllTabs] = useState(false);
   const [accentId, setAccentId] = useState(initial.accent);
   const [customHex, setCustomHex] = useState<string | null>(initial.customAccent?.primary ?? null);
   const [hideBranding, setHideBranding] = useState(initial.hideBranding);
@@ -68,6 +72,8 @@ export function ThemeForm({
     hideBranding !== initial.hideBranding;
 
   const own = getBusinessType(businessType);
+  // Opens the catalog in the theme and colour picked here, before saving (only the owner sees it).
+  const previewHref = `/${shopSlug}?theme=${theme.id}&${customHex ? `color=${customHex.replace("#", "")}` : `accent=${accent.id}`}`;
 
   const pickTheme = (id: string) => {
     const next = getTheme(id);
@@ -85,7 +91,7 @@ export function ThemeForm({
         if (!result.ok) { toast.error(result.error); return; }
         toast.success(`${theme.name} theme saved.`, {
           action: {
-            label: "View shop",
+            label: "View catalog",
             onClick: () => window.open(`/${shopSlug}`, "_blank", "noopener,noreferrer"),
           },
         });
@@ -116,11 +122,20 @@ export function ThemeForm({
     ...otherTypes.map((b) => ({ id: b.id, label: b.name, emoji: b.emoji, count: themesForType(b.id).length })),
   ];
 
-  const shownThemes = (() => {
+  const FIRST_TABS = 7;
+  const hiddenTabs = tabs.slice(FIRST_TABS).filter((t) => t.id !== tab).length;
+
+  const typeThemes = (() => {
     if (tab === "foryou") return themesForType(businessType).sort((a, b) => levelIndex(a.level) - levelIndex(b.level));
     if (tab === "all")    return [...THEMES].sort((a, b) => levelIndex(a.level) - levelIndex(b.level));
     return themesForType(tab).sort((a, b) => levelIndex(a.level) - levelIndex(b.level));
   })();
+  const modeCount = {
+    all: typeThemes.length,
+    light: typeThemes.filter((t) => !t.dark).length,
+    dark: typeThemes.filter((t) => t.dark).length,
+  };
+  const shownThemes = mode === "all" ? typeThemes : typeThemes.filter((t) => (mode === "dark") === Boolean(t.dark));
 
   // Group by level when showing "all"
   const grouped = tab === "all"
@@ -133,7 +148,7 @@ export function ThemeForm({
       <div className="mb-6">
         <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100">Theme & Colour</h1>
         <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Choose how your shop looks to customers. Every theme is free.
+          Choose how your catalog looks to customers. Every theme is free.
         </p>
       </div>
 
@@ -146,19 +161,20 @@ export function ThemeForm({
           {/* Tabs */}
           <div className="relative -mx-1">
             {canScrollLeft && (
-              <div className="pointer-events-none absolute top-0 left-0 z-10 h-full w-8 bg-gradient-to-r from-cream to-transparent dark:from-[var(--background)]" />
+              <div className="pointer-events-none absolute top-0 left-0 z-10 h-full w-8 bg-gradient-to-r from-surface to-transparent lg:hidden" />
             )}
             {canScrollRight && (
-              <div className="pointer-events-none absolute top-0 right-0 z-10 h-full w-8 bg-gradient-to-l from-cream to-transparent dark:from-[var(--background)]" />
+              <div className="pointer-events-none absolute top-0 right-0 z-10 h-full w-8 bg-gradient-to-l from-surface to-transparent lg:hidden" />
             )}
+            <div className="flex items-start gap-1.5 px-1 pb-2">
             <div
               ref={tabsRef}
               onScroll={checkScroll}
               onLoad={checkScroll}
-              className="flex gap-1.5 overflow-x-auto px-1 pb-2 no-scrollbar"
+              className="no-scrollbar flex min-w-0 flex-1 gap-1.5 overflow-x-auto lg:flex-wrap lg:overflow-visible"
               role="tablist"
             >
-              {tabs.map((t) => (
+              {tabs.map((t, i) => (
                 <button
                   key={t.id}
                   type="button"
@@ -167,6 +183,7 @@ export function ThemeForm({
                   onClick={() => setTab(t.id)}
                   className={cx(
                     "shrink-0 rounded-full border px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-all",
+                    !allTabs && i >= FIRST_TABS && tab !== t.id && "lg:hidden",
                     tab === t.id
                       ? "border-brand bg-brand text-white shadow-sm"
                       : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-slate-600",
@@ -180,6 +197,38 @@ export function ThemeForm({
                 </button>
               ))}
             </div>
+            {hiddenTabs > 0 && (
+              <button
+                type="button"
+                aria-expanded={allTabs}
+                onClick={() => setAllTabs((v) => !v)}
+                className="hidden shrink-0 items-center rounded-full border border-dashed border-slate-300 px-3 py-1.5 text-sm font-semibold whitespace-nowrap text-brand hover:border-brand hover:bg-brand-soft lg:inline-flex dark:border-slate-600"
+              >
+                {allTabs ? "Show less" : `+${hiddenTabs} more`}
+              </button>
+            )}
+            </div>
+          </div>
+
+          {/* Light or dark */}
+          <div className="mt-2 flex items-center gap-1.5" role="group" aria-label="Light or dark themes">
+            {(["all", "light", "dark"] as const).map((m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={mode === m}
+                onClick={() => setMode(m)}
+                className={cx(
+                  "flex min-h-9 items-center gap-1.5 rounded-full px-3.5 text-sm font-semibold transition-colors",
+                  mode === m
+                    ? "bg-ink text-white dark:bg-slate-100 dark:text-slate-900"
+                    : "bg-surface text-muted-foreground hover:text-ink dark:text-slate-300",
+                )}
+              >
+                {m === "all" ? "All" : m === "light" ? "Light" : "Dark"}
+                <span className="text-xs font-medium opacity-70">{modeCount[m]}</span>
+              </button>
+            ))}
           </div>
 
           {/* Theme grid */}
@@ -199,7 +248,7 @@ export function ThemeForm({
                     No themes here yet. Try &quot;All&quot;.
                   </p>
                 ) : (
-                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,240px),1fr))] gap-4">
                     {themes.map((t) => {
                       const selected = t.id === themeId;
                       const displayAccent = selected ? accent : t.accents[0];
@@ -314,7 +363,7 @@ export function ThemeForm({
                 </p>
                 {theme.header === "cover" && (
                   <p className={cx("mt-1 text-[11px]", hasShopPhotos ? "text-emerald-600 dark:text-emerald-400" : "text-amber-600 dark:text-amber-400")}>
-                    {hasShopPhotos ? "✓ Uses your shop photo at the top." : "⚠ Add a shop photo for best results."}
+                    {hasShopPhotos ? "✓ Uses your business photo at the top." : "⚠ Add a business photo for best results."}
                   </p>
                 )}
               </div>
@@ -345,7 +394,7 @@ export function ThemeForm({
                     Hide &quot;Made with Apnacatalog&quot;
                   </span>
                   <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">
-                    Remove the footer branding from your shop page.
+                    Remove the footer branding from your catalog page.
                   </span>
                   {!paid && (
                     <>
@@ -373,7 +422,7 @@ export function ThemeForm({
                 {pending ? "Saving…" : changed ? "Save theme" : "Saved ✓"}
               </Button>
               <Link
-                href={`/${shopSlug}`}
+                href={previewHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={buttonVariants({ variant: "outline", className: "w-full" })}
@@ -404,7 +453,7 @@ export function ThemeForm({
             </div>
           </div>
           <Link
-            href={`/${shopSlug}`}
+            href={previewHref}
             target="_blank"
             rel="noopener noreferrer"
             className={buttonVariants({ variant: "outline", size: "sm" })}

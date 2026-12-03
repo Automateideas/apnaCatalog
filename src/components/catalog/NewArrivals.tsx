@@ -80,8 +80,8 @@ export function NewArrivals({
 
   return (
     <section className="mt-6">
-      <h2 className="t-head text-lg text-(--t-text)">New arrivals</h2>
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <h2 data-part="section-title" className="t-head text-lg text-(--t-text)">New arrivals</h2>
+      <div data-part="items" data-layout="grid" className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {items.map((item) => {
           const hasOptions = item.options.length > 0;
           const key = cartKey(item.id);
@@ -90,6 +90,7 @@ export function NewArrivals({
           return (
             <div
               key={item.id}
+              data-part="item"
               className="t-card group relative overflow-hidden transition-transform duration-200 hover:-translate-y-0.5"
             >
               {/* Wishlist heart */}
@@ -108,7 +109,7 @@ export function NewArrivals({
               </button>
 
               <Link href={`/${slug}/i/${item.id}`}>
-                <div className="relative aspect-square bg-(--ps)">
+                <div data-part="item-photo" className="relative aspect-square bg-(--ps)">
                   {item.imageUrl ? (
                     <Image
                       src={item.imageUrl}
@@ -125,7 +126,7 @@ export function NewArrivals({
                 </div>
                 <div className="p-2.5">
                   <p className="line-clamp-1 text-sm font-medium text-(--t-text)">{item.name}</p>
-                  <p className="mt-0.5 text-sm font-semibold" style={{ color: "var(--p)" }}>
+                  <p data-part="price" className="mt-0.5 text-sm font-semibold" style={{ color: "var(--pa)" }}>
                     {formatPrice(payPriceOf(item))}
                     {item.mrp && item.mrp > item.price && (
                       <span className="ml-1.5 text-xs font-normal text-(--t-muted) line-through">

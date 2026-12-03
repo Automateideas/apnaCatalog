@@ -31,7 +31,7 @@ export function BonusItemsButton({
         const value = await promptDialog({
           title: `Bonus items for ${shopName}`,
           description:
-            "Extra items this shop can add on top of its plan. Invites add to this number by themselves. Setting it lower never deletes items the shop already has; it only stops new ones.",
+            "Extra items this business can add on top of its plan. Invites add to this number by themselves. Setting it lower never deletes items the business already has; it only stops new ones.",
           label: "Bonus items",
           type: "tel",
           defaultValue: String(bonusItems),

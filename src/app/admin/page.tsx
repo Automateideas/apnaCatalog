@@ -76,7 +76,7 @@ export default async function AdminPage() {
         <section aria-label="Totals" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {(
             [
-              ["Shops", stats.shops, null],
+              ["Businesses", stats.shops, null],
               ["Paid shops", stats.paid, `of ${stats.shops.toLocaleString("en-IN")}`],
               ["Orders", stats.orders, null],
               ["Reviews", stats.reviews, null],
@@ -118,7 +118,7 @@ export default async function AdminPage() {
                     {review.comment && <p className="mt-1 whitespace-pre-line text-slate-700">{review.comment}</p>}
                     <p className="mt-1 text-xs text-slate-400">
                       {formatDate(review.updatedAt)} ·{" "}
-                      {review.isHidden ? "Hidden" : "Reported by shop"}
+                      {review.isHidden ? "Hidden" : "Reported by business"}
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

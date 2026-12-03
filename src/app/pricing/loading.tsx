@@ -3,8 +3,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 export default function PricingLoading() {
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10">
-      <Skeleton className="mx-auto h-10 w-64" />
-      <Skeleton className="mx-auto mt-3 h-5 w-80" />
+      <Skeleton className="mx-auto h-10 w-64 max-w-full" />
+      <Skeleton className="mx-auto mt-3 h-5 w-80 max-w-full" />
       <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="rounded-xl border border-slate-200 p-5 space-y-3">

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Anek_Devanagari, Anek_Latin } from "next/font/google";
 import { DevFeedback } from "@/components/DevFeedback";
 import { Feedback } from "@/components/dialogs";
 import { ServiceWorker } from "@/components/ServiceWorker";
@@ -7,9 +7,17 @@ import { SITE_NAME, siteUrl } from "@/lib/utils";
 import "./globals.css";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-const appFont = Geist({
-  subsets: ["latin"],
+// Anek (Ek Type, an Indian foundry): one family for headings and text. The Latin cut has the
+// width axis that headings are stretched with; the Devanagari cut draws Hindi names and text.
+const appFont = Anek_Latin({
+  subsets: ["latin", "latin-ext"],
+  axes: ["wdth"],
   variable: "--font-app",
+  display: "swap",
+});
+const appFontHindi = Anek_Devanagari({
+  subsets: ["devanagari"],
+  variable: "--font-app-hindi",
   display: "swap",
 });
 
@@ -35,14 +43,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#1B2340",
+  themeColor: "#FFFFFF",
   width: "device-width",
   initialScale: 1,
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${appFont.variable} h-full antialiased`}>
+    <html lang="en-IN" className={`${appFont.variable} ${appFontHindi.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col overflow-x-hidden">
         <SpeedInsights />
         {children}

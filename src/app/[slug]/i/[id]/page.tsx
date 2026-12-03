@@ -7,10 +7,9 @@ import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { items } from "@/db/schema";
-import { ItemCarousel } from "@/components/catalog/ItemCarousel";
+import { CardPhotos } from "@/components/catalog/CardPhotos";
 import { ItemAddToCart } from "@/components/catalog/ItemAddToCart";
 import { FloatingCart } from "@/components/catalog/FloatingCart";
-import { ShopToolbar } from "@/components/catalog/ShopToolbar";
 import { ReportButton } from "@/components/ReportButton";
 import { buttonVariants } from "@/components/ui/button";
 import { getBusinessType } from "@/lib/catalog-config";
@@ -75,9 +74,8 @@ export default async function ItemPage({ params }: Params) {
   const price = property ? listingPrice(item) : hassale ? formatPrice(deal) : formatPriceRange(span.min, span.max);
 
   return (
-    <div className="t-page flex flex-1 flex-col">
+    <div data-skin={theme.skin} data-mode={theme.dark ? "dark" : "light"} className="t-page flex flex-1 flex-col">
       <style>{`${themeCss(":root", theme, accent)}body{background:var(--t-bg)}`}</style>
-      <ShopToolbar />
 
       <main className="mx-auto w-full max-w-xl flex-1 px-4 py-4">
         <Link href={`/${shop.slug}`} className="inline-flex items-center gap-1.5 text-sm font-medium text-(--t-muted) hover:text-(--t-text)">
@@ -86,7 +84,7 @@ export default async function ItemPage({ params }: Params) {
 
         {item.imageUrls.length > 0 && (
           <div className="t-photo mt-3 aspect-4/3 w-full overflow-hidden bg-(--ps)">
-            <ItemCarousel urls={item.imageUrls} name={item.name} />
+            <CardPhotos urls={item.imageUrls} name={item.name} aspectRatio={4 / 3} sizes="(max-width: 640px) 100vw, 576px" />
           </div>
         )}
 

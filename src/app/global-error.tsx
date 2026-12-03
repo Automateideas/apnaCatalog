@@ -13,7 +13,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
           justifyContent: "center",
           fontFamily: "ui-sans-serif, system-ui, sans-serif",
           background: "#faf6ee",
-          color: "#1b2340",
+          color: "#2346E0",
           padding: 16,
         }}
       >
@@ -27,7 +27,7 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
             type="button"
             onClick={() => retry()}
             style={{
-              background: "#1b2340",
+              background: "#2346E0",
               color: "#fff",
               border: 0,
               borderRadius: 8,
