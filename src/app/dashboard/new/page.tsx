@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getShopByOwner, requireUser } from "@/lib/auth";
+import { getShopByOwner, getStaffShop, requireUser } from "@/lib/auth";
 import { hasPendingShop } from "@/lib/owner-change";
 import { siteUrl } from "@/lib/utils";
 import { OnboardingForm } from "./OnboardingForm";
@@ -7,6 +7,8 @@ import { OnboardingForm } from "./OnboardingForm";
 export default async function NewShopPage({ searchParams }: PageProps<"/dashboard/new">) {
   const user = await requireUser();
   if (await getShopByOwner(user.id)) redirect("/dashboard");
+  // An employee works on their employer's business.
+  if (await getStaffShop(user.email)) redirect("/dashboard/items");
   // A shop is waiting to be moved to this Google account: take it over instead of making a new one.
   const { fresh } = await searchParams;
   if (!fresh && (await hasPendingShop(user.email))) redirect("/dashboard/claim");

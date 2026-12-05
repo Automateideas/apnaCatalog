@@ -1,8 +1,8 @@
 import "server-only";
 import webpush from "web-push";
-import { inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { pushSubscriptions, user } from "@/db/schema";
+import { pushSubscriptions, shopMembers, user } from "@/db/schema";
 import { siteUrl } from "@/lib/utils";
 
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
@@ -56,6 +56,16 @@ export async function pushToUsers(userIds: string[], message: PushMessage): Prom
   } catch (error) {
     console.error("Push not sent", error);
   }
+}
+
+/** Login ids of a business's employees (Team page) who have logged in with a verified Google email. */
+export async function staffUserIds(shopId: string): Promise<string[]> {
+  const rows = await db
+    .select({ id: user.id })
+    .from(shopMembers)
+    .innerJoin(user, and(sql`lower(${user.email}) = ${shopMembers.email}`, eq(user.emailVerified, true)))
+    .where(eq(shopMembers.shopId, shopId));
+  return rows.map((r) => r.id);
 }
 
 /** Login ids of the Apnacatalog team (ADMIN_EMAILS). */

@@ -110,6 +110,13 @@ export const BUSINESS_TYPES: BusinessType[] = [
     ],
   },
   {
+    id: "electrical",
+    name: "Electrical shop",
+    emoji: "⚡",
+    layout: "list",
+    categories: ["Wires & cables", "Switches & sockets", "MCB & DB", "LED & lights", "Fans", "Fittings"],
+  },
+  {
     id: "hardware",
     name: "Hardware / Paint",
     emoji: "🔧",

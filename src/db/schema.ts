@@ -228,7 +228,27 @@ export const orders = pgTable(
   (t) => [index("orders_shop_idx").on(t.shopId, t.createdAt)],
 );
 
+/**
+ * Employees of a business. They log in with their own Google account and may manage only items
+ * and orders. Matched by the Google-verified email, so they can be added before they first log in.
+ */
+export const shopMembers = pgTable(
+  "shop_members",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    shopId: uuid("shop_id")
+      .notNull()
+      .references(() => shops.id, { onDelete: "cascade" }),
+    /** Lowercase Google email. One business per employee email. */
+    email: text("email").notNull(),
+    role: text("role").notNull().default("staff"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("shop_members_email_key").on(t.email), index("shop_members_shop_idx").on(t.shopId)],
+);
+
 export type Shop = typeof shops.$inferSelect;
+export type ShopMember = typeof shopMembers.$inferSelect;
 export type Category = typeof categories.$inferSelect;
 export type Item = typeof items.$inferSelect;
 export type Review = typeof reviews.$inferSelect;

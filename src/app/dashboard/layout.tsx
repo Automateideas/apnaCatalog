@@ -5,7 +5,7 @@ import { and, count, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { reports } from "@/db/schema";
 import { Logo } from "@/components/SiteChrome";
-import { getShopByOwner, isAdminEmail, requireUser } from "@/lib/auth";
+import { getShopAccess, isAdminEmail, requireUser } from "@/lib/auth";
 import { Icon } from "@/components/Icon";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { DashboardNav, DashboardSidebar } from "./DashboardNavClient";
@@ -22,8 +22,11 @@ export default async function DashboardLayout({
   children,
 }: LayoutProps<"/dashboard">) {
   const user = await requireUser();
-  const shop = await getShopByOwner(user.id);
-  const [{ unseen }] = shop
+  const access = await getShopAccess(user);
+  const shop = access?.shop ?? null;
+  // Employees see only items and orders: no notifications bell, no other tabs.
+  const staff = access?.role === "staff";
+  const [{ unseen }] = shop && !staff
     ? await db
         .select({ unseen: count() })
         .from(reports)
@@ -44,7 +47,7 @@ export default async function DashboardLayout({
                 Admin
               </Link>
             )}
-            {shop && (
+            {shop && !staff && (
               <Link
                 href="/dashboard/reports"
                 aria-label={unseen > 0 ? `Notifications, ${unseen} new` : "Notifications"}
@@ -81,7 +84,7 @@ export default async function DashboardLayout({
         {shop && (
           <div className="lg:hidden">
             <div className="mx-auto w-full max-w-7xl px-4 sm:px-6">
-              <DashboardNav />
+              <DashboardNav staff={staff} />
             </div>
           </div>
         )}
@@ -91,7 +94,7 @@ export default async function DashboardLayout({
         <div className="mx-auto flex w-full max-w-7xl flex-1 gap-0 px-4 sm:px-6">
           {shop && (
             <aside className="hidden w-56 shrink-0 pt-4 pr-4 lg:block">
-              <DashboardSidebar />
+              <DashboardSidebar staff={staff} />
             </aside>
           )}
           <main className="min-w-0 flex-1 py-4 sm:py-6 lg:pl-4">

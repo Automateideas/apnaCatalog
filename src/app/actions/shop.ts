@@ -9,7 +9,7 @@ import { count, eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { categories, shops, type BusinessHour } from "@/db/schema";
-import { getShopByOwner, requireUser } from "@/lib/auth";
+import { getShopByOwner, getStaffShop, requireUser } from "@/lib/auth";
 import {
   BUSINESS_TYPE_IDS,
   getBusinessType,
@@ -61,6 +61,7 @@ async function slugTaken(slug: string): Promise<boolean> {
 export async function createShop(input: z.input<typeof createSchema>): Promise<ActionResult> {
   const user = await requireUser();
   if (await getShopByOwner(user.id)) redirect("/dashboard");
+  if (await getStaffShop(user.email)) redirect("/dashboard/items");
 
   const parsed = createSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };

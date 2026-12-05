@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { getShopByOwner, getUser } from "@/lib/auth";
+import { getShopAccess, getUser } from "@/lib/auth";
 import { removeUnusedMedia } from "@/lib/media";
 import { deleteObjects, signedUploadUrl } from "@/lib/r2";
 import { mediaPathOf, mediaUrlOf } from "@/lib/media-url";
@@ -41,7 +41,8 @@ export async function signPhotoUpload(
 
   const { contentType, size, folder } = parsed.data;
   // "<shop-link>/<sub-folder>/<file>". Before the shop exists: "new/<login id>/<file>".
-  const shop = await getShopByOwner(user.id);
+  // Employees upload item photos into the business they work for.
+  const shop = (await getShopAccess(user))?.shop ?? null;
   const base = shop ? `${shop.slug}/${subFolder(folder)}` : `new/${user.id}`;
   const path = `${base}/${crypto.randomUUID()}.${TYPES[contentType]}`;
   try {
@@ -63,7 +64,7 @@ export async function discardPhotos(raw: unknown): Promise<void> {
   const user = await getUser();
   if (!user) return;
 
-  const shop = await getShopByOwner(user.id);
+  const shop = (await getShopAccess(user))?.shop ?? null;
   if (shop) {
     // Same checks as after a save: still-used photos stay.
     await removeUnusedMedia(shop.id, urls.data);

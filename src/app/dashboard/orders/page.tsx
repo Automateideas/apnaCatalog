@@ -2,14 +2,16 @@ import Link from "next/link";
 import { count, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { orders } from "@/db/schema";
-import { requireShop } from "@/lib/auth";
+import { requireShopAccess } from "@/lib/auth";
 import { FREE_ORDER_HISTORY, isPaid } from "@/lib/catalog-config";
 import { IconBadge } from "@/components/Icon";
+import { PushToggle } from "@/components/PushToggle";
 import { Card } from "@/components/ui/card";
 import { OrdersList } from "./OrdersList";
 
 export default async function OrdersPage() {
-  const { shop } = await requireShop();
+  const { shop, role } = await requireShopAccess();
+  const staff = role === "staff";
   const paid = isPaid(shop);
 
   const [rows, [{ total }]] = await Promise.all([
@@ -31,6 +33,9 @@ export default async function OrdersPage() {
         </p>
       </div>
 
+      {/* Employees cannot open the dashboard home, where the owner turns notifications on. */}
+      {staff && <PushToggle ordersOnly />}
+
       {rows.length === 0 ? (
         <Card className="px-6 py-12 text-center">
           <IconBadge name="receipt" />
@@ -46,9 +51,13 @@ export default async function OrdersPage() {
       {!paid && total > FREE_ORDER_HISTORY && (
         <p className="rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
           The free plan shows your last {FREE_ORDER_HISTORY} orders.{" "}
-          <Link href="/dashboard/plan" className="font-semibold underline">
-            Upgrade to see all {total}
-          </Link>
+          {staff ? (
+            <>Ask the owner to upgrade to see all {total}.</>
+          ) : (
+            <Link href="/dashboard/plan" className="font-semibold underline">
+              Upgrade to see all {total}
+            </Link>
+          )}
         </p>
       )}
     </div>

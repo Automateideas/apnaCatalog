@@ -1,9 +1,9 @@
 import "server-only";
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { eq, getTableColumns } from "drizzle-orm";
 import { db } from "@/db";
-import { shops, type Shop } from "@/db/schema";
+import { shopMembers, shops, type Shop } from "@/db/schema";
 import { headers } from "next/headers";
 import { auth, isAuthConfigured } from "@/lib/better-auth";
 
@@ -34,11 +34,45 @@ export const getShopByOwner = cache(async (ownerId: string): Promise<Shop | null
   return shop ?? null;
 });
 
-/** For dashboard pages: signed-in user plus their shop. Sends new users to onboarding. */
-export async function requireShop(): Promise<{ user: SessionUser; shop: Shop }> {
+/** The business this login works for as an employee (by its Google-verified email), if any. */
+export const getStaffShop = cache(async (email: string | null): Promise<Shop | null> => {
+  if (!email) return null;
+  const [row] = await db
+    .select(getTableColumns(shops))
+    .from(shopMembers)
+    .innerJoin(shops, eq(shops.id, shopMembers.shopId))
+    .where(eq(shopMembers.email, email.toLowerCase()))
+    .limit(1);
+  return row ?? null;
+});
+
+export type ShopRole = "owner" | "staff";
+
+/** The business this login can work on: its own (owner) or the one it is an employee of (staff). */
+export const getShopAccess = cache(
+  async (user: SessionUser): Promise<{ shop: Shop; role: ShopRole } | null> => {
+    const own = await getShopByOwner(user.id);
+    if (own) return { shop: own, role: "owner" };
+    const staff = await getStaffShop(user.email);
+    return staff ? { shop: staff, role: "staff" } : null;
+  },
+);
+
+/** Pages employees may open too (items, orders): the user, their business and their role. */
+export async function requireShopAccess(): Promise<{ user: SessionUser; shop: Shop; role: ShopRole }> {
   const user = await requireUser();
-  const shop = await getShopByOwner(user.id);
-  if (!shop) redirect("/dashboard/new");
+  const access = await getShopAccess(user);
+  if (!access) redirect("/dashboard/new");
+  return { user, ...access };
+}
+
+/**
+ * For owner-only dashboard pages: signed-in user plus their own business. Sends new users to
+ * onboarding and employees to the items page.
+ */
+export async function requireShop(): Promise<{ user: SessionUser; shop: Shop }> {
+  const { user, shop, role } = await requireShopAccess();
+  if (role !== "owner") redirect("/dashboard/items");
   return { user, shop };
 }
 

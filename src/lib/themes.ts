@@ -134,7 +134,7 @@ function ac(id: string, name: string, primary: string, dark: string, soft: strin
   look, a pattern or ornament, and how things move (src/components/catalog/skins.css).
 */
 const ALL_TYPES = [
-  "gift", "kirana", "clothing", "footwear", "jewellery", "electronics", "mobile", "hardware", "medical",
+  "gift", "kirana", "clothing", "footwear", "jewellery", "electronics", "mobile", "electrical", "hardware", "medical",
   "stationery", "sweets", "bakery", "restaurant", "cosmetics", "furniture", "toys", "property", "laundry", "other",
 ];
 
@@ -265,7 +265,7 @@ export const THEMES: Theme[] = [
   {
     id: "bazaar", name: "Bazaar", skin: "bazaar", pair: "bazaar-raat", level: "budget",
     tagline: "A painted signboard, sticker categories and big prices. Kirana and everyday shops.",
-    for: ["kirana", "stationery", "hardware", "laundry", "other", "medical", "sweets", "toys", "mobile"],
+    for: ["kirana", "stationery", "electrical", "hardware", "laundry", "other", "medical", "sweets", "toys", "mobile"],
     fonts: { heading: "teko", body: "anek" }, heading: { weight: 600, uppercase: true, tracking: "0.01em" },
     colors: { bg: "#fffdf5", surface: "#ffffff", text: "#161616", muted: "#5e5948", border: "#161616" },
     radius: { card: "12px", button: "10px", photo: "10px" }, card: "pop", header: "banner", items: "list", chips: "square", decor: "none",
@@ -279,7 +279,7 @@ export const THEMES: Theme[] = [
   {
     id: "bazaar-raat", name: "Bazaar Raat", skin: "bazaar", pair: "bazaar", level: "budget", dark: true,
     tagline: "The night market: neon signboard and a price list that pops.",
-    for: ["kirana", "stationery", "hardware", "laundry", "other", "medical", "sweets", "toys", "mobile"],
+    for: ["kirana", "stationery", "electrical", "hardware", "laundry", "other", "medical", "sweets", "toys", "mobile"],
     fonts: { heading: "teko", body: "anek" }, heading: { weight: 600, uppercase: true, tracking: "0.01em" },
     colors: { bg: "#101210", surface: "#1a1d1a", text: "#f3f1e6", muted: "#a8a898", border: "#3a3d36" },
     radius: { card: "12px", button: "10px", photo: "10px" }, card: "border", header: "hero", items: "list", chips: "square", decor: "none",
@@ -325,7 +325,7 @@ export const THEMES: Theme[] = [
   {
     id: "tech", name: "Tech", skin: "tech", pair: "tech-light", level: "standard", dark: true,
     tagline: "Dark glass, glowing edges and a bento grid. Mobiles, electronics and gadgets.",
-    for: ["electronics", "mobile", "hardware"],
+    for: ["electronics", "mobile", "electrical", "hardware"],
     fonts: { heading: "sora", body: "dmsans" }, heading: { weight: 800, tracking: "-0.03em" },
     colors: { bg: "#07090f", surface: "#0f1420", text: "#e8edf7", muted: "#8f9ab0", border: "#1f2738" },
     radius: { card: "20px", button: "14px", photo: "16px" }, card: "glow", header: "hero", items: "grid", chips: "pill", decor: "none",
@@ -339,7 +339,7 @@ export const THEMES: Theme[] = [
   {
     id: "tech-light", name: "Tech Studio", skin: "tech", pair: "tech", level: "standard",
     tagline: "Clean white studio with bright gradients. Phones, electronics and tools.",
-    for: ["electronics", "mobile", "hardware"],
+    for: ["electronics", "mobile", "electrical", "hardware"],
     fonts: { heading: "sora", body: "dmsans" }, heading: { weight: 800, tracking: "-0.03em" },
     colors: { bg: "#f3f5fa", surface: "#ffffff", text: "#0b1020", muted: "#556078", border: "#e1e6f0" },
     radius: { card: "20px", button: "14px", photo: "16px" }, card: "shadow", header: "split", items: "grid", chips: "pill", decor: "none",
@@ -531,6 +531,7 @@ const THEME_FOR_TYPE: Record<string, string> = {
   jewellery: "atelier",
   electronics: "tech",
   mobile: "tech",
+  electrical: "tech-light",
   hardware: "bazaar",
   medical: "care",
   stationery: "bazaar",

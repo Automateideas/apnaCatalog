@@ -6,7 +6,7 @@ import { and, count, eq, isNull } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { categories, items } from "@/db/schema";
-import { getShopByOwner, requireUser } from "@/lib/auth";
+import { getShopAccess, requireUser } from "@/lib/auth";
 import { INVITE_REWARD_ITEMS, itemLimitOf, planOf } from "@/lib/catalog-config";
 import { cleanDetails, isPropertyShop } from "@/lib/property";
 import { cleanItemFacts } from "@/lib/item-facts";
@@ -17,9 +17,10 @@ import { type ItemOption, MAX_ITEM_OPTIONS } from "@/lib/item-options";
 import { parseVideoUrl } from "@/lib/video";
 import { rupeesToPaise, type ActionResult } from "@/lib/utils";
 
+/** The business the user works on: their own, or as an employee (items are open to both). */
 async function myShop() {
   const user = await requireUser();
-  const shop = await getShopByOwner(user.id);
+  const shop = (await getShopAccess(user))?.shop ?? null;
   return { user, shop };
 }
 

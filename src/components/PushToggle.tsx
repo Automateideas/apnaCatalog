@@ -22,7 +22,7 @@ function keyBytes(base64: string): Uint8Array<ArrayBuffer> {
 type State = "loading" | "unsupported" | "blocked" | "off" | "on";
 
 /** "Turn on notifications" for new orders and reports, in this browser. */
-export function PushToggle() {
+export function PushToggle({ ordersOnly = false }: { ordersOnly?: boolean }) {
   const [state, setState] = useState<State>("loading");
   const [pending, startTransition] = useTransition();
 
@@ -94,7 +94,11 @@ export function PushToggle() {
       {state === "on" ? <BellRing className="size-5 text-emerald-600" /> : <BellOff className="size-5 text-slate-500" />}
       <div className="min-w-0 flex-1">
         <p className="font-semibold text-slate-900">
-          {state === "on" ? "Notifications are on" : "Get notified of new orders and reports"}
+          {state === "on"
+            ? "Notifications are on"
+            : ordersOnly
+              ? "Get notified of new orders"
+              : "Get notified of new orders and reports"}
         </p>
         <p className="text-sm text-slate-600">
           {state === "unsupported"

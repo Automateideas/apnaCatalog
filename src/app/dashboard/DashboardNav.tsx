@@ -11,33 +11,38 @@ import {
   Palette,
   ShoppingCart,
   Store,
+  Users,
 } from "lucide-react";
 import { cx } from "@/lib/utils";
 
 const TABS = [
   { href: "/dashboard", label: "Home", icon: Home },
-  { href: "/dashboard/items", label: "Items", icon: Package },
-  { href: "/dashboard/orders", label: "Orders", icon: ShoppingCart },
+  { href: "/dashboard/items", label: "Items", icon: Package, staff: true },
+  { href: "/dashboard/orders", label: "Orders", icon: ShoppingCart, staff: true },
   { href: "/dashboard/reviews", label: "Reviews", icon: MessageSquare },
   { href: "/dashboard/shop", label: "Business details", icon: Store },
   { href: "/dashboard/theme", label: "Theme", icon: Palette },
   { href: "/dashboard/analytics", label: "Analytics", icon: BarChart3 },
+  { href: "/dashboard/team", label: "Team", icon: Users },
   { href: "/dashboard/plan", label: "Plan", icon: CreditCard },
 ];
+
+/** Employees see only the pages they may use (items and orders). */
+const tabsFor = (staff: boolean) => (staff ? TABS.filter((t) => t.staff) : TABS);
 
 function isActive(pathname: string | null, href: string) {
   return href === "/dashboard" ? pathname === href : (pathname?.startsWith(href) ?? false);
 }
 
 /** Horizontal scrollable tabs for mobile/tablet (below header). */
-export function DashboardNav() {
+export function DashboardNav({ staff = false }: { staff?: boolean }) {
   const pathname = usePathname();
   return (
     <nav
       aria-label="Dashboard"
       className="no-scrollbar flex w-full gap-1.5 overflow-x-auto py-2.5 lg:hidden"
     >
-      {TABS.map((tab) => (
+      {tabsFor(staff).map((tab) => (
         <Link
           key={tab.href}
           href={tab.href}
@@ -57,11 +62,11 @@ export function DashboardNav() {
 }
 
 /** Vertical sidebar nav for desktop. */
-export function DashboardSidebar() {
+export function DashboardSidebar({ staff = false }: { staff?: boolean }) {
   const pathname = usePathname();
   return (
     <nav aria-label="Dashboard" className="flex flex-col gap-1 py-2">
-      {TABS.map((tab) => {
+      {tabsFor(staff).map((tab) => {
         const Icon = tab.icon;
         const active = isActive(pathname, tab.href);
         return (

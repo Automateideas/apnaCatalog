@@ -6,9 +6,9 @@ import { and, count, eq, gte, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
 import { items, orders, shops, type OrderLine } from "@/db/schema";
-import { requireShop } from "@/lib/auth";
+import { requireShopAccess } from "@/lib/auth";
 import { formatPriceRange, payPriceOf } from "@/lib/item-options";
-import { pushToUsers } from "@/lib/push";
+import { pushToUsers, staffUserIds } from "@/lib/push";
 import { siteUrl, waLink, type ActionResult } from "@/lib/utils";
 
 const ORDER_STATUSES = ["pending", "confirmed", "delivered", "cancelled"] as const;
@@ -187,8 +187,10 @@ export async function createOrder(
   ].join("\n");
 
   // A phone notification too, in case the WhatsApp message is not sent or not seen.
+  // The owner and the business's employees (Team page) get it.
   const pieces = lines.reduce((n, l) => n + l.qty, 0);
-  await pushToUsers([shop.ownerId], {
+  const staff = await staffUserIds(shop.id).catch(() => []);
+  await pushToUsers([shop.ownerId, ...staff], {
     title: `New order: ${formatPriceRange(total, maxTotal)}`,
     body: `${pieces} ${pieces === 1 ? "item" : "items"}${data.name ? ` from ${data.name}` : ""}. Tap to see the order.`,
     url: `/o/${id}`,
@@ -203,7 +205,7 @@ export async function updateOrderStatus(
   status: OrderStatus,
 ): Promise<ActionResult<null>> {
   if (!ORDER_STATUSES.includes(status)) return { ok: false, error: "Invalid status." };
-  const { shop } = await requireShop();
+  const { shop } = await requireShopAccess();
   const [row] = await db
     .select({ id: orders.id })
     .from(orders)
@@ -218,7 +220,7 @@ export async function updateOrderNote(
   orderId: string,
   shopNote: string,
 ): Promise<ActionResult<null>> {
-  const { shop } = await requireShop();
+  const { shop } = await requireShopAccess();
   const [row] = await db
     .select({ id: orders.id })
     .from(orders)
