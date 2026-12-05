@@ -9,7 +9,8 @@ import { ShopPhotos } from "@/components/catalog/ShopPhotos";
 import { ShopPageTabs, type ShopTab } from "@/components/catalog/ShopPageTabs";
 import { NewArrivals } from "@/components/catalog/NewArrivals";
 import { ReportButton } from "@/components/ReportButton";
-import { InstallHint } from "@/components/InstallHint";
+import { InstallButton } from "@/components/InstallButton";
+import { LogoMark } from "@/components/LogoMark";
 import { ratingOf, Stars } from "@/components/Stars";
 import { getBusinessType, isPaid } from "@/lib/catalog-config";
 import { isOpenNow, weeklySchedule } from "@/lib/business-hours";
@@ -157,6 +158,8 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[sl
     "border-(--t-border) bg-(--t-surface) text-(--t-text) hover:bg-(--ps)",
     overlap && "shadow-md",
   );
+  // From sm up the top navbar (ShopPageTabs) has the Install button.
+  const phoneOnly = "sm:hidden";
 
   const waHref = waLink(
     shop.whatsapp,
@@ -173,18 +176,33 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[sl
       )
     : null;
 
+  const showBrand = !(paid && shop.hideBranding);
+
   const homeContent = (
     <>
-      <ShopHeader
-        theme={theme}
-        name={shop.name}
-        logoUrl={shop.logoUrl}
-        subtitle={`${type.name}, ${shop.city}`}
-        description={shop.description}
-        rating={rating}
-        ratingCount={shop.ratingCount}
-        coverUrl={shop.shopPhotoUrls[0] ?? null}
-      />
+      <div className="relative">
+        <ShopHeader
+          theme={theme}
+          name={shop.name}
+          logoUrl={shop.logoUrl}
+          subtitle={`${type.name}, ${shop.city}`}
+          description={shop.description}
+          rating={rating}
+          ratingCount={shop.ratingCount}
+          coverUrl={shop.shopPhotoUrls[0] ?? null}
+        />
+        {/* Phones have no top navbar, so the way to the Apnacatalog home page sits in the header.
+            Top right: some themes put the business's own logo top left. */}
+        {showBrand && (
+          <Link
+            href="/"
+            aria-label={`${SITE_NAME} home: more businesses`}
+            className="no-print absolute top-3 right-3 z-20 rounded-[9px] shadow-md ring-2 ring-white/80 sm:hidden"
+          >
+            <LogoMark className="block size-8" />
+          </Link>
+        )}
+      </div>
       <div className="mx-auto w-full max-w-screen-2xl px-4 pb-10 sm:px-6">
         <div
           data-part="actions"
@@ -237,6 +255,10 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[sl
               <Icon name="pin" /> Directions
             </a>
           )}
+          <InstallButton
+            name={shop.name}
+            className={buttonVariants({ variant: "outline", className: cx(outline, phoneOnly) })}
+          />
         </div>
 
         {(shop.instagram ||
@@ -396,7 +418,6 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[sl
           </p>
         )}
 
-        <InstallHint name={shop.name} />
 
         {/* Jewellery prices follow the gold rate; say so, as a jeweller would. */}
         {theme.skin === "atelier" && shop.businessType === "jewellery" && (
@@ -539,28 +560,36 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[sl
         logoUrl={shop.logoUrl}
         accentColor={accent.primary}
         waHref={waHref}
-        phone={callNumber}
-        directionsUrl={directions}
         hasReviews={reviewRows.length > 0}
+        showBrand={showBrand}
         initialTab={tabFrom((await searchParams).tab)}
         homeContent={homeContent}
         catalogContent={catalogContent}
         reviewsContent={reviewsContent}
       />
 
-      {!(paid && shop.hideBranding) && (
-        <footer className="no-print border-t border-(--t-border) bg-(--t-surface) py-4 text-center text-sm text-(--t-muted)">
-          Catalog made with{" "}
+      {showBrand && (
+        // pb-20 on phones keeps it clear of the fixed bottom navbar.
+        <footer className="no-print border-t border-(--t-border) bg-(--t-surface) pt-4 pb-20 text-center text-sm text-(--t-muted) sm:pb-4">
           <Link
             href="/"
-            className="font-semibold text-(--t-text) hover:underline"
+            className="mb-2 inline-flex items-center gap-2 rounded-full border border-(--t-border) px-3 py-1.5 font-medium text-(--t-text) hover:bg-(--ps)"
           >
-            {SITE_NAME}
+            <LogoMark className="size-5" /> Browse more businesses on {SITE_NAME}
           </Link>
-          .{" "}
-          <Link href="/login" className="underline">
-            Create yours free
-          </Link>
+          <p>
+            Catalog made with{" "}
+            <Link
+              href="/"
+              className="font-semibold text-(--t-text) hover:underline"
+            >
+              {SITE_NAME}
+            </Link>
+            .{" "}
+            <Link href="/login" className="underline">
+              Create yours free
+            </Link>
+          </p>
         </footer>
       )}
     </div>

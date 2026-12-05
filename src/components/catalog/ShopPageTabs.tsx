@@ -1,10 +1,13 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { Home, ShoppingBag, Star, Phone, MapPin, Heart } from "lucide-react";
+import { Home, ShoppingBag, Star, Heart } from "lucide-react";
 import { Avatar } from "@/components/Avatar";
+import Link from "next/link";
+import { InstallButton } from "@/components/InstallButton";
+import { LogoMark } from "@/components/LogoMark";
 import { useStored } from "@/lib/use-stored";
-import { cx } from "@/lib/utils";
+import { cx, SITE_NAME } from "@/lib/utils";
 import { CATALOG_EVENT, type CatalogRequest } from "./catalog-events";
 
 const WaIcon = ({ className, white }: { className?: string; white?: boolean }) =>
@@ -24,9 +27,9 @@ type Props = {
   logoUrl: string | null;
   accentColor: string;
   waHref: string;
-  phone: string | null;
-  directionsUrl: string | null;
   hasReviews: boolean;
+  /** False when the business paid to hide the Apnacatalog name: no link to the Apnacatalog home page. */
+  showBrand: boolean;
   /** The tab from the link (?tab=catalog), read on the server so the page opens on it without a jump. */
   initialTab: ShopTab;
   homeContent: ReactNode;
@@ -46,9 +49,8 @@ export function ShopPageTabs({
   logoUrl,
   accentColor,
   waHref,
-  phone,
-  directionsUrl,
   hasReviews,
+  showBrand,
   initialTab,
   homeContent,
   catalogContent,
@@ -110,6 +112,17 @@ export function ShopPageTabs({
       {/* ── Desktop: sticky top navbar ── */}
       <nav data-part="top-nav" className="no-print sticky top-0 z-40 hidden border-b border-(--t-border) bg-(--t-surface)/95 backdrop-blur sm:block">
         <div className="mx-auto flex h-14 w-full max-w-screen-2xl items-center gap-6 px-4 sm:px-6">
+          {showBrand && (
+            <Link
+              href="/"
+              aria-label={`${SITE_NAME} home: more businesses`}
+              title={`${SITE_NAME}: more businesses`}
+              className="-mr-3 flex shrink-0 items-center gap-3 rounded-lg"
+            >
+              <LogoMark className="size-7" />
+              <span className="h-6 w-px bg-(--t-border)" aria-hidden="true" />
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => switchTab("home")}
@@ -173,35 +186,11 @@ export function ShopPageTabs({
                 </span>
               )}
             </button>
-            <span className="mx-0.5 h-5 w-px bg-(--t-border)" />
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#128c4a] px-3 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-[#0e733c]"
-            >
-              <WaIcon className="size-3.5" white /> WhatsApp
-            </a>
-            {phone && (
-              <a
-                href={`tel:+91${phone}`}
-                className="rounded-lg p-2 text-(--t-muted) transition-colors hover:bg-(--ps) hover:text-(--t-text)"
-                aria-label="Call"
-              >
-                <Phone className="size-4" />
-              </a>
-            )}
-            {directionsUrl && (
-              <a
-                href={directionsUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-lg p-2 text-(--t-muted) transition-colors hover:bg-(--ps) hover:text-(--t-text)"
-                aria-label="Directions"
-              >
-                <MapPin className="size-4" />
-              </a>
-            )}
+            <InstallButton
+              name={name}
+              label="Install"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-(--t-muted) transition-colors hover:bg-(--ps) hover:text-(--t-text)"
+            />
           </div>
         </div>
       </nav>

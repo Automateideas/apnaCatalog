@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Loader2, LocateFixed, MapPin, X } from "lucide-react";
 import { toast } from "sonner";
 
@@ -11,7 +11,6 @@ import {
   currentPosition,
   formatMeters,
   formatRoad,
-  locationAllowed,
   locationError,
   type Road,
   roadDistancesAuto,
@@ -62,19 +61,6 @@ export function NearbyShops({
     // If Mapbox fails, the straight-line distance simply stays.
     setRoads(await roadDistancesAuto(from, result.shops.map((s) => ({ ...s, id: s.slug }))));
   };
-
-  // If the customer already allowed location before, show nearby shops straight away.
-  useEffect(() => {
-    let cancelled = false;
-    locationAllowed().then((ok) => {
-      if (ok && !cancelled) start();
-    });
-    return () => {
-      cancelled = true;
-    };
-    // Runs once per filter change; start() reads the latest filters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [type, q]);
 
   const sorted = [...list].sort(
     (a, b) => (roads.get(a.slug)?.meters ?? a.meters) - (roads.get(b.slug)?.meters ?? b.meters),

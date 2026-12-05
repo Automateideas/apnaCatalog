@@ -94,12 +94,3 @@ export function locationError(error: unknown) {
     ? "Location is blocked. Allow location for this site in your browser settings, then try again."
     : "Could not get your location. Turn on location (GPS) and try again.";
 }
-
-/** True when the customer already allowed location for this site, so asking again shows no popup. */
-export async function locationAllowed() {
-  try {
-    return (await navigator.permissions?.query({ name: "geolocation" }))?.state === "granted";
-  } catch {
-    return false;
-  }
-}

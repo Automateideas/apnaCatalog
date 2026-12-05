@@ -1,13 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Loader2, LocateFixed, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import {
   currentPosition,
   formatMeters,
   formatRoad,
-  locationAllowed,
   locationError,
   type Road,
   roadDistancesAuto,
@@ -15,8 +14,8 @@ import {
 } from "@/lib/distance";
 
 /**
- * How far the shop is from the customer. Shows by itself when the customer already allowed
- * location; otherwise a small "How far is it?" link asks first, so no popup appears on page load.
+ * How far the shop is from the customer. Location is used only after a tap on "How far is it?",
+ * never on its own, even when the customer allowed location before.
  */
 export function ShopDistance({ lat, lng, directions }: { lat: number; lng: number; directions: string | null }) {
   const [state, setState] = useState<"off" | "locating" | "on">("off");
@@ -39,17 +38,6 @@ export function ShopDistance({ lat, lng, directions }: { lat: number; lng: numbe
     const roads = await roadDistancesAuto(from, [{ id: "shop", lat, lng, meters }]);
     setRoad(roads.get("shop") ?? null);
   };
-
-  useEffect(() => {
-    let cancelled = false;
-    locationAllowed().then((ok) => {
-      if (ok && !cancelled) start();
-    });
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lat, lng]);
 
   if (state !== "on") {
     return (
