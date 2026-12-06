@@ -5,7 +5,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { DarkModeToggle } from "@/components/DarkModeToggle";
-import { cx } from "@/lib/utils";
+import { InstallButton } from "@/components/InstallButton";
+import { cx, SITE_NAME } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 
@@ -56,6 +57,7 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
             Log in
           </Link>
         )}
+        <InstallButton name={SITE_NAME} className={buttonVariants({ variant: "outline", size: "sm" })} />
         <Link href={cta.href} className={buttonVariants({ size: "sm" })}>
           {cta.label}
         </Link>
@@ -98,6 +100,7 @@ export function SiteNav({ signedIn }: { signedIn: boolean }) {
             >
               {cta.label}
             </Link>
+            <InstallButton name={SITE_NAME} className={buttonVariants({ variant: "outline", className: "mx-3 mt-2" })} />
             {signedIn && <LogoutButton className="mx-3 mt-2" />}
             <div className="mt-2 flex items-center justify-between border-t border-slate-100 px-3 pt-2 text-base font-medium text-slate-700">
               Dark mode
