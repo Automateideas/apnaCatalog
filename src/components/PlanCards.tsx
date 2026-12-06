@@ -14,7 +14,7 @@ export function planFeatures(plan: Plan): string[] {
     `${plan.photos} photos per item`,
     plan.id === "free" ? `Last ${FREE_ORDER_HISTORY} orders` : "All orders",
     plan.hideBranding ? `Hide "Made with ${SITE_NAME}"` : `"Made with ${SITE_NAME}" shown`,
-    ...(plan.featured ? ["Featured on the home page, shown first"] : []),
+    ...(plan.featured ? ["Featured in the business directory, shown first"] : []),
     "WhatsApp orders, reviews, QR code, all themes",
   ];
 }

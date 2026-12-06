@@ -731,7 +731,7 @@ export function ItemsManager({
                     />
                     <p id="item-clearance-hint" className="mt-1 text-xs text-slate-500">
                       Stock not selling for a while? Set a clearance price. Customers pay this price, and the
-                      item shows in the &quot;Clearance&quot; section on the home page and your catalog page.
+                      item shows in the &quot;Clearance&quot; section of the business directory and your catalog page.
                       Clear it to end the clearance.
                     </p>
                   </div>

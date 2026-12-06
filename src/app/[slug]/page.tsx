@@ -195,8 +195,8 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[sl
             Top right: some themes put the business's own logo top left. */}
         {showBrand && (
           <Link
-            href="/"
-            aria-label={`${SITE_NAME} home: more businesses`}
+            href="/business"
+            aria-label={`More businesses on ${SITE_NAME}`}
             className="no-print absolute top-3 right-3 z-20 rounded-[9px] shadow-md ring-2 ring-white/80 sm:hidden"
           >
             <LogoMark className="block size-8" />
@@ -572,7 +572,7 @@ export default async function ShopPage({ params, searchParams }: PageProps<"/[sl
         // pb-20 on phones keeps it clear of the fixed bottom navbar.
         <footer className="no-print border-t border-(--t-border) bg-(--t-surface) pt-4 pb-20 text-center text-sm text-(--t-muted) sm:pb-4">
           <Link
-            href="/"
+            href="/business"
             className="mb-2 inline-flex items-center gap-2 rounded-full border border-(--t-border) px-3 py-1.5 font-medium text-(--t-text) hover:bg-(--ps)"
           >
             <LogoMark className="size-5" /> Browse more businesses on {SITE_NAME}

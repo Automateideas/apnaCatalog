@@ -18,7 +18,12 @@ import { cx } from "@/lib/utils";
 const TABS = [
   { href: "/dashboard", label: "Home", icon: Home },
   { href: "/dashboard/items", label: "Items", icon: Package, staff: true },
-  { href: "/dashboard/orders", label: "Orders", icon: ShoppingCart, staff: true },
+  {
+    href: "/dashboard/orders",
+    label: "Orders",
+    icon: ShoppingCart,
+    staff: true,
+  },
   { href: "/dashboard/reviews", label: "Reviews", icon: MessageSquare },
   { href: "/dashboard/shop", label: "Business details", icon: Store },
   { href: "/dashboard/theme", label: "Theme", icon: Palette },
@@ -28,10 +33,13 @@ const TABS = [
 ];
 
 /** Employees see only the pages they may use (items and orders). */
-const tabsFor = (staff: boolean) => (staff ? TABS.filter((t) => t.staff) : TABS);
+const tabsFor = (staff: boolean) =>
+  staff ? TABS.filter((t) => t.staff) : TABS;
 
 function isActive(pathname: string | null, href: string) {
-  return href === "/dashboard" ? pathname === href : (pathname?.startsWith(href) ?? false);
+  return href === "/dashboard"
+    ? pathname === href
+    : (pathname?.startsWith(href) ?? false);
 }
 
 /** Horizontal scrollable tabs for mobile/tablet (below header). */
@@ -81,7 +89,7 @@ export function DashboardSidebar({ staff = false }: { staff?: boolean }) {
                 : "text-muted-foreground hover:bg-white/70 hover:text-ink dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100",
             )}
           >
-            <Icon className="size-[18px] shrink-0" />
+            <Icon className="size-4.5 shrink-0" />
             {tab.label}
           </Link>
         );

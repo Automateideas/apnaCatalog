@@ -100,7 +100,7 @@ export function NearbyShops({
           </p>
           {detectedCity && (
             <a
-              href={`/?city=${encodeURIComponent(detectedCity.citySlug)}`}
+              href={`/business?city=${encodeURIComponent(detectedCity.citySlug)}`}
               className="mt-2 inline-block font-semibold text-brand hover:underline"
             >
               See all in {detectedCity.city}

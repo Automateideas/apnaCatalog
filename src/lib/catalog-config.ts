@@ -397,6 +397,8 @@ export const RESERVED_SLUGS = new Set([
   "plans",
   "shop",
   "shops",
+  "business",
+  "businesses",
   "city",
   "cities",
   "search",

@@ -146,7 +146,7 @@ export default async function DashboardHome({ searchParams }: PageProps<"/dashbo
         <Card className="divide-y divide-slate-100 overflow-hidden p-0">
           {!listed && (
             <div className="p-4 sm:p-5">
-              <h2 className="font-bold text-slate-900">Get listed on the home page</h2>
+              <h2 className="font-bold text-slate-900">Get listed in the business directory</h2>
               <p className="mt-1 text-sm text-slate-500">
                 Your link already works. Finish these steps to also appear in the city listing.
               </p>
