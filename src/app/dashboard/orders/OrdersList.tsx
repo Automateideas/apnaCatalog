@@ -2,11 +2,13 @@
 
 import { useState, useTransition, useRef } from "react";
 import Link from "next/link";
-import { Phone, StickyNote, Check } from "lucide-react";
+import { Phone, StickyNote, Check, Pencil } from "lucide-react";
 import { updateOrderStatus, updateOrderNote, type OrderStatus } from "@/app/actions/orders";
 import { formatPriceRange, maxTotalOf } from "@/lib/item-options";
 import { formatDateTime } from "@/lib/utils";
 import type { OrderLine } from "@/db/schema";
+import { OrderEditor } from "./OrderEditor";
+import { SendOrderWhatsApp } from "./SendOrderWhatsApp";
 
 const STATUSES = [
   { value: "all", label: "All" },
@@ -79,10 +81,11 @@ function NoteEditor({ orderId, initial }: { orderId: string; initial: string | n
   );
 }
 
-export function OrdersList({ orders: initial }: { orders: Order[] }) {
+export function OrdersList({ orders: initial, shopName }: { orders: Order[]; shopName: string }) {
   const [orders, setOrders] = useState(initial);
   const [filter, setFilter] = useState("all");
   const [pending, startTransition] = useTransition();
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const filtered = filter === "all" ? orders : orders.filter((o) => o.status === filter);
 
@@ -188,6 +191,44 @@ export function OrdersList({ orders: initial }: { orders: Order[] }) {
                     ))}
                 </div>
               </div>
+
+              {/* Edit order lines */}
+              {editingId !== order.id && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {order.status !== "delivered" && order.status !== "cancelled" && (
+                    <button
+                      type="button"
+                      onClick={() => setEditingId(order.id)}
+                      className="inline-flex items-center gap-1 rounded-md border border-slate-200 px-2 py-0.5 text-xs text-slate-600 hover:bg-slate-50"
+                    >
+                      <Pencil className="size-3" /> Edit items
+                    </button>
+                  )}
+                  {order.customerPhone && (
+                    <SendOrderWhatsApp
+                      shopName={shopName}
+                      orderId={order.id}
+                      customerName={order.customerName}
+                      customerPhone={order.customerPhone}
+                      lines={order.lines}
+                      total={order.total}
+                    />
+                  )}
+                </div>
+              )}
+              {editingId === order.id && (
+                <OrderEditor
+                  orderId={order.id}
+                  lines={order.lines}
+                  onSave={(lines, total) => {
+                    setOrders((prev) =>
+                      prev.map((o) => (o.id === order.id ? { ...o, lines, total } : o)),
+                    );
+                    setEditingId(null);
+                  }}
+                  onCancel={() => setEditingId(null)}
+                />
+              )}
 
               {/* Shop note */}
               <NoteEditor orderId={order.id} initial={order.shopNote} />

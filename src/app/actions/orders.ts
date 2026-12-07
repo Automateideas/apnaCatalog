@@ -230,3 +230,52 @@ export async function updateOrderNote(
   await db.update(orders).set({ shopNote: shopNote.trim() || null }).where(eq(orders.id, orderId));
   return { ok: true, data: null };
 }
+
+const editLinesSchema = z.object({
+  orderId: z.string().max(20),
+  lines: z
+    .array(
+      z.object({
+        itemId: z.string().max(60),
+        name: z.string().max(120),
+        unit: z.string().max(30).nullable(),
+        qty: z.number().int().min(1).max(999),
+        price: z.number().int().min(0),
+        option: z.string().max(60).nullable().optional(),
+        maxPrice: z.number().int().nullable().optional(),
+      }),
+    )
+    .min(1, "Order must have at least one item.")
+    .max(100),
+});
+
+export async function updateOrderLines(
+  input: z.input<typeof editLinesSchema>,
+): Promise<ActionResult<{ total: number }>> {
+  const parsed = editLinesSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
+  const { orderId, lines } = parsed.data;
+
+  const { shop } = await requireShopAccess();
+  const [row] = await db
+    .select({ id: orders.id, status: orders.status })
+    .from(orders)
+    .where(and(eq(orders.id, orderId), eq(orders.shopId, shop.id)))
+    .limit(1);
+  if (!row) return { ok: false, error: "Order not found." };
+  if (row.status === "delivered" || row.status === "cancelled") {
+    return { ok: false, error: "Cannot edit a delivered or cancelled order." };
+  }
+
+  const total = lines.reduce((sum, l) => sum + l.price * l.qty, 0);
+  if (total > MAX_TOTAL_PAISE) {
+    return { ok: false, error: "Order total is too large." };
+  }
+
+  await db
+    .update(orders)
+    .set({ lines: lines as OrderLine[], total })
+    .where(eq(orders.id, orderId));
+
+  return { ok: true, data: { total } };
+}

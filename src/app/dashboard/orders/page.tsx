@@ -45,7 +45,7 @@ export default async function OrdersPage() {
           </p>
         </Card>
       ) : (
-        <OrdersList orders={rows} />
+        <OrdersList orders={rows} shopName={shop.name} />
       )}
 
       {!paid && total > FREE_ORDER_HISTORY && (

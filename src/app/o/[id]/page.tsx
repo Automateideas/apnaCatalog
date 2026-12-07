@@ -7,6 +7,9 @@ import { orders, shops } from "@/db/schema";
 import { PrintButton } from "@/components/PrintButton";
 import { formatPriceRange, maxTotalOf } from "@/lib/item-options";
 import { formatDateTime, SITE_NAME } from "@/lib/utils";
+import { getShopAccess, getUser } from "@/lib/auth";
+import { EditOrderButton } from "./EditOrderButton";
+import { SendOrderWhatsApp } from "@/app/dashboard/orders/SendOrderWhatsApp";
 import { Card } from "@/components/ui/card";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -38,6 +41,12 @@ export default async function OrderPage({ params }: PageProps<"/o/[id]">) {
   if (!row) notFound();
 
   const { order } = row;
+
+  // Only this business's owner or staff may edit, and only while the order is still open.
+  const user = await getUser();
+  const access = user ? await getShopAccess(user) : null;
+  const canEdit =
+    access?.shop.id === order.shopId && order.status !== "delivered" && order.status !== "cancelled";
 
   return (
     <main className="mx-auto w-full max-w-2xl flex-1 px-4 py-6 sm:px-6">
@@ -124,7 +133,19 @@ export default async function OrderPage({ params }: PageProps<"/o/[id]">) {
         </p>
       </Card>
 
-      <div className="no-print mt-4 flex flex-col gap-2 sm:flex-row">
+      <div className="no-print mt-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        {canEdit && <EditOrderButton orderId={order.id} lines={order.lines} />}
+        {access?.shop.id === order.shopId && order.customerPhone && (
+          <SendOrderWhatsApp
+            shopName={row.shopName}
+            orderId={order.id}
+            customerName={order.customerName}
+            customerPhone={order.customerPhone}
+            lines={order.lines}
+            total={order.total}
+            className="h-9 px-4 text-sm"
+          />
+        )}
         <PrintButton>Save as PDF / Print</PrintButton>
         <Link href={`/${row.shopSlug}`} className={buttonVariants({ variant: "outline" })}>
           Back to {row.shopName}
