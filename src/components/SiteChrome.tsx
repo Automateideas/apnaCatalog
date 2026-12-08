@@ -2,7 +2,8 @@ import Link from "next/link";
 import { SITE_NAME } from "@/lib/utils";
 import { DarkModeToggle } from "@/components/DarkModeToggle";
 
-import { SiteNav } from "@/components/SiteNav";
+import { SiteNav, SiteNavAuto } from "@/components/SiteNav";
+import { ForBusinessesLink } from "@/components/StartLink";
 
 import { LogoMark } from "@/components/LogoMark";
 
@@ -35,7 +36,8 @@ export function Logo({
   );
 }
 
-export function SiteHeader({ signedIn }: { signedIn: boolean }) {
+/** Leave signedIn out on cached pages: the browser then asks whether the visitor is signed in. */
+export function SiteHeader({ signedIn }: { signedIn?: boolean }) {
   return (
     <header className="sticky top-0 z-30 border-b border-border/70 bg-white/95 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:h-18">
@@ -45,7 +47,7 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
           <div className="hidden md:block">
             <DarkModeToggle />
           </div>
-          <SiteNav signedIn={signedIn} />
+          {signedIn === undefined ? <SiteNavAuto /> : <SiteNav signedIn={signedIn} />}
         </div>
       </div>
     </header>
@@ -56,19 +58,14 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
  * Header of the business directory (/business), for customers: no sign-up or login push, just
  * the logo (back to the list) and one quiet link for business owners.
  */
-export function CustomerHeader({ signedIn }: { signedIn: boolean }) {
+export function CustomerHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-border/70 bg-white/95 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95">
       <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-2 px-4 sm:px-6 lg:h-16">
         <Logo href="/business" className="shrink-0" />
         <div className="flex items-center gap-1">
           <DarkModeToggle />
-          <Link
-            href={signedIn ? "/dashboard" : "/"}
-            className="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100"
-          >
-            {signedIn ? "Dashboard" : "For businesses"}
-          </Link>
+          <ForBusinessesLink className="rounded-lg px-2.5 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-slate-100" />
         </div>
       </div>
     </header>

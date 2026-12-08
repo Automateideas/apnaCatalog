@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { getUser } from "@/lib/auth";
+import { PlanLink } from "@/components/PlanLink";
 import { PLANS } from "@/lib/catalog-config";
 import { SITE_NAME } from "@/lib/utils";
 import { PlanCards } from "@/components/PlanCards";
@@ -20,13 +19,12 @@ const FAQ: [string, string][] = [
   ["Do customers pay anything?", "No. Customers see your catalog and send orders on WhatsApp for free."],
 ];
 
-export default async function PricingPage() {
-  const user = await getUser();
-  const start = user ? "/dashboard/plan" : "/login";
+/** Static HTML, the same for everyone; the buttons learn in the browser whether you are signed in. */
+export default function PricingPage() {
 
   return (
     <>
-      <SiteHeader signedIn={Boolean(user)} />
+      <SiteHeader />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10 sm:px-6">
         <h1 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">Simple prices for every business</h1>
         <p className="mt-2 max-w-2xl text-lg text-slate-600">
@@ -36,12 +34,11 @@ export default async function PricingPage() {
         <div className="mt-8">
           <PlanCards
             action={(plan) => (
-              <Link
-                href={start}
+              <PlanLink
+                free={plan.id === "free"}
+                planName={plan.name}
                 className={buttonVariants({ variant: plan.id === "free" ? "outline" : "default", className: "mt-4" })}
-              >
-                {plan.id === "free" ? "Start free" : user ? `Choose ${plan.name}` : "Start free, upgrade anytime"}
-              </Link>
+              />
             )}
           />
         </div>

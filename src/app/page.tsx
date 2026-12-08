@@ -12,13 +12,17 @@ import { isDbConfigured } from "@/db";
 import { HeroPhone } from "@/components/HeroPhone";
 import { ShopList } from "@/components/ShopList";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import { getUser } from "@/lib/auth";
+import { StartLink } from "@/components/StartLink";
 import { BUSINESS_TYPES, FREE_ITEM_LIMIT, PLANS } from "@/lib/catalog-config";
 import { cachedShops } from "@/lib/directory";
 import { buttonVariants } from "@/components/ui/button";
 import { SITE_NAME } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+/**
+ * Cached as static HTML, the same for everyone, and rebuilt every couple of minutes so new
+ * businesses show up. Signed-in links (Dashboard) are filled in by the browser.
+ */
+export const revalidate = 120;
 
 /** Businesses shown on the home page; the full list is on /business. */
 const SHOWCASE = 6;
@@ -86,7 +90,6 @@ const FAQ = [
 
 // Old directory links (/?city=…) are sent to /business by src/proxy.ts.
 export default async function HomePage() {
-  const userPromise = getUser();
   let showcase: Awaited<ReturnType<typeof cachedShops>>["shops"] = [];
   if (isDbConfigured()) {
     try {
@@ -98,18 +101,13 @@ export default async function HomePage() {
       console.error("Home page could not load businesses", error);
     }
   }
-  const user = await userPromise;
-  const start = user
-    ? { href: "/dashboard", label: "Go to your dashboard" }
-    : { href: "/login", label: "Add your business free" };
-
   const typeNames = BUSINESS_TYPES.filter((t) => t.id !== "other")
     .slice(0, 6)
     .map((t) => t.name.toLowerCase());
 
   return (
     <>
-      <SiteHeader signedIn={Boolean(user)} />
+      <SiteHeader />
 
       <section>
         <div className="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pt-8 pb-10 sm:px-6 lg:grid-cols-[1.1fr_0.9fr] lg:gap-14 lg:pt-14 lg:pb-16">
@@ -123,9 +121,7 @@ export default async function HomePage() {
               WhatsApp.
             </p>
             <div className="mt-7 flex flex-wrap gap-3">
-              <Link href={start.href} className={buttonVariants({ size: "lg" })}>
-                {start.label}
-              </Link>
+              <StartLink className={buttonVariants({ size: "lg" })} />
               <Link
                 href="/business"
                 className={buttonVariants({ size: "lg", variant: "outline" })}
@@ -282,16 +278,13 @@ export default async function HomePage() {
           <p className="mx-auto mt-3 max-w-[40ch] text-lg text-white/85">
             It takes 2 minutes and it&apos;s free to start.
           </p>
-          <Link
-            href={start.href}
+          <StartLink
             className={buttonVariants({
               size: "lg",
               variant: "outline",
               className: "mt-6 border-0 bg-white text-brand hover:bg-white/90",
             })}
-          >
-            {start.label}
-          </Link>
+          />
         </section>
       </main>
 

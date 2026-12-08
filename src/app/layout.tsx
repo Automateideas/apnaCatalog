@@ -15,10 +15,13 @@ const appFont = Anek_Latin({
   variable: "--font-app",
   display: "swap",
 });
+// Not preloaded: the file is 250 KB and most pages have no Hindi text. The browser fetches it
+// only when a page shows Devanagari (its unicode-range), which then swaps in.
 const appFontHindi = Anek_Devanagari({
   subsets: ["devanagari"],
   variable: "--font-app-hindi",
   display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {

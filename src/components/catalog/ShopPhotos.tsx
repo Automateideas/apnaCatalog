@@ -1,7 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { PhotoViewer } from "./PhotoViewer";
+import dynamic from "next/dynamic";
+
+// The full-size viewer (and the dialog library under it) is downloaded on the first hover or tap.
+const loadViewer = () => import("./PhotoViewer").then((m) => m.PhotoViewer);
+const PhotoViewer = dynamic(loadViewer, { ssr: false });
 
 /**
  * Photos of the shop itself on the shop page, so customers can see the place
@@ -19,6 +23,8 @@ export function ShopPhotos({ name, urls }: { name: string; urls: string[] }) {
             key={url}
             type="button"
             onClick={() => setOpen(i)}
+            onPointerEnter={loadViewer}
+            onFocus={loadViewer}
             className="t-photo aspect-4/3 w-44 shrink-0 snap-start bg-(--ps) sm:w-52"
             aria-label={`See photo ${i + 1} of ${urls.length} of the business`}
           >

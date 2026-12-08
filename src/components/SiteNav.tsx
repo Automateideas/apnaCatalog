@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu } from "lucide-react";
 import { DarkModeToggle } from "@/components/DarkModeToggle";
 import { InstallButton } from "@/components/InstallButton";
+import { useSignedIn } from "@/lib/use-signed-in";
 import { cx, SITE_NAME } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
@@ -24,6 +25,11 @@ function LogoutButton({ className = "" }: { className?: string }) {
       </Button>
     </form>
   );
+}
+
+/** SiteNav for cached pages: asks the browser whether the visitor is signed in. */
+export function SiteNavAuto() {
+  return <SiteNav signedIn={useSignedIn()} />;
 }
 
 /** Site navigation: links in the header on computers, a menu on phones. */

@@ -5,7 +5,8 @@ import { shops } from "@/db/schema";
 import { listedShop } from "@/lib/shop-stats";
 import { siteUrl } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+/** Rebuilt at most once an hour; search engines read it far less often. */
+export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();

@@ -19,7 +19,14 @@ import {
 } from "@/lib/item-options";
 import { listingPrice, unavailableLabel } from "@/lib/property";
 import { cx, formatPrice, siteUrl, waLink, waShareLink } from "@/lib/utils";
-import { Heart, LayoutGrid, List, AlignJustify, Play, Share2 } from "lucide-react";
+import {
+  Heart,
+  LayoutGrid,
+  List,
+  AlignJustify,
+  Play,
+  Share2,
+} from "lucide-react";
 import dynamic from "next/dynamic";
 
 import { Icon } from "@/components/Icon";
@@ -130,7 +137,12 @@ export function Catalog({
       .map((d) => d.value)
       .join(" · ");
   const [viewOverride, setViewOverride] = useStored("ac-catalog-view");
-  const layout: ItemStyle = (viewOverride === "grid" || viewOverride === "list" || viewOverride === "menu") ? viewOverride : look.items;
+  const layout: ItemStyle =
+    viewOverride === "grid" ||
+    viewOverride === "list" ||
+    viewOverride === "menu"
+      ? viewOverride
+      : look.items;
   const [rawCart, setRawCart] = useStored(`ac-cart-${shop.id}`);
   const [rawLast, setRawLast] = useStored(`ac-last-order-${shop.id}`);
   const [rawFavs, setRawFavs] = useStored(`ac-favs-${shop.id}`);
@@ -344,11 +356,11 @@ export function Catalog({
             items: sorted.filter((i) => topOf(i) === null),
           },
         ].filter((s) => s.items.length > 0)
-      : sort === "default" && activeCat === "all" && !q && dealSections.length > 0
-        ? [
-            ...dealSections,
-            { title: null, items: sorted },
-          ]
+      : sort === "default" &&
+          activeCat === "all" &&
+          !q &&
+          dealSections.length > 0
+        ? [...dealSections, { title: null, items: sorted }]
         : [{ title: null, items: sorted }];
 
   const sendOrder = () => {
@@ -568,16 +580,24 @@ export function Catalog({
         </button>
       </h3>
       {!enquiry && highlightsOf(item.details).length > 0 && (
-        <div data-part="highlights" className={cx("mt-1 flex flex-wrap gap-1", look.center && "justify-center")}>
-          {highlightsOf(item.details).slice(0, 3).map((h) => (
-            <span
-              key={h}
-              data-part="highlight"
-              className="rounded-full border border-(--t-border) px-1.5 py-px text-[11px] leading-snug text-(--t-muted)"
-            >
-              {h}
-            </span>
-          ))}
+        <div
+          data-part="highlights"
+          className={cx(
+            "mt-1 flex flex-wrap gap-1",
+            look.center && "justify-center",
+          )}
+        >
+          {highlightsOf(item.details)
+            .slice(0, 3)
+            .map((h) => (
+              <span
+                key={h}
+                data-part="highlight"
+                className="rounded-full border border-(--t-border) px-1.5 py-px text-[11px] leading-snug text-(--t-muted)"
+              >
+                {h}
+              </span>
+            ))}
         </div>
       )}
       {enquiry && summary(item) && (
@@ -718,7 +738,10 @@ export function Catalog({
                       {item.unit}
                     </p>
                   )}
-                  <div data-part="price" className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
+                  <div
+                    data-part="price"
+                    className="mt-1.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5"
+                  >
                     {price(item)}
                   </div>
                   <div className="mt-auto pt-3">{stepper(item)}</div>
@@ -732,48 +755,143 @@ export function Catalog({
 
     if (layout === "list") {
       return (
-        <div data-part="items" data-layout="list" className="t-card overflow-hidden">
+        <div
+          data-part="items"
+          data-layout="list"
+          className="t-card overflow-hidden"
+        >
           {/* One column on phones, two on wide screens; -mt-px hides the first row's top line. */}
           <div className="-mt-px grid lg:grid-cols-2">
-          {list.map((item) => {
-            const pct = discount(item);
-            return (
-              <article
-                key={item.id}
-                data-part="item"
-                className={cx(
-                  "group flex items-center gap-3.5 border-t border-(--t-border) p-3.5 transition-colors hover:bg-(--ps)/40 lg:odd:border-r",
-                  !item.inStock && "opacity-60",
-                )}
-              >
-                <div data-part="item-photo" className="t-photo relative h-18 w-18 shrink-0 overflow-hidden bg-(--ps)">
-                  {item.imageUrl
-                    ? photo(item, "h-full w-full")
-                    : noPhoto("h-6 w-6")}
-                  {pct && pct >= 5 && (
-                    <span className="absolute bottom-0 left-0 right-0 bg-red-500 py-0.5 text-center text-[9px] font-bold text-white">
-                      {pct}% off
-                    </span>
+            {list.map((item) => {
+              const pct = discount(item);
+              return (
+                <article
+                  key={item.id}
+                  data-part="item"
+                  className={cx(
+                    "group flex items-center gap-3.5 border-t border-(--t-border) p-3.5 transition-colors hover:bg-(--ps)/40 lg:odd:border-r",
+                    !item.inStock && "opacity-60",
                   )}
-                  {isNew(item) && !pct && (
-                    <span className="absolute -top-1 -left-1 rounded-full bg-(--p) px-1 py-px text-[9px] font-semibold text-(--pt)">
-                      New
-                    </span>
-                  )}
-                </div>
-                <div className="min-w-0 flex-1">
-                  {title(
-                    item,
-                    "line-clamp-2 text-sm font-medium leading-snug text-(--t-text)",
-                  )}
-                  <div data-part="price" className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
-                    {price(item)}
+                >
+                  <div
+                    data-part="item-photo"
+                    className="t-photo relative h-18 w-18 shrink-0 overflow-hidden bg-(--ps)"
+                  >
+                    {item.imageUrl
+                      ? photo(item, "h-full w-full")
+                      : noPhoto("h-6 w-6")}
+                    {pct && pct >= 5 && (
+                      <span className="absolute bottom-0 left-0 right-0 bg-red-500 py-0.5 text-center text-[9px] font-bold text-white">
+                        {pct}% off
+                      </span>
+                    )}
+                    {isNew(item) && !pct && (
+                      <span className="absolute -top-1 -left-1 rounded-full bg-(--p) px-1 py-px text-[9px] font-semibold text-(--pt)">
+                        New
+                      </span>
+                    )}
                   </div>
-                  {item.unit && (
-                    <p className="text-xs text-(--t-muted)">{item.unit}</p>
-                  )}
+                  <div className="min-w-0 flex-1">
+                    {title(
+                      item,
+                      "line-clamp-2 text-sm font-medium leading-snug text-(--t-text)",
+                    )}
+                    <div
+                      data-part="price"
+                      className="mt-1 flex flex-wrap items-baseline gap-x-1.5"
+                    >
+                      {price(item)}
+                    </div>
+                    {item.unit && (
+                      <p className="text-xs text-(--t-muted)">{item.unit}</p>
+                    )}
+                  </div>
+                  <div className="flex shrink-0 flex-col items-end gap-2">
+                    <button
+                      type="button"
+                      onClick={() => toggleFav(item.id)}
+                      aria-label={
+                        favs.has(item.id)
+                          ? "Remove from favorites"
+                          : "Add to favorites"
+                      }
+                      className="text-(--t-muted) transition-colors hover:text-(--t-text)"
+                    >
+                      <Heart
+                        className={cx(
+                          "size-4",
+                          favs.has(item.id) && "fill-red-500 text-red-500",
+                        )}
+                      />
+                    </button>
+                    {stepper(item, true)}
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    // menu layout
+    return (
+      <div
+        data-part="items"
+        data-layout="menu"
+        className="t-card overflow-hidden"
+      >
+        {/* One column on phones, two on wide screens; -mt-px hides the first row's top line. */}
+        <div className="-mt-px grid lg:grid-cols-2">
+          {list.map((item) => (
+            <article
+              key={item.id}
+              data-part="item"
+              className={cx(
+                "group flex gap-4 border-t border-dashed border-(--t-border) px-5 py-4 transition-colors hover:bg-(--ps)/30 lg:odd:border-r",
+                !item.inStock && "opacity-60",
+              )}
+            >
+              <div className="min-w-0 flex-1">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    {isNew(item) && (
+                      <span className="mb-1 inline-block rounded-full bg-(--ps) px-2 py-0.5 text-[10px] font-semibold text-(--pa)">
+                        New
+                      </span>
+                    )}
+                    {title(
+                      item,
+                      "t-head text-[1.05rem] leading-snug text-(--t-text)",
+                    )}
+                    {(item.description || item.unit) && (
+                      <p className="mt-0.5 line-clamp-2 text-sm text-(--t-muted)">
+                        {[item.unit, item.description]
+                          .filter(Boolean)
+                          .join(" · ")}
+                      </p>
+                    )}
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p
+                      data-part="price"
+                      className="text-base font-bold"
+                      style={{ color: "var(--pa)" }}
+                    >
+                      {price(item)}
+                    </p>
+                    {item.mrp &&
+                      item.mrp > item.price &&
+                      item.options.length === 0 &&
+                      !item.maxPrice && (
+                        <p className="text-xs text-(--t-muted) line-through">
+                          {formatPrice(item.mrp)}
+                        </p>
+                      )}
+                  </div>
                 </div>
-                <div className="flex shrink-0 flex-col items-end gap-2">
+                <div className="mt-2.5 flex items-center gap-2">
+                  {stepper(item, true)}
                   <button
                     type="button"
                     onClick={() => toggleFav(item.id)}
@@ -791,104 +909,26 @@ export function Catalog({
                       )}
                     />
                   </button>
-                  {stepper(item, true)}
-                </div>
-              </article>
-            );
-          })}
-          </div>
-        </div>
-      );
-    }
-
-    // menu layout
-    return (
-      <div data-part="items" data-layout="menu" className="t-card overflow-hidden">
-        {/* One column on phones, two on wide screens; -mt-px hides the first row's top line. */}
-        <div className="-mt-px grid lg:grid-cols-2">
-        {list.map((item) => (
-          <article
-            key={item.id}
-            data-part="item"
-            className={cx(
-              "group flex gap-4 border-t border-dashed border-(--t-border) px-5 py-4 transition-colors hover:bg-(--ps)/30 lg:odd:border-r",
-              !item.inStock && "opacity-60",
-            )}
-          >
-            <div className="min-w-0 flex-1">
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0 flex-1">
-                  {isNew(item) && (
-                    <span className="mb-1 inline-block rounded-full bg-(--ps) px-2 py-0.5 text-[10px] font-semibold text-(--pa)">
-                      New
-                    </span>
-                  )}
-                  {title(
-                    item,
-                    "t-head text-[1.05rem] leading-snug text-(--t-text)",
-                  )}
-                  {(item.description || item.unit) && (
-                    <p className="mt-0.5 line-clamp-2 text-sm text-(--t-muted)">
-                      {[item.unit, item.description]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  )}
-                </div>
-                <div className="shrink-0 text-right">
-                  <p
-                    data-part="price"
-                    className="text-base font-bold"
-                    style={{ color: "var(--pa)" }}
+                  <button
+                    type="button"
+                    onClick={() => shareItem(item)}
+                    aria-label={`Share ${item.name}`}
+                    className="text-(--t-muted) transition-colors hover:text-(--t-text)"
                   >
-                    {price(item)}
-                  </p>
-                  {item.mrp &&
-                    item.mrp > item.price &&
-                    item.options.length === 0 &&
-                    !item.maxPrice && (
-                      <p className="text-xs text-(--t-muted) line-through">
-                        {formatPrice(item.mrp)}
-                      </p>
-                    )}
+                    <Share2 className="size-4" />
+                  </button>
                 </div>
               </div>
-              <div className="mt-2.5 flex items-center gap-2">
-                {stepper(item, true)}
-                <button
-                  type="button"
-                  onClick={() => toggleFav(item.id)}
-                  aria-label={
-                    favs.has(item.id)
-                      ? "Remove from favorites"
-                      : "Add to favorites"
-                  }
-                  className="text-(--t-muted) transition-colors hover:text-(--t-text)"
+              {item.imageUrl && (
+                <div
+                  data-part="item-photo"
+                  className="t-photo relative h-20 w-20 shrink-0 overflow-hidden bg-(--ps)"
                 >
-                  <Heart
-                    className={cx(
-                      "size-4",
-                      favs.has(item.id) && "fill-red-500 text-red-500",
-                    )}
-                  />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => shareItem(item)}
-                  aria-label={`Share ${item.name}`}
-                  className="text-(--t-muted) transition-colors hover:text-(--t-text)"
-                >
-                  <Share2 className="size-4" />
-                </button>
-              </div>
-            </div>
-            {item.imageUrl && (
-              <div data-part="item-photo" className="t-photo relative h-20 w-20 shrink-0 overflow-hidden bg-(--ps)">
-                {photo(item, "h-full w-full")}
-              </div>
-            )}
-          </article>
-        ))}
+                  {photo(item, "h-full w-full")}
+                </div>
+              )}
+            </article>
+          ))}
         </div>
       </div>
     );
@@ -971,11 +1011,13 @@ export function Catalog({
             <option value="name">Name A–Z</option>
           </select>
           <div className="flex h-9 overflow-hidden rounded-(--t-radius) border border-(--t-border)">
-            {([
-              { id: "grid", icon: LayoutGrid, label: "Grid" },
-              { id: "list", icon: List, label: "List" },
-              { id: "menu", icon: AlignJustify, label: "Menu" },
-            ] as const).map((v) => (
+            {(
+              [
+                { id: "grid", icon: LayoutGrid, label: "Grid" },
+                { id: "list", icon: List, label: "List" },
+                { id: "menu", icon: AlignJustify, label: "Menu" },
+              ] as const
+            ).map((v) => (
               <button
                 key={v.id}
                 type="button"
@@ -984,7 +1026,9 @@ export function Catalog({
                 title={v.label}
                 className={cx(
                   "flex w-8 items-center justify-center text-(--t-muted) transition-colors",
-                  layout === v.id ? "bg-(--ps) text-(--pa)" : "bg-(--t-surface) hover:text-(--t-text)",
+                  layout === v.id
+                    ? "bg-(--ps) text-(--pa)"
+                    : "bg-(--t-surface) hover:text-(--t-text)",
                 )}
               >
                 <v.icon className="size-3.5" />
@@ -1021,7 +1065,8 @@ export function Catalog({
           <span className="hidden h-5 w-px bg-(--t-border) sm:block" />
           <button
             type="button"
-            data-part="chip" className={cx(chip(activeCat === "all"), "hidden sm:inline-flex")}
+            data-part="chip"
+            className={cx(chip(activeCat === "all"), "hidden sm:inline-flex")}
             onClick={() => {
               setActiveCat("all");
               setActiveSub(null);
@@ -1033,7 +1078,8 @@ export function Catalog({
             <button
               key={c.id}
               type="button"
-              data-part="chip" className={cx(chip(activeCat === c.id), "hidden sm:inline-flex")}
+              data-part="chip"
+              className={cx(chip(activeCat === c.id), "hidden sm:inline-flex")}
               onClick={() => {
                 setActiveCat(c.id);
                 setActiveSub(null);
@@ -1158,7 +1204,13 @@ export function Catalog({
         />
       )}
 
-      {choosing && <OptionsSheet item={choosing} qtyControl={qtyControl} onClose={() => setChoosing(null)} />}
+      {choosing && (
+        <OptionsSheet
+          item={choosing}
+          qtyControl={qtyControl}
+          onClose={() => setChoosing(null)}
+        />
+      )}
 
       {detail && (
         <ItemDetailDialog
@@ -1201,18 +1253,27 @@ export function Catalog({
  */
 function FoodMark({ food }: { food: FoodType | null }) {
   if (!food) return null;
-  const color = food === "Veg" ? "#1f8a3b" : food === "Egg" ? "#b7791f" : "#a3231b";
+  const color =
+    food === "Veg" ? "#1f8a3b" : food === "Egg" ? "#b7791f" : "#a3231b";
   return (
     <span
       role="img"
       aria-label={food}
       title={food}
       data-part="food"
-      className="mr-1.5 inline-flex size-3.5 translate-y-[2px] items-center justify-center rounded-[3px] border-[1.5px] bg-white align-baseline"
+      className="mr-1.5 inline-flex size-3.5 translate-y-0.5 items-center justify-center rounded-[3px] border-[1.5px] bg-white align-baseline"
       style={{ borderColor: color }}
     >
       {food === "Non-veg" ? (
-        <span style={{ width: 0, height: 0, borderLeft: "4px solid transparent", borderRight: "4px solid transparent", borderBottom: `7px solid ${color}` }} />
+        <span
+          style={{
+            width: 0,
+            height: 0,
+            borderLeft: "4px solid transparent",
+            borderRight: "4px solid transparent",
+            borderBottom: `7px solid ${color}`,
+          }}
+        />
       ) : (
         <span className="size-1.5 rounded-full" style={{ background: color }} />
       )}

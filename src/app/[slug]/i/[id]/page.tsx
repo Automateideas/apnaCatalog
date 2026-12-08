@@ -3,10 +3,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { ArrowLeft, Share2 } from "lucide-react";
-import { and, eq } from "drizzle-orm";
-import { z } from "zod";
-import { db } from "@/db";
-import { items } from "@/db/schema";
 import { CardPhotos } from "@/components/catalog/CardPhotos";
 import { ItemAddToCart } from "@/components/catalog/ItemAddToCart";
 import { FloatingCart } from "@/components/catalog/FloatingCart";
@@ -16,26 +12,29 @@ import { getBusinessType } from "@/lib/catalog-config";
 import { VideoEmbed } from "@/components/VideoEmbed";
 import { clearancePriceOf, dealPercentOf, dealPriceOf, formatPriceRange, itemPriceSpan } from "@/lib/item-options";
 import { isPropertyShop, listingPrice, unavailableLabel } from "@/lib/property";
-import { getPublicShop } from "@/lib/shop-data";
+import { getShopPage } from "@/lib/shop-data";
 import { themeCss } from "@/lib/theme-style";
 import { resolveTheme } from "@/lib/themes";
 import { cx, formatPrice, siteUrl, waLink, waShareLink } from "@/lib/utils";
 
-export const dynamic = "force-dynamic";
+/**
+ * Cached as static HTML like the business page: built on the first visit, rebuilt when the
+ * business changes (refreshShopPage) or after an hour.
+ */
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+  return [];
+}
 
 type Params = { params: Promise<{ slug: string; id: string }> };
 
-/** One item of a shop, with its shop. Null when either is missing or hidden. */
+/** One item of a shop, with its shop. Null when either is missing or hidden. Read from the
+ * cached business page, so an item page costs no database work. */
 const load = cache(async (slug: string, id: string) => {
-  if (!z.uuid().safeParse(id).success) return null;
-  const shop = await getPublicShop(slug);
-  if (!shop) return null;
-  const [item] = await db
-    .select()
-    .from(items)
-    .where(and(eq(items.id, id), eq(items.shopId, shop.id)))
-    .limit(1);
-  return item ? { shop, item } : null;
+  const data = await getShopPage(slug);
+  const item = data?.items.find((i) => i.id === id);
+  return data && item ? { shop: data.shop, item } : null;
 });
 
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
