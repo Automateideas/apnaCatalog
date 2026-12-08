@@ -65,9 +65,11 @@ const inrPaise = new Intl.NumberFormat("en-IN", {
   maximumFractionDigits: 2,
 });
 
-/** Formats paise as rupees: 124000 -> "₹1,240", 24950 -> "₹249.50". */
+/** Formats paise as rupees: 124000 -> "₹1,240", 24950 -> "₹249.50", -5000 -> "-₹50" (a discount). */
 export function formatPrice(paise: number): string {
-  return `₹${(paise % 100 === 0 ? inrWhole : inrPaise).format(paise / 100)}`;
+  const sign = paise < 0 ? "-" : "";
+  const abs = Math.abs(paise);
+  return `${sign}₹${(abs % 100 === 0 ? inrWhole : inrPaise).format(abs / 100)}`;
 }
 
 export function rupeesToPaise(value: number): number {

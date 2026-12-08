@@ -7,7 +7,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { items, orders, shops, type OrderLine } from "@/db/schema";
 import { requireShopAccess } from "@/lib/auth";
-import { formatPriceRange, payPriceOf } from "@/lib/item-options";
+import { formatPriceRange, isDiscountLine, payPriceOf } from "@/lib/item-options";
 import { pushToUsers, staffUserIds } from "@/lib/push";
 import { siteUrl, waLink, type ActionResult } from "@/lib/utils";
 
@@ -231,6 +231,77 @@ export async function updateOrderNote(
   return { ok: true, data: null };
 }
 
+/** Saves the owner's default text around the item list in order messages. Owner only. */
+export async function saveOrderMessage(header: string, footer: string): Promise<ActionResult<null>> {
+  const { shop, role } = await requireShopAccess();
+  if (role !== "owner") return { ok: false, error: "Only the owner can change the default message." };
+  const h = header.trim().slice(0, 500);
+  const f = footer.trim().slice(0, 500);
+  await db
+    .update(shops)
+    .set({ orderMsgHeader: h || null, orderMsgFooter: f || null })
+    .where(eq(shops.id, shop.id));
+  return { ok: true, data: null };
+}
+
+/** An item, or one option of it, that the business can add to an order while editing it. */
+export type OrderItemChoice = {
+  key: string;
+  inStock: boolean;
+  line: Omit<OrderLine, "qty">;
+};
+
+/** The business's items, one choice per option, priced as a customer would pay today. */
+export async function orderItemChoices(): Promise<ActionResult<OrderItemChoice[]>> {
+  const { shop } = await requireShopAccess();
+  const rows = await db
+    .select({
+      id: items.id,
+      name: items.name,
+      unit: items.unit,
+      price: items.price,
+      salePrice: items.salePrice,
+      clearancePrice: items.clearancePrice,
+      maxPrice: items.maxPrice,
+      options: items.options,
+      inStock: items.inStock,
+    })
+    .from(items)
+    .where(eq(items.shopId, shop.id))
+    .orderBy(items.name)
+    .limit(2000);
+
+  const choices = rows.flatMap((item): OrderItemChoice[] => {
+    const base = { itemId: item.id, name: item.name, unit: item.unit };
+    if (item.options.length === 0) {
+      const price = payPriceOf(item);
+      return [
+        {
+          key: item.id,
+          inStock: item.inStock,
+          line: {
+            ...base,
+            price,
+            option: null,
+            maxPrice: item.maxPrice && item.maxPrice > price ? item.maxPrice : null,
+          },
+        },
+      ];
+    }
+    return item.options.map((o) => ({
+      key: `${item.id}:${o.id}`,
+      inStock: item.inStock,
+      line: {
+        ...base,
+        price: o.price,
+        option: o.name,
+        maxPrice: o.maxPrice && o.maxPrice > o.price ? o.maxPrice : null,
+      },
+    }));
+  });
+  return { ok: true, data: choices };
+}
+
 const editLinesSchema = z.object({
   orderId: z.string().max(20),
   lines: z
@@ -240,13 +311,17 @@ const editLinesSchema = z.object({
         name: z.string().max(120),
         unit: z.string().max(30).nullable(),
         qty: z.number().int().min(1).max(999),
-        price: z.number().int().min(0),
+        price: z.number().int().min(-MAX_TOTAL_PAISE).max(MAX_TOTAL_PAISE),
         option: z.string().max(60).nullable().optional(),
         maxPrice: z.number().int().nullable().optional(),
       }),
     )
     .min(1, "Order must have at least one item.")
-    .max(100),
+    .max(100)
+    // Only the discount line may take money off, and an order has at most one.
+    .refine((lines) => lines.every((l) => l.price >= 0 || (isDiscountLine(l) && l.qty === 1)), "Prices cannot be negative.")
+    .refine((lines) => lines.filter(isDiscountLine).length <= 1, "An order can have one discount.")
+    .refine((lines) => lines.some((l) => !isDiscountLine(l)), "Order must have at least one item."),
 });
 
 export async function updateOrderLines(
@@ -270,6 +345,9 @@ export async function updateOrderLines(
   const total = lines.reduce((sum, l) => sum + l.price * l.qty, 0);
   if (total > MAX_TOTAL_PAISE) {
     return { ok: false, error: "Order total is too large." };
+  }
+  if (total < 0) {
+    return { ok: false, error: "The discount is more than the order total." };
   }
 
   await db

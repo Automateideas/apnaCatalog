@@ -2,6 +2,8 @@
 
 # dependencies
 /node_modules
+/marketing/video/node_modules
+/marketing/video/out
 /.pnp
 .pnp.*
 .yarn/*
@@ -44,3 +46,6 @@ next-env.d.ts
 media
 .vercel
 .env*
+
+
+marketing

@@ -4,8 +4,8 @@ import { useState, useTransition, useRef } from "react";
 import Link from "next/link";
 import { Phone, StickyNote, Check, Pencil } from "lucide-react";
 import { updateOrderStatus, updateOrderNote, type OrderStatus } from "@/app/actions/orders";
-import { formatPriceRange, maxTotalOf } from "@/lib/item-options";
-import { formatDateTime } from "@/lib/utils";
+import { formatPriceRange, isDiscountLine, maxTotalOf } from "@/lib/item-options";
+import { formatDateTime, formatPrice } from "@/lib/utils";
 import type { OrderLine } from "@/db/schema";
 import { OrderEditor } from "./OrderEditor";
 import { SendOrderWhatsApp } from "./SendOrderWhatsApp";
@@ -81,7 +81,13 @@ function NoteEditor({ orderId, initial }: { orderId: string; initial: string | n
   );
 }
 
-export function OrdersList({ orders: initial, shopName }: { orders: Order[]; shopName: string }) {
+export function OrdersList({
+  orders: initial,
+  message,
+}: {
+  orders: Order[];
+  message: { shopName: string; defaultHeader: string | null; defaultFooter: string | null; canSaveDefault: boolean };
+}) {
   const [orders, setOrders] = useState(initial);
   const [filter, setFilter] = useState("all");
   const [pending, startTransition] = useTransition();
@@ -159,7 +165,13 @@ export function OrdersList({ orders: initial, shopName }: { orders: Order[]; sho
                     )}
                   </div>
                   <p className="mt-1 truncate text-sm text-slate-500">
-                    {order.lines.map((l) => `${l.name}${l.option ? ` - ${l.option}` : ""} × ${l.qty}`).join(", ")}
+                    {order.lines
+                      .map((l) =>
+                        isDiscountLine(l)
+                          ? `${l.name} ${formatPrice(l.price)}`
+                          : `${l.name}${l.option ? ` - ${l.option}` : ""} × ${l.qty}`,
+                      )
+                      .join(", ")}
                   </p>
                   {order.note && (
                     <p className="mt-1 text-sm text-slate-500 italic">Customer note: {order.note}</p>
@@ -206,7 +218,7 @@ export function OrdersList({ orders: initial, shopName }: { orders: Order[]; sho
                   )}
                   {order.customerPhone && (
                     <SendOrderWhatsApp
-                      shopName={shopName}
+                      {...message}
                       orderId={order.id}
                       customerName={order.customerName}
                       customerPhone={order.customerPhone}

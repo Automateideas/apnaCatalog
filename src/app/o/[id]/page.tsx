@@ -5,8 +5,8 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { orders, shops } from "@/db/schema";
 import { PrintButton } from "@/components/PrintButton";
-import { formatPriceRange, maxTotalOf } from "@/lib/item-options";
-import { formatDateTime, SITE_NAME } from "@/lib/utils";
+import { formatPriceRange, isDiscountLine, maxTotalOf } from "@/lib/item-options";
+import { formatDateTime, formatPrice, SITE_NAME } from "@/lib/utils";
 import { getShopAccess, getUser } from "@/lib/auth";
 import { EditOrderButton } from "./EditOrderButton";
 import { SendOrderWhatsApp } from "@/app/dashboard/orders/SendOrderWhatsApp";
@@ -98,7 +98,7 @@ export default async function OrderPage({ params }: PageProps<"/o/[id]">) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {order.lines.map((line, i) => (
+            {order.lines.filter((l) => !isDiscountLine(l)).map((line, i) => (
               <TableRow key={`${line.itemId}-${i}`} className="border-b border-slate-100 align-top">
                 <TableCell className="py-2 pr-2 text-slate-500">{i + 1}</TableCell>
                 <TableCell className="py-2 pr-2">
@@ -110,6 +110,17 @@ export default async function OrderPage({ params }: PageProps<"/o/[id]">) {
                 <TableCell className="py-2 pr-2 text-right">{line.qty}</TableCell>
                 <TableCell className="py-2 text-right font-medium whitespace-nowrap">
                   {formatPriceRange(line.price * line.qty, line.maxPrice ? line.maxPrice * line.qty : null)}
+                </TableCell>
+              </TableRow>
+            ))}
+            {/* The business's discount on the whole order, after the items. */}
+            {order.lines.filter(isDiscountLine).map((line) => (
+              <TableRow key={line.itemId} className="border-b border-slate-100">
+                <TableCell colSpan={4} className="py-2 pr-2 text-right text-green-700">
+                  {line.name}
+                </TableCell>
+                <TableCell className="py-2 text-right font-medium whitespace-nowrap text-green-700">
+                  {formatPrice(line.price)}
                 </TableCell>
               </TableRow>
             ))}
@@ -138,6 +149,9 @@ export default async function OrderPage({ params }: PageProps<"/o/[id]">) {
         {access?.shop.id === order.shopId && order.customerPhone && (
           <SendOrderWhatsApp
             shopName={row.shopName}
+            defaultHeader={access.shop.orderMsgHeader}
+            defaultFooter={access.shop.orderMsgFooter}
+            canSaveDefault={access.role === "owner"}
             orderId={order.id}
             customerName={order.customerName}
             customerPhone={order.customerPhone}

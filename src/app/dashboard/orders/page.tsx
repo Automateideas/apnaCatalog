@@ -45,7 +45,15 @@ export default async function OrdersPage() {
           </p>
         </Card>
       ) : (
-        <OrdersList orders={rows} shopName={shop.name} />
+        <OrdersList
+          orders={rows}
+          message={{
+            shopName: shop.name,
+            defaultHeader: shop.orderMsgHeader,
+            defaultFooter: shop.orderMsgFooter,
+            canSaveDefault: !staff,
+          }}
+        />
       )}
 
       {!paid && total > FREE_ORDER_HISTORY && (

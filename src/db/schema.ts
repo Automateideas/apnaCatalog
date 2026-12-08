@@ -105,6 +105,9 @@ export const shops = pgTable(
     businessHours: jsonb("business_hours").$type<BusinessHour[]>(),
     announcement: text("announcement"),
     announcementActive: boolean("announcement_active").notNull().default(false),
+    /** Owner's own text above and below the item list in the order message sent to customers. */
+    orderMsgHeader: text("order_msg_header"),
+    orderMsgFooter: text("order_msg_footer"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

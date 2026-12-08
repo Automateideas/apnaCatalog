@@ -64,3 +64,10 @@ export const maxTotalOf = (lines: { price: number; maxPrice?: number | null; qty
 
 /** One fact about an item, e.g. { label: "Area", value: "1,150 sq ft" }. */
 export type ItemDetail = { label: string; value: string };
+
+/**
+ * A discount the business gives on a whole order is saved as one extra order line with a negative
+ * price, so the order page, the WhatsApp message and the total show it with no extra field.
+ */
+export const DISCOUNT_ID_PREFIX = "discount-";
+export const isDiscountLine = (line: { itemId: string }) => line.itemId.startsWith(DISCOUNT_ID_PREFIX);

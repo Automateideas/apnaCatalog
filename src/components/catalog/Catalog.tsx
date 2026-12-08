@@ -7,7 +7,6 @@ import { createOrder } from "@/app/actions/orders";
 import type { ItemStyle, Theme } from "@/lib/themes";
 import { useStored } from "@/lib/use-stored";
 import {
-  cartKey,
   formatPriceRange,
   type ItemDetail,
   type ItemOption,
@@ -21,31 +20,25 @@ import {
 import { listingPrice, unavailableLabel } from "@/lib/property";
 import { cx, formatPrice, siteUrl, waLink, waShareLink } from "@/lib/utils";
 import { Heart, LayoutGrid, List, AlignJustify, Play, Share2 } from "lucide-react";
-import { VideoEmbed } from "@/components/VideoEmbed";
+import dynamic from "next/dynamic";
 
 import { Icon } from "@/components/Icon";
 import { Alert } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
-import { Button, buttonVariants } from "@/components/ui/button";
-import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetTitle,
-} from "@/components/ui/sheet";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/components/ui/dialog";
-import { ReportButton } from "@/components/ReportButton";
+import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { CardPhotos } from "./CardPhotos";
 import { CATALOG_EVENT, type CatalogRequest } from "./catalog-events";
-import { PhotoViewer } from "./PhotoViewer";
+
+// Opened by a tap, so their code loads after the page, not with it. See the idle preload below.
+const loadCart = () => import("./CartSheet");
+const loadOptions = () => import("./OptionsSheet");
+const loadDetail = () => import("./ItemDetailDialog");
+const loadViewer = () => import("./PhotoViewer").then((m) => m.PhotoViewer);
+const CartSheet = dynamic(loadCart, { ssr: false });
+const OptionsSheet = dynamic(loadOptions, { ssr: false });
+const ItemDetailDialog = dynamic(loadDetail, { ssr: false });
+const PhotoViewer = dynamic(loadViewer, { ssr: false });
 
 export type CatalogItem = {
   id: string;
@@ -192,6 +185,22 @@ export function Catalog({
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sending, startSending] = useTransition();
+
+  // Fetch the tap-to-open parts once the page is idle, so the first tap opens them at once.
+  useEffect(() => {
+    const preload = () => {
+      loadDetail();
+      loadOptions();
+      loadCart();
+      loadViewer();
+    };
+    if ("requestIdleCallback" in window) {
+      const id = requestIdleCallback(preload, { timeout: 4000 });
+      return () => cancelIdleCallback(id);
+    }
+    const t = setTimeout(preload, 2000);
+    return () => clearTimeout(t);
+  }, []);
 
   const itemById = new Map(items.map((i) => [i.id, i]));
   const catById = new Map(categories.map((c) => [c.id, c]));
@@ -1130,344 +1139,43 @@ export function Catalog({
       )}
 
       {cartOpen && (
-        <Sheet open onOpenChange={(open) => !open && setCartOpen(false)}>
-          <SheetContent
-            side="bottom"
-            showCloseButton={false}
-            className="t-page mx-auto max-h-[90dvh] w-full max-w-lg gap-0 rounded-t-2xl bg-(--t-surface) p-0 text-base"
-          >
-            <div className="flex items-center justify-between border-b border-(--t-border) px-5 py-3">
-              <SheetTitle className="t-head text-lg text-(--t-text)">
-                Your cart
-              </SheetTitle>
-              <SheetClose
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-(--t-muted)"
-                    aria-label="Close cart"
-                  />
-                }
-              >
-                <Icon name="x" />
-              </SheetClose>
-            </div>
-
-            <div className="flex-1 overflow-y-auto px-5 py-3">
-              {cartLines.length === 0 && (
-                <p className="py-6 text-center text-(--t-muted)">
-                  Your cart is empty
-                </p>
-              )}
-              <ul className="divide-y divide-(--t-border)">
-                {cartLines.map(
-                  ({ key, item, option, qty, unitPrice, unitMax }) => (
-                    <li key={key} className="flex items-center gap-3 py-2.5">
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-(--t-text)">
-                          {item.name}
-                          {option && (
-                            <span className="text-(--t-muted)">
-                              {" "}
-                              ({option.name})
-                            </span>
-                          )}
-                        </p>
-                        <p className="text-xs text-(--t-muted)">
-                          {formatPriceRange(unitPrice, unitMax)} × {qty} ={" "}
-                          <span className="font-semibold text-(--t-text)">
-                            {formatPriceRange(unitPrice * qty, unitMax * qty)}
-                          </span>
-                        </p>
-                      </div>
-                      {qtyControl(
-                        key,
-                        option ? `${item.name} (${option.name})` : item.name,
-                        true,
-                      )}
-                    </li>
-                  ),
-                )}
-              </ul>
-
-              {cartLines.length > 0 && (
-                <div className="mt-3 space-y-3">
-                  <div>
-                    <Label htmlFor="cart-name">Your name</Label>
-                    <Input
-                      id="cart-name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      maxLength={60}
-                      autoComplete="name"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="cart-phone">Mobile number</Label>
-                    <Input
-                      id="cart-phone"
-                      type="tel"
-                      inputMode="numeric"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      maxLength={10}
-                      pattern="\d{10}"
-                      autoComplete="tel"
-                      placeholder="9876543210"
-                    />
-                  </div>
-                  <div>
-                    <Label htmlFor="cart-note">Note (optional)</Label>
-                    <Textarea
-                      id="cart-note"
-                      rows={2}
-                      value={note}
-                      onChange={(e) => setNote(e.target.value)}
-                      maxLength={300}
-                      placeholder="Colour, size, delivery address..."
-                    />
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {cartLines.length > 0 && (
-              <div className="border-t border-(--t-border) px-5 py-4">
-                {error && (
-                  <Alert variant="destructive" className="mb-3">
-                    {error}
-                  </Alert>
-                )}
-                <div className="mb-3 flex items-baseline justify-between">
-                  <span className="text-(--t-muted)">Total</span>
-                  <span className="text-xl font-bold">
-                    {formatPriceRange(cartTotal, cartMax)}
-                  </span>
-                </div>
-                <Button
-                  type="button"
-                  onClick={sendOrder}
-                  disabled={sending}
-                  variant="whatsapp"
-                  className="w-full text-base"
-                >
-                  {sending ? "Opening WhatsApp..." : "Send order on WhatsApp"}
-                </Button>
-                <p className="mt-2 text-center text-xs text-(--t-muted)">
-                  No payment now. {shop.name} will confirm the final price and
-                  availability on WhatsApp.
-                </p>
-              </div>
-            )}
-          </SheetContent>
-        </Sheet>
+        <CartSheet
+          shopName={shop.name}
+          lines={cartLines}
+          total={cartTotal}
+          max={cartMax}
+          qtyControl={qtyControl}
+          name={name}
+          setName={setName}
+          phone={phone}
+          setPhone={setPhone}
+          note={note}
+          setNote={setNote}
+          error={error}
+          sending={sending}
+          onSend={sendOrder}
+          onClose={() => setCartOpen(false)}
+        />
       )}
 
-      {choosing && (
-        <Sheet open onOpenChange={(open) => !open && setChoosing(null)}>
-          <SheetContent
-            side="bottom"
-            showCloseButton={false}
-            className="t-page mx-auto max-h-[80dvh] w-full max-w-lg gap-0 rounded-t-2xl bg-(--t-surface) p-0 text-base"
-          >
-            <div className="flex items-center justify-between border-b border-(--t-border) px-5 py-3">
-              <SheetTitle className="t-head truncate text-lg text-(--t-text)">
-                {choosing.name}
-              </SheetTitle>
-              <SheetClose
-                render={
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="text-(--t-muted)"
-                    aria-label="Close"
-                  />
-                }
-              >
-                <Icon name="x" />
-              </SheetClose>
-            </div>
-            <ul className="flex-1 divide-y divide-(--t-border) overflow-y-auto px-5">
-              {choosing.options.map((o) => (
-                <li key={o.id} className="flex items-center gap-3 py-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium text-(--t-text)">{o.name}</p>
-                    <p className="text-sm text-(--t-muted)">
-                      {formatPriceRange(o.price, o.maxPrice)}
-                      {choosing.unit && ` / ${choosing.unit}`}
-                    </p>
-                  </div>
-                  {qtyControl(
-                    cartKey(choosing.id, o.id),
-                    `${choosing.name} (${o.name})`,
-                    true,
-                  )}
-                </li>
-              ))}
-            </ul>
-            <div className="border-t border-(--t-border) px-5 py-3">
-              <Button
-                type="button"
-                onClick={() => setChoosing(null)}
-                className="t-btn w-full bg-(--p) text-(--pt) hover:bg-(--pd)"
-              >
-                Done
-              </Button>
-            </div>
-          </SheetContent>
-        </Sheet>
-      )}
+      {choosing && <OptionsSheet item={choosing} qtyControl={qtyControl} onClose={() => setChoosing(null)} />}
 
       {detail && (
-        <Dialog open onOpenChange={(open) => !open && setDetail(null)}>
-          <DialogContent className="t-page max-h-[92dvh] gap-0 overflow-y-auto bg-(--t-surface) p-0 sm:max-w-md">
-            {detail.imageUrls.length > 0 && (
-              <div
-                className="relative w-full bg-(--ps)"
-                style={{ aspectRatio: "4/3" }}
-              >
-                <CardPhotos
-                  key={detail.id}
-                  urls={detail.imageUrls}
-                  name={detail.name}
-                  aspectRatio={4 / 3}
-                  sizes="(max-width: 640px) 100vw, 448px"
-                  onOpen={(i) => setViewing({ item: detail, start: i })}
-                />
-              </div>
-            )}
-            <div className="space-y-3 p-5">
-              <div>
-                <DialogTitle className="t-head text-xl text-(--t-text)">
-                  {detail.name}
-                </DialogTitle>
-                <p className="mt-1 text-lg">
-                  {price(detail)}
-                  {detail.unit && (
-                    <span className="ml-1.5 text-sm text-(--t-muted)">
-                      / {detail.unit}
-                    </span>
-                  )}
-                </p>
-              </div>
-              {detail.description ? (
-                <DialogDescription className="text-sm whitespace-pre-line text-(--t-text) opacity-90">
-                  {detail.description}
-                </DialogDescription>
-              ) : (
-                <DialogDescription className="sr-only">
-                  Price and options of {detail.name}
-                </DialogDescription>
-              )}
-              {detail.videoUrl && <VideoEmbed key={detail.id} url={detail.videoUrl} title={detail.name} expandable={false} />}
-              {enquiry && detail.details.length > 0 && (
-                <dl className="grid grid-cols-2 gap-x-4 gap-y-2 rounded-(--t-radius) border border-(--t-border) p-3 text-sm">
-                  {detail.details.map((d) => (
-                    <div key={d.label}>
-                      <dt className="text-xs text-(--t-muted)">{d.label}</dt>
-                      <dd className="font-medium text-(--t-text)">{d.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-              )}
-              {enquiry ? (
-                <div className="space-y-2">
-                  {detail.inStock ? (
-                    <a
-                      href={enquire(detail)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={buttonVariants({
-                        variant: "whatsapp",
-                        className: "w-full text-base",
-                      })}
-                    >
-                      Enquire on WhatsApp
-                    </a>
-                  ) : (
-                    <p className="font-semibold text-(--t-muted)">
-                      {unavailableLabel(detail.listing)}
-                    </p>
-                  )}
-                  <a
-                    href={pageOf(detail)}
-                    className="block text-center text-sm text-(--t-muted) underline"
-                  >
-                    Open this listing&apos;s page to share it
-                  </a>
-                </div>
-              ) : !detail.inStock ? (
-                <p className="font-medium text-(--t-muted)">Out of stock</p>
-              ) : detail.options.length > 0 ? (
-                <ul className="divide-y divide-(--t-border) rounded-(--t-radius) border border-(--t-border)">
-                  {detail.options.map((o) => (
-                    <li
-                      key={o.id}
-                      className="flex items-center gap-3 px-3 py-2.5"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="font-medium text-(--t-text)">{o.name}</p>
-                        <p className="text-sm text-(--t-muted)">
-                          {formatPriceRange(o.price, o.maxPrice)}
-                        </p>
-                      </div>
-                      {qtyControl(
-                        cartKey(detail.id, o.id),
-                        `${detail.name} (${o.name})`,
-                        true,
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <div className="max-w-40">
-                  {qtyControl(detail.id, detail.name)}
-                </div>
-              )}
-              <div className="flex gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setDetail(null)}
-                  className="t-btn flex-1 border-(--t-border)"
-                >
-                  {cartCount > 0 ? "Continue shopping" : "Close"}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => toggleFav(detail.id)}
-                  className="t-btn border-(--t-border)"
-                  aria-label={
-                    favs.has(detail.id)
-                      ? "Remove from favorites"
-                      : "Add to favorites"
-                  }
-                >
-                  <Heart
-                    className={cx(
-                      "size-4",
-                      favs.has(detail.id) && "fill-red-500 text-red-500",
-                    )}
-                  />
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => shareItem(detail)}
-                  className="t-btn border-(--t-border)"
-                  aria-label={`Share ${detail.name}`}
-                >
-                  <Share2 className="size-4" />
-                </Button>
-              </div>
-              <div className="text-center">
-                <ReportButton shopId={shop.id} itemId={detail.id} what="item" />
-              </div>
-            </div>
-          </DialogContent>
-        </Dialog>
+        <ItemDetailDialog
+          item={detail}
+          shopId={shop.id}
+          enquiry={enquiry}
+          price={price(detail)}
+          enquireHref={enquire(detail)}
+          pageHref={pageOf(detail)}
+          qtyControl={qtyControl}
+          hasCart={cartCount > 0}
+          isFav={favs.has(detail.id)}
+          onToggleFav={() => toggleFav(detail.id)}
+          onShare={() => shareItem(detail)}
+          onOpenPhoto={(i) => setViewing({ item: detail, start: i })}
+          onClose={() => setDetail(null)}
+        />
       )}
 
       {viewing && (
